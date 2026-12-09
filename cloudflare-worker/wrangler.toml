@@ -3,5 +3,5 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-OVH_MODEL = "Mistral-Small-3.2-24B-Instruct-2506"
+GEMINI_MODEL = "gemini-2.5-flash"
 ALLOWED_ORIGINS = "https://louisgastineau.github.io,http://localhost:5173,http://127.0.0.1:5173"

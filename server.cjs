@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { askSovereignBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
+const { askGeminiBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
@@ -115,20 +115,23 @@ http.createServer(async (req, res) => {
     return res.end();
   }
 
-  // Endpoint de statut du conseiller IA local (OVHcloud AI Endpoints — France)
+  // Endpoint de statut du conseiller IA local
   if (url === '/api/health' && req.method === 'GET') {
     const knowledge = loadKnowledgeModules();
     return sendJson(res, 200, {
       ok: true,
-      configured: true,
-      provider: 'OVHcloud AI Endpoints (France)',
-      model: process.env.OVH_MODEL || DEFAULT_MODEL,
+      configured: Boolean(process.env.GEMINI_API_KEY),
+      provider: 'Gemini 2.5 Flash',
+      model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
       modules: Object.keys(knowledge).length
     });
   }
 
-  // Endpoint local du Cerveau de réflexion souverain (OVHcloud France)
+  // Endpoint local du Cerveau de réflexion Gemini
   if (url === '/api/chat' && req.method === 'POST') {
+    if (!process.env.GEMINI_API_KEY) {
+      return sendJson(res, 503, { error: 'GEMINI_API_KEY absente. Créez un fichier .env à partir de .env.example.' });
+    }
     const ip = req.socket?.remoteAddress || '127.0.0.1';
     if (isRateLimited(ip)) {
       return sendJson(res, 429, { error: 'Trop de requêtes. Patientez quelques instants.' });
@@ -141,9 +144,9 @@ http.createServer(async (req, res) => {
     }
     try {
       const knowledgeMap = loadKnowledgeModules();
-      const result = await askSovereignBrain({
-        apiKey: process.env.OVH_API_KEY || '',
-        model: process.env.OVH_MODEL || DEFAULT_MODEL,
+      const result = await askGeminiBrain({
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
         messages: body.messages,
         context: body.context,
         knowledgeMap,
@@ -153,7 +156,7 @@ http.createServer(async (req, res) => {
     } catch (err) {
       if (err.message === 'EMPTY_MESSAGE') return sendJson(res, 400, { error: 'Message manquant.' });
       if (err.status === 429) return sendJson(res, 429, { error: 'Le conseiller est momentanément sollicité. Réessayez dans quelques secondes.' });
-      return sendJson(res, 502, { error: 'Impossible de joindre OVHcloud AI Endpoints pour le moment.' });
+      return sendJson(res, 502, { error: 'Impossible de joindre le conseiller pour le moment.' });
     }
   }
 
@@ -180,5 +183,6 @@ http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Boutique ADONYS : http://localhost:${port} — Conseiller : OVHcloud AI Endpoints (France) actif`);
+  const mode = process.env.GEMINI_API_KEY ? 'Gemini 2.5 Flash actif' : 'mode local sans clé (ajouter .env pour activer Gemini)';
+  console.log(`Boutique ADONYS : http://localhost:${port} — Conseiller : ${mode}`);
 });
