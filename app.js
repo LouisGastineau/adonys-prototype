@@ -6,7 +6,7 @@ const ASSISTANT = {
   // Renommez ici dès que vous aurez choisi le prénom/nom de votre assistant :
   name: 'Votre conseiller',
   role: 'Stylisme, morphologie, matières & maison Adonys',
-  // URL du proxy Cloudflare Worker (clé Gemini protégée côté serveur)
+  // URL du proxy Cloudflare Worker relié à OVHcloud AI Endpoints (France)
   apiUrl: 'https://adonys-conseiller-ia.adonys-mdsu.workers.dev/chat'
 };
 const ADVISOR_STARTERS = [

@@ -1,21 +1,22 @@
 'use strict';
 
 /**
- * Moteur cognitif (« Cerveau de réflexion ») du Conseiller Personnel ADONYS — Google Gemini 2.5 Flash.
+ * Moteur cognitif (« Cerveau de réflexion ») du Conseiller Personnel ADONYS
+ * Hébergé 100 % en France via OVHcloud AI Endpoints (hors Cloud Act, conforme RGPD).
  *
- * Contrairement à un RAG naïf (qui découpe des PDF et récite des extraits),
- * ce module :
- *  1. Charge la mémoire métier complète (6 disciplines) dans la grande fenêtre de contexte de Gemini 2.5 Flash (1M tokens).
- *  2. Analyse les domaines cognitifs activés (morphologie, stylisme, matières, mesures, éthique).
- *  3. Injecte le contexte anonyme de la pièce en cours (strictement filtré RGPD : aucune donnée nominative ni mensuration chiffrée).
- *  4. Active la réflexion native de Gemini + une structuration (<reflexion> → <reponse>) pour un conseil vivant et nuancé.
+ * Modèle principal : Mistral-Small-3.2-24B-Instruct-2506 (modèle français sur cloud français)
+ * Cascade souveraine OVHcloud : Mistral-Small-3.2-24B → Meta-Llama-3_3-70B → gemma-4-26b-a4b
  */
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview'];
-const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const HOLISTIC_CHAR_LIMIT = 120000;
-const MAX_HISTORY_MESSAGES = 14;
+const DEFAULT_MODEL = 'Mistral-Small-3.2-24B-Instruct-2506';
+const FALLBACK_MODELS = [
+  'Mistral-Small-3.2-24B-Instruct-2506',
+  'Meta-Llama-3_3-70B-Instruct',
+  'gemma-4-26b-a4b'
+];
+const OVH_CHAT_URL = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
+const ROUTED_CHAR_LIMIT = 18000;
+const MAX_HISTORY_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 1600;
 
 const DOMAIN_META = {
@@ -70,7 +71,7 @@ const DOMAIN_META = {
       'durable', 'carbone', 'eau', 'co2', 'fabriqué', 'fabrique', 'origine', 'france', 'europe',
       'maroc', 'portugal', 'atelier', 'stock', 'précommande', 'precommande', 'surproduction',
       'prix', 'euro', '€', 'livraison', 'délai', 'delai', 'rgpd', 'donnée', 'donnee', 'privé',
-      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'gemini'
+      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'ovh', 'souverain'
     ]
   }
 };
@@ -178,13 +179,13 @@ function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conse
   let selectedEntries;
   let mode;
 
-  if (totalChars <= HOLISTIC_CHAR_LIMIT) {
+  if (totalChars <= ROUTED_CHAR_LIMIT) {
     selectedEntries = allEntries;
     mode = 'holistic';
   } else {
     const activeFiles = new Set([
       '05-maison-adonys-catalogue-et-ethique.md',
-      ...activeIds.map(id => DOMAIN_META[id]?.file).filter(Boolean)
+      ...activeIds.slice(0, 2).map(id => DOMAIN_META[id]?.file).filter(Boolean)
     ]);
     selectedEntries = allEntries.filter(([file]) => activeFiles.has(file));
     mode = 'routed';
@@ -195,7 +196,7 @@ function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conse
     .join('\n\n---\n\n');
 
   const systemPrompt = [
-    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS.`,
+    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`,
     '',
     posture.trim(),
     '',
@@ -205,7 +206,7 @@ function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conse
     'Diagnostic ultra-court en 3 lignes max (besoin, croisement métier, point de vigilance).',
     '</reflexion>',
     '<reponse>',
-    '(Ta réponse au client : COURTE et vivante — 60 à 110 mots maximum, 4 à 7 lignes, sauf demande explicite de détails. Français naturel, ton salon privé, 2 propositions max d’une ligne chacune + 1 question courte si utile.)',
+    '(Ta réponse au client : COURTE et vivante — 60 à 110 mots maximum, 4 à 7 lignes, sauf demande explicite de détails. Français naturel, vouvoiement élégant, ton salon privé, 2 propositions max d’une ligne chacune + 1 question courte si utile.)',
     '</reponse>',
     '',
     '=== MÉMOIRE MÉTIER INTÉRIORISÉE (NE JAMAIS CITER COMME « DOCUMENT » OU « FICHE ») ===',
@@ -250,24 +251,7 @@ function sanitizeMessages(rawMessages) {
   return cleaned.slice(-MAX_HISTORY_MESSAGES);
 }
 
-function toGeminiContents(cleanMessages) {
-  return cleanMessages.map(m => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: m.content }]
-  }));
-}
-
-function extractGeminiText(payload) {
-  const parts = payload?.candidates?.[0]?.content?.parts;
-  if (!Array.isArray(parts)) return '';
-  return parts
-    .filter(p => p && typeof p.text === 'string' && !p.thought)
-    .map(p => p.text)
-    .join('\n')
-    .trim();
-}
-
-async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, fetchImpl = globalThis.fetch }) {
+async function askSovereignBrain({ apiKey = '', model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, fetchImpl = globalThis.fetch }) {
   const cleanMessages = sanitizeMessages(messages);
   if (!cleanMessages.length || cleanMessages[cleanMessages.length - 1].role !== 'user') {
     throw new Error('EMPTY_MESSAGE');
@@ -280,76 +264,70 @@ async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context
   const sessionNote = [
     formatSessionContext(safeCtx),
     `Axes métier détectés sur cet échange : ${domains.activeLabels.join(' · ')}.`,
-    'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé.'
+    'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé. Reste bref (60 à 110 mots) et vouvoie toujours.'
   ].join('\n');
+
+  const apiMessages = [
+    { role: 'system', content: systemPrompt },
+    { role: 'system', content: sessionNote },
+    ...cleanMessages
+  ];
 
   const candidateModels = [...new Set([model, ...FALLBACK_MODELS].filter(Boolean))];
   let lastErr = null;
 
   for (const activeModel of candidateModels) {
-    const endpoint = `${GEMINI_BASE_URL}/${encodeURIComponent(activeModel)}:generateContent`;
-    const thinkingExtra = activeModel === 'gemini-2.5-flash'
-      ? { thinking_config: { thinking_budget: 256 } }
-      : activeModel === 'gemini-3-flash-preview'
-        ? { thinking_config: { thinking_level: 'LOW' } }
-        : {};
-    const bodyPayload = {
-      system_instruction: {
-        parts: [{ text: `${systemPrompt}\n\n=== CONTEXTE ACTUEL ===\n${sessionNote}` }]
-      },
-      contents: toGeminiContents(cleanMessages),
-      generation_config: {
-        temperature: 0.65,
-        max_output_tokens: 4096,
-        ...thinkingExtra
-      }
-    };
+    const reqHeaders = { 'Content-Type': 'application/json' };
+    if (apiKey) reqHeaders['Authorization'] = `Bearer ${apiKey}`;
 
-    const response = await fetchImpl(endpoint, {
+    const response = await fetchImpl(OVH_CHAT_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify(bodyPayload)
+      headers: reqHeaders,
+      body: JSON.stringify({
+        model: activeModel,
+        messages: apiMessages,
+        temperature: 0.65,
+        max_tokens: 650
+      })
     });
 
     if (response.ok) {
       const payload = await response.json();
-      const contentText = extractGeminiText(payload);
+      const rawContent = payload?.choices?.[0]?.message?.content;
+      const contentText = Array.isArray(rawContent)
+        ? rawContent.map(p => (typeof p === 'string' ? p : p?.text || '')).join('\n').trim()
+        : String(rawContent || '').trim();
       if (!contentText) continue;
-      const parsed = parseBrainOutput(contentText);
 
+      const parsed = parseBrainOutput(contentText);
       return {
         reply: parsed.reply,
-        reasoning: parsed.reasoning,
         domains: domains.activeLabels,
         mode,
         model: activeModel,
-        provider: 'Gemini'
+        provider: 'OVHcloud AI Endpoints (France)'
       };
     }
 
     const errText = await response.text().catch(() => '');
-    lastErr = new Error(`GEMINI_HTTP_${response.status}`);
+    lastErr = new Error(`OVH_HTTP_${response.status}`);
     lastErr.status = response.status;
     lastErr.details = errText.slice(0, 300);
 
-    // En cas de surcharge temporaire (503 / 429) ou modèle indisponible (404), on bascule automatiquement sur le modèle de secours
     if (![429, 500, 502, 503, 504, 404].includes(response.status)) break;
   }
 
-  throw lastErr || new Error('GEMINI_UNAVAILABLE');
+  throw lastErr || new Error('OVH_UNAVAILABLE');
 }
 
 module.exports = {
   DEFAULT_MODEL,
+  FALLBACK_MODELS,
   DOMAIN_META,
   sanitizeDraftContext,
   sanitizeMessages,
   analyzeDomains,
   buildSystemPrompt,
   parseBrainOutput,
-  extractGeminiText,
-  askGeminiBrain
+  askSovereignBrain
 };

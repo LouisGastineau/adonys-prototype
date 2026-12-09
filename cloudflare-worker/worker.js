@@ -1,22 +1,24 @@
 /**
- * Proxy Serverless Cloudflare Worker — Conseiller Personnel ADONYS (Google Gemini 2.5 Flash)
+ * Proxy Serverless Cloudflare Worker — Conseiller Personnel ADONYS
+ * Moteur IA 100 % souverain hébergé en France via OVHcloud AI Endpoints (hors Cloud Act, conforme RGPD).
  *
- * Sécurité & RGPD :
- *  - Clé API Gemini stockée uniquement en secret Cloudflare (`wrangler secret put GEMINI_API_KEY`)
- *  - Clé transmise via en-tête `x-goog-api-key` (jamais dans l'URL)
- *  - CORS verrouillé sur le domaine GitHub Pages (et localhost pour les tests)
- *  - Rate-limiting par IP en mémoire d'isolat
- *  - Filtrage strict RGPD : aucune donnée nominative ni mensuration chiffrée n'est transmise
- *  - Zéro journalisation des conversations
+ * Cascade souveraine OVHcloud (sans CB en mode gratuit, ou avec secret optionnel OVH_API_KEY en prod) :
+ *  1. Mistral-Small-3.2-24B-Instruct-2506 (modèle français sur cloud français)
+ *  2. Meta-Llama-3_3-70B-Instruct (hébergé en France)
+ *  3. gemma-4-26b-a4b (hébergé en France)
  */
 
 import { KNOWLEDGE_MODULES } from './knowledge-bundle.js';
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview'];
-const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const HOLISTIC_CHAR_LIMIT = 120000;
-const MAX_HISTORY_MESSAGES = 14;
+const DEFAULT_MODEL = 'Mistral-Small-3.2-24B-Instruct-2506';
+const FALLBACK_MODELS = [
+  'Mistral-Small-3.2-24B-Instruct-2506',
+  'Meta-Llama-3_3-70B-Instruct',
+  'gemma-4-26b-a4b'
+];
+const OVH_CHAT_URL = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
+const ROUTED_CHAR_LIMIT = 18000;
+const MAX_HISTORY_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 1600;
 const MAX_BODY_BYTES = 24 * 1024;
 const RATE_WINDOW_MS = 5 * 60 * 1000;
@@ -82,7 +84,7 @@ const DOMAIN_META = {
       'durable', 'carbone', 'eau', 'co2', 'fabriqué', 'fabrique', 'origine', 'france', 'europe',
       'maroc', 'portugal', 'atelier', 'stock', 'précommande', 'precommande', 'surproduction',
       'prix', 'euro', '€', 'livraison', 'délai', 'delai', 'rgpd', 'donnée', 'donnee', 'privé',
-      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'gemini'
+      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'ovh', 'souverain'
     ]
   }
 };
@@ -223,20 +225,20 @@ function buildSystemPrompt(activeIds, assistantName) {
   let selectedEntries;
   let mode;
 
-  if (totalChars <= HOLISTIC_CHAR_LIMIT) {
+  if (totalChars <= ROUTED_CHAR_LIMIT) {
     selectedEntries = allEntries;
     mode = 'holistic';
   } else {
     const activeFiles = new Set([
       '05-maison-adonys-catalogue-et-ethique.md',
-      ...activeIds.map(id => DOMAIN_META[id]?.file).filter(Boolean)
+      ...activeIds.slice(0, 2).map(id => DOMAIN_META[id]?.file).filter(Boolean)
     ]);
     selectedEntries = allEntries.filter(([file]) => activeFiles.has(file));
     mode = 'routed';
   }
 
   const systemPrompt = [
-    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS.`,
+    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`,
     '',
     posture.trim(),
     '',
@@ -246,7 +248,7 @@ function buildSystemPrompt(activeIds, assistantName) {
     'Diagnostic ultra-court en 3 lignes max (besoin, croisement métier, point de vigilance).',
     '</reflexion>',
     '<reponse>',
-    '(Ta réponse au client : COURTE et vivante — 60 à 110 mots maximum, 4 à 7 lignes, sauf demande explicite de détails. Français naturel, ton salon privé, 2 propositions max d’une ligne chacune + 1 question courte si utile.)',
+    '(Ta réponse au client : COURTE et vivante — 60 à 110 mots maximum, 4 à 7 lignes, sauf demande explicite de détails. Français naturel, vouvoiement élégant, ton salon privé, 2 propositions max d’une ligne chacune + 1 question courte si utile.)',
     '</reponse>',
     '',
     '=== MÉMOIRE MÉTIER INTÉRIORISÉE (NE JAMAIS CITER COMME « DOCUMENT » OU « FICHE ») ===',
@@ -258,9 +260,7 @@ function buildSystemPrompt(activeIds, assistantName) {
 
 function parseBrainOutput(raw) {
   const text = String(raw || '').trim();
-  const refMatch = text.match(/<reflexion>([\s\S]*?)<\/reflexion>/i);
   const repMatch = text.match(/<reponse>([\s\S]*?)<\/reponse>/i);
-  let reasoning = refMatch ? refMatch[1].trim() : '';
   let reply = repMatch ? repMatch[1].trim() : '';
   if (!reply) {
     reply = text
@@ -270,8 +270,7 @@ function parseBrainOutput(raw) {
       .trim();
   }
   return {
-    reply: reply || 'Je vous écoute. Décrivez-moi la pièce ou la silhouette que vous avez en tête, et je vous guiderai.',
-    reasoning
+    reply: reply || 'Je vous écoute. Décrivez-moi la pièce ou la silhouette que vous avez en tête, et je vous guiderai.'
   };
 }
 
@@ -285,16 +284,6 @@ function sanitizeMessages(rawMessages) {
     cleaned.push({ role: item.role, content });
   }
   return cleaned.slice(-MAX_HISTORY_MESSAGES);
-}
-
-function extractGeminiText(payload) {
-  const parts = payload?.candidates?.[0]?.content?.parts;
-  if (!Array.isArray(parts)) return '';
-  return parts
-    .filter(p => p && typeof p.text === 'string' && !p.thought)
-    .map(p => p.text)
-    .join('\n')
-    .trim();
 }
 
 export default {
@@ -315,19 +304,15 @@ export default {
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health' || url.pathname === '/api/health')) {
       return jsonResponse({
         ok: true,
-        configured: Boolean(env?.GEMINI_API_KEY),
-        provider: 'Gemini 2.5 Flash',
-        model: env?.GEMINI_MODEL || DEFAULT_MODEL,
+        configured: true,
+        provider: 'OVHcloud AI Endpoints (France)',
+        model: env?.OVH_MODEL || DEFAULT_MODEL,
         modules: Object.keys(KNOWLEDGE_MODULES).length
       }, 200, headers);
     }
 
     if (request.method !== 'POST' || (url.pathname !== '/chat' && url.pathname !== '/api/chat' && url.pathname !== '/')) {
       return jsonResponse({ error: 'Route introuvable.' }, 404, headers);
-    }
-
-    if (!env?.GEMINI_API_KEY) {
-      return jsonResponse({ error: 'Clé API Gemini non configurée sur le Worker.' }, 503, headers);
     }
 
     const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -362,70 +347,65 @@ export default {
     const sessionNote = [
       formatSessionContext(safeCtx),
       `Axes métier détectés sur cet échange : ${domains.activeLabels.join(' · ')}.`,
-      'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé.'
+      'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé. Reste bref (60 à 110 mots) et vouvoie toujours.'
     ].join('\n');
 
-    const primaryModel = env.GEMINI_MODEL || DEFAULT_MODEL;
+    const apiMessages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'system', content: sessionNote },
+      ...cleanMessages
+    ];
+
+    const primaryModel = env?.OVH_MODEL || DEFAULT_MODEL;
     const candidateModels = [...new Set([primaryModel, ...FALLBACK_MODELS].filter(Boolean))];
     let lastStatus = 502;
 
     try {
       for (const activeModel of candidateModels) {
-        const endpoint = `${GEMINI_BASE_URL}/${encodeURIComponent(activeModel)}:generateContent`;
-        const thinkingExtra = activeModel === 'gemini-2.5-flash'
-          ? { thinking_config: { thinking_budget: 256 } }
-          : activeModel === 'gemini-3-flash-preview'
-            ? { thinking_config: { thinking_level: 'LOW' } }
-            : {};
-        const geminiRes = await fetch(endpoint, {
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        if (env?.OVH_API_KEY) reqHeaders['Authorization'] = `Bearer ${env.OVH_API_KEY}`;
+
+        const ovhRes = await fetch(OVH_CHAT_URL, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': env.GEMINI_API_KEY
-          },
+          headers: reqHeaders,
           body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: `${systemPrompt}\n\n=== CONTEXTE ACTUEL ===\n${sessionNote}` }]
-            },
-            contents: cleanMessages.map(m => ({
-              role: m.role === 'assistant' ? 'model' : 'user',
-              parts: [{ text: m.content }]
-            })),
-            generation_config: {
-              temperature: 0.65,
-              max_output_tokens: 4096,
-              ...thinkingExtra
-            }
+            model: activeModel,
+            messages: apiMessages,
+            temperature: 0.65,
+            max_tokens: 650
           })
         });
 
-        if (geminiRes.ok) {
-          const payload = await geminiRes.json();
-          const contentText = extractGeminiText(payload);
+        if (ovhRes.ok) {
+          const payload = await ovhRes.json();
+          const rawContent = payload?.choices?.[0]?.message?.content;
+          const contentText = Array.isArray(rawContent)
+            ? rawContent.map(p => (typeof p === 'string' ? p : p?.text || '')).join('\n').trim()
+            : String(rawContent || '').trim();
           if (!contentText) continue;
-          const parsed = parseBrainOutput(contentText);
 
+          const parsed = parseBrainOutput(contentText);
           return jsonResponse({
             reply: parsed.reply,
             domains: domains.activeLabels,
             mode,
             model: activeModel,
-            provider: 'Gemini 2.5 Flash'
+            provider: 'OVHcloud AI Endpoints (France)'
           }, 200, headers);
         }
 
-        lastStatus = geminiRes.status;
-        if (![429, 500, 502, 503, 504, 404].includes(geminiRes.status)) break;
+        lastStatus = ovhRes.status;
+        if (![429, 500, 502, 503, 504, 404].includes(ovhRes.status)) break;
       }
 
       const status = lastStatus === 429 ? 429 : 502;
       return jsonResponse({
         error: status === 429
-          ? 'Le conseiller Gemini est très sollicité en ce moment. Réessayez dans quelques secondes.'
-          : 'Le service Gemini est momentanément indisponible.'
+          ? 'Le conseiller est très sollicité en ce moment. Réessayez dans quelques secondes.'
+          : 'Le conseiller est momentanément indisponible.'
       }, status, headers);
     } catch {
-      return jsonResponse({ error: 'Erreur de connexion au service Gemini.' }, 502, headers);
+      return jsonResponse({ error: 'Erreur de connexion au conseiller souverain.' }, 502, headers);
     }
   }
 };
