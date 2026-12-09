@@ -383,6 +383,8 @@ function render(focus = false) {
   const requested = route();
   const current = pages[requested] ? requested : 'catalogue';
   main.innerHTML = (pages[current] || catalog)();
+  const advisorCallToAction = main.querySelector('.advisor-cta-inner .button[href="#conseiller"]');
+  if (advisorCallToAction?.firstChild) advisorCallToAction.firstChild.textContent = 'Poser une question ';
   const campaignPoster = main.querySelector('.campaign-photo');
   if (campaignPoster && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const campaignVideo = document.createElement('video');
