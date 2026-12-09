@@ -3,11 +3,15 @@
 const KEY = 'adonys-local-v1';
 const ADVISOR_KEY = 'adonys-advisor-v1';
 const ASSISTANT = {
-  // Renommez ici dès que vous aurez choisi le prénom/nom de votre assistant :
+  // Renommez ici dès que vous aurez choisi les prénoms de vos assistants :
   name: 'Votre conseiller',
   role: 'Stylisme, morphologie, matières & maison Adonys',
   // URL du proxy Cloudflare Worker relié au moteur Gemini 2.5 Flash (clé protégée côté serveur)
-  apiUrl: 'https://adonys-conseiller-ia.adonys-mdsu.workers.dev/chat'
+  apiUrl: 'https://adonys-conseiller-ia.adonys-mdsu.workers.dev/chat',
+  personas: {
+    homme: { id: 'homme', shortLabel: 'Homme', name: 'Votre conseiller', image: 'assets/assistant/conseiller.png', alt: 'Portrait du conseiller personnel Adonys' },
+    femme: { id: 'femme', shortLabel: 'Femme', name: 'Votre conseillère', image: 'assets/assistant/conseillere.png', alt: 'Portrait de la conseillère personnelle Adonys' }
+  }
 };
 const ADVISOR_STARTERS = [
   'J’ai un pantalon bleu marine : comment l’associer ?',
@@ -34,15 +38,22 @@ let storageWorks = true;
 let advisorState = {
   messages: [],
   busy: false,
+  speaking: false,
+  persona: 'homme',
   status: 'checking', // 'checking' | 'online' | 'offline'
   error: ''
 };
+let speakingTimer = null;
 try {
   const savedChat = JSON.parse(sessionStorage.getItem(ADVISOR_KEY) || 'null');
-  if (savedChat?.version === 1 && Array.isArray(savedChat.messages)) {
-    advisorState.messages = savedChat.messages.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-24);
+  if (savedChat?.version === 1) {
+    if (Array.isArray(savedChat.messages)) {
+      advisorState.messages = savedChat.messages.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-24);
+    }
+    if (savedChat.persona === 'femme' || savedChat.persona === 'homme') advisorState.persona = savedChat.persona;
   }
 } catch {}
+const activePersona = () => ASSISTANT.personas[advisorState.persona] || ASSISTANT.personas.homme;
 try {
   const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
   if (saved?.version === 1 && Array.isArray(saved.cart)) {
@@ -120,7 +131,22 @@ function checkoutPage() { if (!state.cart.length) return cartPage(); return `<di
 function confirmationPage() { if (!order) return `<div class="container"><div class="empty-state"><h1>Aucune commande de test.</h1><p>Parcourez la boutique pour essayer une commande.</p>${link('Retour à la collection', 'catalogue')}</div></div>`; const missing = order.items.reduce((n, x) => n + measureStats(x.config).missing, 0); return `<div class="container section-space"><section class="order-banner"><span class="eyebrow" style="color:var(--sand)">Simulation terminée / ${esc(order.id)}</span><h1>Votre pièce commence ici.</h1><p>Votre commande de test est confirmée. Aucun débit, aucun e-mail et aucune fabrication n’ont été déclenchés.</p></section><div class="order-layout"><div><h2>Votre sélection</h2>${order.items.map(x => `<section class="summary-section"><h3>L’Essentielle — ${eur(PRICE)}</h3><p>${esc(configText(x.config))}</p></section>`).join('')}<section class="summary-section"><h3>Total de démonstration : ${eur(order.total)} TTC</h3><p>Livraison : ${esc(order.customer.firstName)} ${esc(order.customer.lastName)}<br>${esc(order.customer.address)}<br>${esc(order.customer.postcode)} ${esc(order.customer.city)}, France</p></section><div style="margin-top:25px">${link('Retour à la boutique →', 'catalogue')}</div></div><div><h2>La suite, dans le service envisagé.</h2><ol class="order-progress"><li>Commande reçue</li><li>Mesures à vérifier${missing ? ` · ${missing} point(s) en attente` : ''}</li><li>Fabrication après validation</li><li>Expédition de votre chemise</li></ol><div class="notice" style="margin-top:30px">Cette confirmation reste uniquement dans l’onglet courant et disparaît au rechargement. Aucune information n’est envoyée à un atelier.</div></div></div></div>`; }
 
 function saveAdvisor() {
-  try { sessionStorage.setItem(ADVISOR_KEY, JSON.stringify({ version: 1, messages: advisorState.messages.slice(-24) })); } catch {}
+  try { sessionStorage.setItem(ADVISOR_KEY, JSON.stringify({ version: 1, persona: advisorState.persona, messages: advisorState.messages.slice(-24) })); } catch {}
+}
+function triggerAdvisorSpeaking() {
+  clearTimeout(speakingTimer);
+  advisorState.speaking = true;
+  updateAdvisorHaloState();
+  speakingTimer = setTimeout(() => {
+    advisorState.speaking = false;
+    updateAdvisorHaloState();
+  }, 2800);
+}
+function updateAdvisorHaloState() {
+  for (const el of document.querySelectorAll('.advisor-figure')) {
+    el.classList.toggle('is-thinking', advisorState.busy);
+    el.classList.toggle('is-speaking', !advisorState.busy && advisorState.speaking);
+  }
 }
 function draftHasActivity() {
   const c = state.draft, base = fresh(), stats = measureStats(c);
@@ -263,13 +289,22 @@ function updateAdvisorStatusBadge() {
   const badge = document.getElementById('advisor-status-badge');
   if (badge) badge.innerHTML = advisorStatusHtml();
 }
-function advisorFigureHtml(compact = false) {
-  const stateClass = advisorState.busy ? ' is-thinking' : '';
-  return `<div class="advisor-figure${compact ? ' compact' : ''}${stateClass}" aria-hidden="true"><span class="advisor-halo-outer"></span><span class="advisor-halo-ring"></span><span class="advisor-halo-core"><span class="advisor-core-letter">a</span></span></div>`;
+function advisorFigureHtml(variant = 'hero') {
+  const p = activePersona();
+  const stateClass = advisorState.busy ? ' is-thinking' : advisorState.speaking ? ' is-speaking' : '';
+  return `<div class="advisor-figure ${variant}${stateClass}"><span class="advisor-halo-outer" aria-hidden="true"></span><span class="advisor-halo-wave" aria-hidden="true"></span><span class="advisor-halo-ring" aria-hidden="true"></span><img class="advisor-portrait" src="${p.image}" alt="${esc(p.alt)}"></div>`;
+}
+function advisorPersonaSwitchHtml() {
+  return `<div class="persona-switch" role="group" aria-label="Choisir votre conseiller">${['homme', 'femme'].map(id => {
+    const p = ASSISTANT.personas[id];
+    const active = advisorState.persona === id;
+    return `<button type="button" class="persona-btn" data-action="advisor-persona" data-persona="${id}" aria-pressed="${active}">${esc(p.shortLabel)}</button>`;
+  }).join('')}</div>`;
 }
 function advisorMessagesHtml() {
+  const p = activePersona();
   if (!advisorState.messages.length && !advisorState.busy) {
-    return `<div class="advisor-welcome">${advisorFigureHtml(false)}<span class="eyebrow">${esc(ASSISTANT.name)} · Maison Adonys</span><h2>Quelle allure imaginons-nous aujourd’hui ?</h2><p>Une pièce de votre placard, une coupe ou une matière — parlez-moi simplement.</p></div>`;
+    return `<div class="advisor-welcome">${advisorFigureHtml('hero')}${advisorPersonaSwitchHtml()}<div class="advisor-welcome-copy"><span class="eyebrow">${esc(p.name)} · Maison Adonys</span><h2>Quelle allure imaginons-nous aujourd’hui ?</h2><p>Une pièce de votre placard, une coupe ou une matière — parlez-moi simplement.</p></div></div>`;
   }
   const items = advisorState.messages.map(m => {
     if (m.role === 'user') {
@@ -277,10 +312,10 @@ function advisorMessagesHtml() {
     }
     const chips = (m.domains || []).map(d => `<span class="domain-chip">${esc(d)}</span>`).join('');
     const modeChip = m.preview ? '<span class="domain-chip preview-tag">Aperçu</span>' : '';
-    return `<article class="msg msg-assistant"><span class="msg-role">${esc(ASSISTANT.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div>${chips || modeChip ? `<div class="msg-meta">${chips}${modeChip}</div>` : ''}</article>`;
+    return `<article class="msg msg-assistant"><span class="msg-role">${esc(p.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div>${chips || modeChip ? `<div class="msg-meta">${chips}${modeChip}</div>` : ''}</article>`;
   }).join('');
   const typing = advisorState.busy
-    ? `<article class="msg msg-assistant"><span class="msg-role">${esc(ASSISTANT.name)}</span><div class="msg-bubble"><span class="advisor-typing"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>Votre conseiller prépare sa réponse…</span></div></article>`
+    ? `<article class="msg msg-assistant"><span class="msg-role">${esc(p.name)}</span><div class="msg-bubble"><span class="advisor-typing"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(p.name)} prépare sa réponse…</span></div></article>`
     : '';
   const errorBox = advisorState.error ? `<div class="notice" role="alert">${esc(advisorState.error)}</div>` : '';
   return items + typing + errorBox;
@@ -288,6 +323,7 @@ function advisorMessagesHtml() {
 function refreshAdvisorFeed() {
   const feed = document.getElementById('advisor-messages');
   if (!feed) return;
+  const p = activePersona();
   const hasChat = advisorState.messages.length > 0 || advisorState.busy;
   feed.classList.toggle('is-empty', !hasChat);
   feed.innerHTML = advisorMessagesHtml();
@@ -295,8 +331,20 @@ function refreshAdvisorFeed() {
   const topBar = document.getElementById('advisor-chat-bar');
   if (topBar) {
     topBar.hidden = !hasChat;
+    const titleEl = topBar.querySelector('.advisor-bar-title');
+    if (titleEl) titleEl.textContent = p.name;
     const figHost = topBar.querySelector('.advisor-bar-figure');
-    if (figHost) figHost.innerHTML = advisorFigureHtml(true);
+    if (figHost) figHost.innerHTML = advisorFigureHtml('bar');
+  }
+  const sideCard = document.getElementById('advisor-side-persona');
+  if (sideCard) {
+    sideCard.hidden = !hasChat;
+    const sideFigure = sideCard.querySelector('.advisor-side-figure');
+    if (sideFigure) sideFigure.innerHTML = advisorFigureHtml('side');
+    const sideName = sideCard.querySelector('.advisor-side-name');
+    if (sideName) sideName.textContent = p.name;
+    const sideSwitch = sideCard.querySelector('.advisor-side-switch');
+    if (sideSwitch) sideSwitch.innerHTML = advisorPersonaSwitchHtml();
   }
   const starters = document.getElementById('advisor-starters');
   if (starters) starters.hidden = hasChat;
@@ -304,16 +352,17 @@ function refreshAdvisorFeed() {
   const input = document.getElementById('advisor-input');
   if (sendBtn) sendBtn.disabled = advisorState.busy;
   if (input) input.disabled = advisorState.busy;
+  updateAdvisorHaloState();
 }
 function advisorPage() {
-  const c = state.draft, started = draftHasActivity();
+  const c = state.draft, started = draftHasActivity(), p = activePersona();
   const hasChat = advisorState.messages.length > 0 || advisorState.busy;
   const contextBlock = started
     ? `<div class="advisor-context-pill"><strong>L’Essentielle</strong><br>${esc(c.fit)} · ${esc(colorName(c))} · ${esc(c.material)}<br>Col ${esc(c.collar.toLowerCase())} · Manches ${esc(c.sleeves.toLowerCase())}</div><a class="text-link" href="#recap">Voir ma pièce →</a>`
     : `<p>Aucune pièce en cours.</p><a class="text-link" href="#produit">Découvrir L’Essentielle →</a>`;
 
   return `<section class="advisor-hero"><div class="advisor-hero-inner"><div><span class="eyebrow">Salon privé · Maison Adonys</span><h1>Parlons de votre allure.</h1></div><div class="advisor-status" id="advisor-status-badge">${advisorStatusHtml()}</div></div></section>
-  <div class="advisor-stage"><div class="advisor-layout"><section class="advisor-chat" aria-label="Conversation avec ${esc(ASSISTANT.name)}"><div class="advisor-chat-bar" id="advisor-chat-bar" ${hasChat ? '' : 'hidden'}><span class="advisor-bar-spacer" aria-hidden="true"></span><div class="advisor-bar-center"><div class="advisor-bar-figure">${advisorFigureHtml(true)}</div><strong>${esc(ASSISTANT.name)}</strong></div><button type="button" class="text-link" data-action="advisor-clear">Nouvel échange</button></div><div class="advisor-messages${hasChat ? '' : ' is-empty'}" id="advisor-messages" aria-live="polite">${advisorMessagesHtml()}</div><div class="advisor-starters" id="advisor-starters" ${hasChat ? 'hidden' : ''}>${ADVISOR_STARTERS.map(q => `<button type="button" class="starter-chip" data-action="advisor-prompt" data-prompt="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="advisor-form" class="advisor-composer"><label class="sr-only" for="advisor-input">Votre question au conseiller</label><textarea id="advisor-input" name="prompt" rows="2" maxlength="1600" placeholder="Décrivez une pièce, une occasion ou une question de coupe…" ${advisorState.busy ? 'disabled' : ''}></textarea><button type="submit" id="advisor-send" class="button" ${advisorState.busy ? 'disabled' : ''}>Envoyer →</button><div class="advisor-hint"><span>Entrée pour envoyer · Maj+Entrée pour une ligne</span><span>Confidentialité : aucune donnée personnelle conservée</span></div></form></section><aside class="advisor-aside" aria-label="Repères"><div class="aside-card"><span class="eyebrow">Votre pièce</span>${contextBlock}<p class="small aside-note">Style uniquement · aucune mensuration transmise.</p></div><div class="aside-card paper"><span class="eyebrow">Savoir-faire</span><div class="aside-tags"><span>Garde-robe</span><span>Morphologie</span><span>Matières</span><span>Mesures</span><span>Éthique</span></div></div></aside></div></div>`;
+  <div class="advisor-stage"><div class="advisor-layout"><section class="advisor-chat" aria-label="Conversation avec ${esc(p.name)}"><div class="advisor-chat-bar" id="advisor-chat-bar" ${hasChat ? '' : 'hidden'}><span class="advisor-bar-spacer" aria-hidden="true"></span><div class="advisor-bar-center"><div class="advisor-bar-figure">${advisorFigureHtml('bar')}</div><strong class="advisor-bar-title">${esc(p.name)}</strong></div><button type="button" class="text-link" data-action="advisor-clear">Nouvel échange</button></div><div class="advisor-messages${hasChat ? '' : ' is-empty'}" id="advisor-messages" aria-live="polite">${advisorMessagesHtml()}</div><div class="advisor-starters" id="advisor-starters" ${hasChat ? 'hidden' : ''}>${ADVISOR_STARTERS.map(q => `<button type="button" class="starter-chip" data-action="advisor-prompt" data-prompt="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="advisor-form" class="advisor-composer"><label class="sr-only" for="advisor-input">Votre question au conseiller</label><textarea id="advisor-input" name="prompt" rows="2" maxlength="1600" placeholder="Décrivez une pièce, une occasion ou une question de coupe…" ${advisorState.busy ? 'disabled' : ''}></textarea><button type="submit" id="advisor-send" class="button" ${advisorState.busy ? 'disabled' : ''}>Envoyer →</button><div class="advisor-hint"><span>Entrée pour envoyer · Maj+Entrée pour une ligne</span><span>Confidentialité : aucune donnée personnelle conservée</span></div></form></section><aside class="advisor-aside" aria-label="Repères"><div class="aside-card paper aside-persona-card" id="advisor-side-persona" ${hasChat ? '' : 'hidden'}><div class="advisor-side-figure">${advisorFigureHtml('side')}</div><strong class="advisor-side-name">${esc(p.name)}</strong><div class="advisor-side-switch">${advisorPersonaSwitchHtml()}</div></div><div class="aside-card"><span class="eyebrow">Votre pièce</span>${contextBlock}<p class="small aside-note">Style uniquement · aucune mensuration transmise.</p></div><div class="aside-card paper"><span class="eyebrow">Savoir-faire</span><div class="aside-tags"><span>Garde-robe</span><span>Morphologie</span><span>Matières</span><span>Mesures</span><span>Éthique</span></div></div></aside></div></div>`;
 }
 async function sendAdvisorMessage(rawText) {
   const text = String(rawText || '').trim();
@@ -342,10 +391,11 @@ async function sendAdvisorMessage(rawText) {
   }
 
   try {
+    const p = activePersona();
     const res = await fetch(ep.chatUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history, context: ctx, assistantName: ASSISTANT.name })
+      body: JSON.stringify({ messages: history, context: ctx, assistantName: p.name, persona: p.id })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -374,6 +424,7 @@ async function sendAdvisorMessage(rawText) {
     saveAdvisor();
     refreshAdvisorFeed();
     updateAdvisorStatusBadge();
+    if (!advisorState.error) triggerAdvisorSpeaking();
     announce('Réponse du conseiller reçue.');
   }
 }
@@ -468,8 +519,17 @@ document.addEventListener('click', e => {
   if (action === 'close-modal') dialog.close();
   if (action === 'reset') showModal('<h2>Repartir de zéro ?</h2><p>Le panier et la configuration de cet onglet seront effacés.</p><div class="modal-actions">' + button('Effacer la session', 'confirm-reset') + '</div>');
   if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; order = null; customerDraft = {}; measureGroup = 0; advisorState.messages = []; advisorState.error = ''; saveAdvisor(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
-  if (action === 'advisor-clear') { advisorState.messages = []; advisorState.error = ''; saveAdvisor(); refreshAdvisorFeed(); announce('Nouvelle conversation prête.'); }
+  if (action === 'advisor-clear') { advisorState.messages = []; advisorState.error = ''; advisorState.speaking = false; saveAdvisor(); refreshAdvisorFeed(); announce('Nouvelle conversation prête.'); }
   if (action === 'advisor-prompt') { sendAdvisorMessage(el.dataset.prompt || ''); }
+  if (action === 'advisor-persona') {
+    const next = el.dataset.persona === 'femme' ? 'femme' : 'homme';
+    if (advisorState.persona !== next) {
+      advisorState.persona = next;
+      saveAdvisor();
+      refreshAdvisorFeed();
+      announce(`${activePersona().name} sélectionné.`);
+    }
+  }
   if (action === 'start') {
     if (state.editingId) { state.draft = fresh(); state.editingId = null; }
     measureGroup = 0; save(); go('besoins');

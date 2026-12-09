@@ -158,7 +158,7 @@ function analyzeDomains(messages, ctx) {
   };
 }
 
-function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conseiller Adonys') {
+function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conseiller Adonys', persona = 'homme') {
   const posture = knowledgeMap['06-cerveau-styliste-et-posture.md'] || '';
   const adonys = knowledgeMap['05-maison-adonys-catalogue-et-ethique.md'] || '';
 
@@ -186,8 +186,12 @@ function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conse
     .map(([, content]) => content.trim())
     .join('\n\n---\n\n');
 
+  const identityLine = persona === 'femme'
+    ? `Tu es « ${assistantName} », la conseillère personnelle virtuelle de la maison ADONYS (accorde tes phrases au féminin quand tu parles de toi, ex. « ravie »). Vouvoie toujours le client avec élégance et chaleur.`
+    : `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`;
+
   const systemPrompt = [
-    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`,
+    identityLine,
     '',
     posture.trim(),
     '',
@@ -256,7 +260,7 @@ function extractGeminiText(payload) {
     .trim();
 }
 
-async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, fetchImpl = globalThis.fetch }) {
+async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, persona = 'homme', fetchImpl = globalThis.fetch }) {
   const cleanMessages = sanitizeMessages(messages);
   if (!cleanMessages.length || cleanMessages[cleanMessages.length - 1].role !== 'user') {
     throw new Error('EMPTY_MESSAGE');
@@ -264,7 +268,7 @@ async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context
 
   const safeCtx = sanitizeDraftContext(context);
   const domains = analyzeDomains(cleanMessages, safeCtx);
-  const { systemPrompt, mode } = buildSystemPrompt(knowledgeMap, domains.activeIds, assistantName);
+  const { systemPrompt, mode } = buildSystemPrompt(knowledgeMap, domains.activeIds, assistantName, persona);
 
   const sessionNote = [
     formatSessionContext(safeCtx),

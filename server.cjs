@@ -7,7 +7,7 @@ const { askGeminiBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
-const files = new Set(['/assets/chemise-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4']);
+const files = new Set(['/assets/chemise-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4', '/assets/assistant/conseiller.png', '/assets/assistant/conseillere.png']);
 const MAX_BODY_BYTES = 24 * 1024;
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_MAX_REQUESTS = 40;
@@ -150,7 +150,8 @@ http.createServer(async (req, res) => {
         messages: body.messages,
         context: body.context,
         knowledgeMap,
-        assistantName: typeof body.assistantName === 'string' ? body.assistantName.slice(0, 60) : undefined
+        assistantName: typeof body.assistantName === 'string' ? body.assistantName.slice(0, 60) : undefined,
+        persona: body.persona === 'femme' ? 'femme' : 'homme'
       });
       return sendJson(res, 200, result);
     } catch (err) {

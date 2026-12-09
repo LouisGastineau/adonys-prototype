@@ -213,7 +213,7 @@ function analyzeDomains(messages, ctx) {
   return { activeIds, activeLabels: activeIds.map(id => DOMAIN_META[id].label) };
 }
 
-function buildSystemPrompt(activeIds, assistantName) {
+function buildSystemPrompt(activeIds, assistantName, persona = 'homme') {
   const posture = KNOWLEDGE_MODULES['06-cerveau-styliste-et-posture.md'] || '';
   const allEntries = Object.entries(KNOWLEDGE_MODULES)
     .filter(([file]) => file !== '06-cerveau-styliste-et-posture.md')
@@ -235,8 +235,12 @@ function buildSystemPrompt(activeIds, assistantName) {
     mode = 'routed';
   }
 
+  const identityLine = persona === 'femme'
+    ? `Tu es « ${assistantName} », la conseillère personnelle virtuelle de la maison ADONYS (accorde tes phrases au féminin quand tu parles de toi, ex. « ravie »). Vouvoie toujours le client avec élégance et chaleur.`
+    : `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`;
+
   const systemPrompt = [
-    `Tu es « ${assistantName} », le conseiller personnel virtuel de la maison ADONYS. Vouvoie toujours le client avec élégance et chaleur.`,
+    identityLine,
     '',
     posture.trim(),
     '',
@@ -351,10 +355,11 @@ export default {
 
     const safeCtx = sanitizeDraftContext(body.context);
     const domains = analyzeDomains(cleanMessages, safeCtx);
+    const persona = body.persona === 'femme' ? 'femme' : 'homme';
     const assistantName = typeof body.assistantName === 'string' && body.assistantName.trim()
       ? body.assistantName.trim().slice(0, 60)
-      : 'Votre conseiller Adonys';
-    const { systemPrompt, mode } = buildSystemPrompt(domains.activeIds, assistantName);
+      : (persona === 'femme' ? 'Votre conseillère Adonys' : 'Votre conseiller Adonys');
+    const { systemPrompt, mode } = buildSystemPrompt(domains.activeIds, assistantName, persona);
 
     const sessionNote = [
       formatSessionContext(safeCtx),
