@@ -88,16 +88,6 @@ function readJsonBody(req) {
   });
 }
 
-const files = new Set([
-  '/assets/chemise-photo.jpg',
-  '/assets/chemise-essentielle.svg',
-  '/index.html',
-  '/app.js',
-  '/styles.css',
-  '/assets/logo-bordeaux.png',
-  '/assets/logo-beige.png',
-  '/assets/monogramme.png'
-]);
 for (const name of fs.readdirSync(path.join(root, 'assets', 'banque'))) {
   if (/^[a-f0-9]+\.jpg$/.test(name)) files.add('/assets/banque/' + name);
 }
