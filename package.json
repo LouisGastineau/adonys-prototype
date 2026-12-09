@@ -5,7 +5,7 @@
   "description": "Prototype local de boutique de chemises sur mesure ADONYS",
   "scripts": {
     "start": "node server.cjs",
-    "check": "node --check app.js && node --check server.cjs && node --check assistant/brain.cjs && node --check scripts/sync-knowledge.cjs && node --check cloudflare-worker/worker.js",
+    "check": "node --check app.js && node --check fitting.js && node --check fitting-scene.js && node --check server.cjs && node --check assistant/brain.cjs && node --check scripts/sync-knowledge.cjs && node --check cloudflare-worker/worker.js",
     "sync-knowledge": "node scripts/sync-knowledge.cjs",
     "build": "node scripts/build-pages.cjs"
   }

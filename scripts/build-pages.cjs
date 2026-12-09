@@ -6,7 +6,7 @@ const output = path.join(root, 'dist');
 if (path.dirname(output) !== root) throw new Error('Invalid output directory');
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
-const pages = ['index.html', 'styles.css', 'app.js'];
+const pages = ['index.html', 'styles.css', 'app.js', 'fitting.html', 'fitting.css', 'fitting.js', 'fitting-scene.js', 'vendor/three.module.js', 'vendor/THREE-LICENSE.txt'];
 const assets = new Set(['assets/PHOTO-CREDIT.txt', 'assets/banque/Video Project 1.mp4']);
 for (const file of pages) {
   const content = fs.readFileSync(path.join(root, file), 'utf8');

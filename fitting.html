@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#561c24">
+  <title>Votre cabine 3D — adonys</title>
+  <meta name="description" content="Explorez votre silhouette et comparez trois coupes de t-shirt dans la cabine 3D ADONYS.">
+  <link rel="stylesheet" href="fitting.css">
+  <script type="module" src="fitting.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#fitting-controls">Aller aux réglages</a>
+  <header class="fitting-header">
+    <a class="back-link" href="index.html">← Retour à la boutique</a>
+    <a class="wordmark" href="index.html" aria-label="adonys, accueil">adonys</a>
+    <span class="prototype-badge">Cabine expérimentale</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">L’atelier des silhouettes</p>
+      <h1 id="page-title">Votre silhouette,<br><em>votre coupe.</em></h1>
+      <p>Ajustez vos proportions. Explorez trois coupes.<br>Découvrez une autre façon de vous projeter.</p>
+    </section>
+    <div class="fitting-layout">
+      <section class="viewer-panel" aria-label="Aperçu du mannequin en trois dimensions">
+        <div class="viewer-heading"><span class="eyebrow">01 / Votre aperçu</span><span id="look-label">T-shirt · Coupe droite</span></div>
+        <div id="fitting-scene" class="fitting-scene" role="img" aria-label="Mannequin 3D portant le t-shirt sélectionné">
+          <p id="scene-message" class="scene-message" role="status">Préparation de votre silhouette…</p>
+        </div>
+        <div class="scene-toolbar" aria-label="Commandes de la vue 3D">
+          <div class="view-buttons" role="group" aria-label="Angle de vue">
+            <button type="button" data-view="front" aria-pressed="true">Face</button>
+            <button type="button" data-view="side" aria-pressed="false">Profil</button>
+            <button type="button" data-view="back" aria-pressed="false">Dos</button>
+          </div>
+          <div class="zoom-buttons" role="group" aria-label="Zoom">
+            <button type="button" data-zoom="1" aria-label="Dézoomer">−</button>
+            <button type="button" data-zoom="-1" aria-label="Zoomer">+</button>
+          </div>
+        </div>
+        <p class="viewer-hint">Glissez pour tourner · Utilisez les boutons pour zoomer</p>
+        <p class="viewer-caption">Silhouette stylisée et volumes indicatifs. Cet aperçu ne prédit ni la taille à commander ni le tombé réel du tissu.</p>
+      </section>
+      <form id="fitting-controls" class="controls-panel" tabindex="-1">
+        <fieldset>
+          <legend><span class="section-number">02</span> Vos proportions</legend>
+          <p class="section-note">Vos mesures en centimètres, sans ajouter d’aisance.</p>
+          <div class="measurement"><label for="stature">Stature</label><div class="number-field"><input id="stature" name="stature" type="number" min="150" max="200" value="175" step="1" inputmode="decimal" aria-describedby="stature-help"><span>cm</span></div><input type="range" min="150" max="200" value="175" step="1" data-range="stature" aria-label="Ajuster la stature"><small id="stature-help">150 à 200 cm</small></div>
+          <div class="measurement"><label for="chest">Tour de poitrine</label><div class="number-field"><input id="chest" name="chest" type="number" min="75" max="130" value="96" step="1" inputmode="decimal" aria-describedby="chest-help"><span>cm</span></div><input type="range" min="75" max="130" value="96" step="1" data-range="chest" aria-label="Ajuster le tour de poitrine"><small id="chest-help">75 à 130 cm</small></div>
+          <div class="measurement"><label for="waist">Tour de taille</label><div class="number-field"><input id="waist" name="waist" type="number" min="60" max="125" value="82" step="1" inputmode="decimal" aria-describedby="waist-help"><span>cm</span></div><input type="range" min="60" max="125" value="82" step="1" data-range="waist" aria-label="Ajuster le tour de taille"><small id="waist-help">60 à 125 cm</small></div>
+          <div class="measurement"><label for="hips">Tour de hanches</label><div class="number-field"><input id="hips" name="hips" type="number" min="75" max="135" value="98" step="1" inputmode="decimal" aria-describedby="hips-help"><span>cm</span></div><input type="range" min="75" max="135" value="98" step="1" data-range="hips" aria-label="Ajuster le tour de hanches"><small id="hips-help">75 à 135 cm</small></div>
+        </fieldset>
+        <fieldset class="cut-section">
+          <legend><span class="section-number">03</span> Votre coupe</legend>
+          <div class="cut-options">
+            <label><input type="radio" name="fit" value="slim"><span>Ajustée<small>Près du corps</small></span></label>
+            <label><input type="radio" name="fit" value="regular" checked><span>Droite<small>L’aisance essentielle</small></span></label>
+            <label><input type="radio" name="fit" value="oversize"><span>Oversize<small>Le volume assumé</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="color-section">
+          <legend>La couleur <span id="color-name">Écru</span></legend>
+          <div class="color-options">
+            <label style="--swatch:#e9dfcc"><input type="radio" name="color" value="#e9dfcc" data-name="Écru" aria-label="Écru" checked><span></span></label>
+            <label style="--swatch:#561c24"><input type="radio" name="color" value="#561c24" data-name="Bordeaux" aria-label="Bordeaux"><span></span></label>
+            <label style="--swatch:#8aa7bb"><input type="radio" name="color" value="#8aa7bb" data-name="Bleu brume" aria-label="Bleu brume"><span></span></label>
+            <label style="--swatch:#626c57"><input type="radio" name="color" value="#626c57" data-name="Olive" aria-label="Olive"><span></span></label>
+            <label style="--swatch:#303036"><input type="radio" name="color" value="#303036" data-name="Anthracite" aria-label="Anthracite"><span></span></label>
+          </div>
+        </fieldset>
+        <button type="reset" class="reset-button">Revenir aux réglages initiaux</button>
+        <p class="privacy-note">Vos mesures restent dans cette page et ne sont pas enregistrées.</p>
+        <p id="controls-status" class="sr-only" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+  <footer class="fitting-footer"><span>adonys</span><p>Le vêtement s’adapte à vous.</p><a href="index.html">Découvrir la collection →</a></footer>
+</body>
+</html>

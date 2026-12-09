@@ -187,3 +187,5 @@ h1,h2{font-family:var(--sans)}
 .site-origin{position:absolute;top:7px;left:24px;z-index:2;display:flex;align-items:center;gap:8px;margin:0;color:var(--wine);font-size:9px;font-weight:600;line-height:1.2}
 .site-origin-flag{width:18px;height:12px;flex:0 0 18px;background:linear-gradient(90deg,#002395 0 33.333%,#fff 33.333% 66.667%,#ed2939 66.667% 100%);box-shadow:0 0 0 1px rgb(86 28 36 / 18%)}
 @media(max-width:760px){.site-origin{top:3px;left:12px;font-size:8px;gap:6px}.site-origin-flag{width:15px;height:10px;flex-basis:15px}}
+/* Accès à la cabine 3D, visible aussi sur mobile. */
+.fitting-entry{background:var(--wine);color:var(--paper);text-align:center;padding:10px 20px;font-size:12px;letter-spacing:.04em}.fitting-entry a{display:inline-flex;align-items:center;gap:12px;min-height:28px}.fitting-entry a:focus-visible{outline:2px solid var(--sand);outline-offset:4px}

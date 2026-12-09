@@ -1,6 +1,20 @@
 # ADONYS — Boutique locale de démonstration
 
-Prototype sans dépendances : HTML, CSS et JavaScript, avec un serveur local Node.js.
+Prototype HTML, CSS et JavaScript, avec un serveur local Node.js. La cabine 3D utilise une copie locale de Three.js ; aucun framework ni installation de dépendances n’est nécessaire pour lancer le site.
+
+## Cabine 3D expérimentale
+
+Ouvrir **http://localhost:5173/fitting.html**, ou suivre « Explorer votre silhouette en 3D » depuis la boutique.
+
+- Mannequin et t-shirt générés en JavaScript, sans Blender ni modèles téléchargés.
+- Stature, poitrine, taille et hanches réglables ; coupes ajustée, droite et oversize ; cinq couleurs.
+- Rotation par glissement, boutons face/profil/dos, zoom et remise à zéro.
+- Mesures conservées uniquement en mémoire dans la page, indépendamment de la configuration de chemise et du panier.
+- Les proportions sont approximatives et les plages de valeurs limitées : ce prototype illustre les volumes, sans simulation textile ni recommandation de taille.
+
+`fitting.html`, `fitting.css` et `fitting.js` gèrent l’interface ; `fitting-scene.js` génère les géométries et assure le rendu à la demande. Three.js 0.170.0 est embarqué dans `vendor/three.module.js`, avec sa licence MIT dans `vendor/THREE-LICENSE.txt`. Aucun CDN n’est contacté par la cabine. Un navigateur avec WebGL 2 est nécessaire ; sinon, un message explique l’indisponibilité.
+
+Les tests navigateur sont dans `tests/fitting.cjs` (Playwright Core, uniquement pour les vérifications). La construction statique inclut aussi la cabine et Three.js. Cette fonctionnalité est développée sur `codex/prototype-essayage-3d` ; le workflow de publication existant ne se déclenche automatiquement que sur `main`.
 
 ## Démarrer
 
