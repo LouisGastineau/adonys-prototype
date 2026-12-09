@@ -6,3 +6,6 @@ dist/
 assets/banque/*.mp4
 assets/banque/dc832e3111a984df181b33444e1bb2a5.jpg
 assets/chemise-essentielle.svg
+.env
+.dev.vars
+.wrangler/
