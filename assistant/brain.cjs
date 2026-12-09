@@ -12,7 +12,7 @@
  */
 
 const DEFAULT_MODEL = 'gemini-2.5-flash';
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview'];
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const HOLISTIC_CHAR_LIMIT = 120000;
 const MAX_HISTORY_MESSAGES = 14;
@@ -291,6 +291,11 @@ async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context
 
   for (const activeModel of candidateModels) {
     const endpoint = `${GEMINI_BASE_URL}/${encodeURIComponent(activeModel)}:generateContent`;
+    const thinkingExtra = activeModel === 'gemini-2.5-flash'
+      ? { thinking_config: { thinking_budget: 256 } }
+      : activeModel === 'gemini-3-flash-preview'
+        ? { thinking_config: { thinking_level: 'LOW' } }
+        : {};
     const bodyPayload = {
       system_instruction: {
         parts: [{ text: `${systemPrompt}\n\n=== CONTEXTE ACTUEL ===\n${sessionNote}` }]
@@ -298,10 +303,8 @@ async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context
       contents: toGeminiContents(cleanMessages),
       generation_config: {
         temperature: 0.65,
-        max_output_tokens: 2048,
-        ...(activeModel.includes('2.5-flash') && !activeModel.includes('lite')
-          ? { thinking_config: { thinking_budget: 512 } }
-          : {})
+        max_output_tokens: 4096,
+        ...thinkingExtra
       }
     };
 
@@ -317,6 +320,7 @@ async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context
     if (response.ok) {
       const payload = await response.json();
       const contentText = extractGeminiText(payload);
+      if (!contentText) continue;
       const parsed = parseBrainOutput(contentText);
 
       return {
