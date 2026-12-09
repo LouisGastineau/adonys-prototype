@@ -174,3 +174,9 @@ img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-pan
   .advisor-aside{grid-template-columns:1fr}
   .advisor-cta-banner{padding:32px 22px}
 }
+h1,h2{font-family:var(--sans)}
+.hero h1,.hero h2{font-family:var(--serif)}
+.site-header{position:relative}
+.site-origin{position:absolute;top:7px;left:24px;z-index:2;display:flex;align-items:center;gap:8px;margin:0;color:var(--wine);font-size:9px;font-weight:600;line-height:1.2}
+.site-origin-flag{width:18px;height:12px;flex:0 0 18px;background:linear-gradient(90deg,#002395 0 33.333%,#fff 33.333% 66.667%,#ed2939 66.667% 100%);box-shadow:0 0 0 1px rgb(86 28 36 / 18%)}
+@media(max-width:760px){.site-origin{top:3px;left:12px;font-size:8px;gap:6px}.site-origin-flag{width:15px;height:10px;flex-basis:15px}}
