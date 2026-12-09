@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { askMistralBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
+const { askGeminiBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
@@ -128,17 +128,17 @@ http.createServer(async (req, res) => {
     const knowledge = loadKnowledgeModules();
     return sendJson(res, 200, {
       ok: true,
-      configured: Boolean(process.env.MISTRAL_API_KEY),
-      provider: 'Mistral AI (UE)',
-      model: process.env.MISTRAL_MODEL || DEFAULT_MODEL,
+      configured: Boolean(process.env.GEMINI_API_KEY),
+      provider: 'Gemini 2.5 Flash',
+      model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
       modules: Object.keys(knowledge).length
     });
   }
 
-  // Endpoint local du Cerveau de réflexion Mistral
+  // Endpoint local du Cerveau de réflexion Gemini
   if (url === '/api/chat' && req.method === 'POST') {
-    if (!process.env.MISTRAL_API_KEY) {
-      return sendJson(res, 503, { error: 'MISTRAL_API_KEY absente. Créez un fichier .env à partir de .env.example.' });
+    if (!process.env.GEMINI_API_KEY) {
+      return sendJson(res, 503, { error: 'GEMINI_API_KEY absente. Créez un fichier .env à partir de .env.example.' });
     }
     const ip = req.socket?.remoteAddress || '127.0.0.1';
     if (isRateLimited(ip)) {
@@ -152,9 +152,9 @@ http.createServer(async (req, res) => {
     }
     try {
       const knowledgeMap = loadKnowledgeModules();
-      const result = await askMistralBrain({
-        apiKey: process.env.MISTRAL_API_KEY,
-        model: process.env.MISTRAL_MODEL || DEFAULT_MODEL,
+      const result = await askGeminiBrain({
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
         messages: body.messages,
         context: body.context,
         knowledgeMap,
@@ -163,8 +163,8 @@ http.createServer(async (req, res) => {
       return sendJson(res, 200, result);
     } catch (err) {
       if (err.message === 'EMPTY_MESSAGE') return sendJson(res, 400, { error: 'Message manquant.' });
-      if (err.status === 429) return sendJson(res, 429, { error: 'Mistral AI est momentanément sollicité. Réessayez dans quelques secondes.' });
-      return sendJson(res, 502, { error: 'Impossible de joindre Mistral AI pour le moment.' });
+      if (err.status === 429) return sendJson(res, 429, { error: 'Gemini est momentanément sollicité. Réessayez dans quelques secondes.' });
+      return sendJson(res, 502, { error: 'Impossible de joindre Google Gemini pour le moment.' });
     }
   }
 
@@ -191,6 +191,6 @@ http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 }).listen(port, '127.0.0.1', () => {
-  const mode = process.env.MISTRAL_API_KEY ? 'Mistral AI actif' : 'mode local sans clé (ajouter .env pour activer Mistral)';
+  const mode = process.env.GEMINI_API_KEY ? 'Gemini 2.5 Flash actif' : 'mode local sans clé (ajouter .env pour activer Gemini)';
   console.log(`Boutique ADONYS : http://localhost:${port} — Conseiller : ${mode}`);
 });

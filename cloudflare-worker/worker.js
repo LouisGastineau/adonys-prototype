@@ -1,8 +1,9 @@
 /**
- * Proxy Serverless Cloudflare Worker — Conseiller Personnel ADONYS (Mistral AI - UE)
+ * Proxy Serverless Cloudflare Worker — Conseiller Personnel ADONYS (Google Gemini 2.5 Flash)
  *
  * Sécurité & RGPD :
- *  - Clé API Mistral stockée uniquement en secret Cloudflare (`wrangler secret put MISTRAL_API_KEY`)
+ *  - Clé API Gemini stockée uniquement en secret Cloudflare (`wrangler secret put GEMINI_API_KEY`)
+ *  - Clé transmise via en-tête `x-goog-api-key` (jamais dans l'URL)
  *  - CORS verrouillé sur le domaine GitHub Pages (et localhost pour les tests)
  *  - Rate-limiting par IP en mémoire d'isolat
  *  - Filtrage strict RGPD : aucune donnée nominative ni mensuration chiffrée n'est transmise
@@ -11,10 +12,11 @@
 
 import { KNOWLEDGE_MODULES } from './knowledge-bundle.js';
 
-const DEFAULT_MODEL = 'mistral-small-latest';
-const MISTRAL_URL = 'https://api.mistral.ai/v1/chat/completions';
-const HOLISTIC_CHAR_LIMIT = 45000;
-const MAX_HISTORY_MESSAGES = 12;
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const HOLISTIC_CHAR_LIMIT = 120000;
+const MAX_HISTORY_MESSAGES = 14;
 const MAX_MESSAGE_CHARS = 1600;
 const MAX_BODY_BYTES = 24 * 1024;
 const RATE_WINDOW_MS = 5 * 60 * 1000;
@@ -80,7 +82,7 @@ const DOMAIN_META = {
       'durable', 'carbone', 'eau', 'co2', 'fabriqué', 'fabrique', 'origine', 'france', 'europe',
       'maroc', 'portugal', 'atelier', 'stock', 'précommande', 'precommande', 'surproduction',
       'prix', 'euro', '€', 'livraison', 'délai', 'delai', 'rgpd', 'donnée', 'donnee', 'privé',
-      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'mistral'
+      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'gemini'
     ]
   }
 };
@@ -288,6 +290,16 @@ function sanitizeMessages(rawMessages) {
   return cleaned.slice(-MAX_HISTORY_MESSAGES);
 }
 
+function extractGeminiText(payload) {
+  const parts = payload?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter(p => p && typeof p.text === 'string' && !p.thought)
+    .map(p => p.text)
+    .join('\n')
+    .trim();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -306,9 +318,9 @@ export default {
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health' || url.pathname === '/api/health')) {
       return jsonResponse({
         ok: true,
-        configured: Boolean(env?.MISTRAL_API_KEY),
-        provider: 'Mistral AI (UE)',
-        model: env?.MISTRAL_MODEL || DEFAULT_MODEL,
+        configured: Boolean(env?.GEMINI_API_KEY),
+        provider: 'Gemini 2.5 Flash',
+        model: env?.GEMINI_MODEL || DEFAULT_MODEL,
         modules: Object.keys(KNOWLEDGE_MODULES).length
       }, 200, headers);
     }
@@ -317,8 +329,8 @@ export default {
       return jsonResponse({ error: 'Route introuvable.' }, 404, headers);
     }
 
-    if (!env?.MISTRAL_API_KEY) {
-      return jsonResponse({ error: 'Clé API Mistral non configurée sur le Worker.' }, 503, headers);
+    if (!env?.GEMINI_API_KEY) {
+      return jsonResponse({ error: 'Clé API Gemini non configurée sur le Worker.' }, 503, headers);
     }
 
     const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -356,52 +368,64 @@ export default {
       'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé.'
     ].join('\n');
 
-    const model = env.MISTRAL_MODEL || DEFAULT_MODEL;
-    try {
-      const mistralRes = await fetch(MISTRAL_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${env.MISTRAL_API_KEY}`
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'system', content: sessionNote },
-            ...cleanMessages
-          ],
-          temperature: 0.65,
-          max_tokens: 950
-        })
-      });
+    const primaryModel = env.GEMINI_MODEL || DEFAULT_MODEL;
+    const candidateModels = [...new Set([primaryModel, ...FALLBACK_MODELS].filter(Boolean))];
+    let lastStatus = 502;
 
-      if (!mistralRes.ok) {
-        const status = mistralRes.status === 429 ? 429 : 502;
-        return jsonResponse({
-          error: status === 429
-            ? 'Le conseiller Mistral est très sollicité en ce moment. Réessayez dans quelques secondes.'
-            : 'Le service Mistral AI est momentanément indisponible.'
-        }, status, headers);
+    try {
+      for (const activeModel of candidateModels) {
+        const endpoint = `${GEMINI_BASE_URL}/${encodeURIComponent(activeModel)}:generateContent`;
+        const geminiRes = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': env.GEMINI_API_KEY
+          },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: `${systemPrompt}\n\n=== CONTEXTE ACTUEL ===\n${sessionNote}` }]
+            },
+            contents: cleanMessages.map(m => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: m.content }]
+            })),
+            generation_config: {
+              temperature: 0.65,
+              max_output_tokens: 2048,
+              ...(activeModel.includes('2.5-flash') && !activeModel.includes('lite')
+                ? { thinking_config: { thinking_budget: 512 } }
+                : {})
+            }
+          })
+        });
+
+        if (geminiRes.ok) {
+          const payload = await geminiRes.json();
+          const contentText = extractGeminiText(payload);
+          const parsed = parseBrainOutput(contentText);
+
+          return jsonResponse({
+            reply: parsed.reply,
+            reasoning: parsed.reasoning,
+            domains: domains.activeLabels,
+            mode,
+            model: activeModel,
+            provider: 'Gemini 2.5 Flash'
+          }, 200, headers);
+        }
+
+        lastStatus = geminiRes.status;
+        if (![429, 500, 502, 503, 504, 404].includes(geminiRes.status)) break;
       }
 
-      const payload = await mistralRes.json();
-      const rawContent = payload?.choices?.[0]?.message?.content;
-      const contentText = Array.isArray(rawContent)
-        ? rawContent.map(p => (typeof p === 'string' ? p : p?.text || '')).join('\n')
-        : String(rawContent || '');
-      const parsed = parseBrainOutput(contentText);
-
+      const status = lastStatus === 429 ? 429 : 502;
       return jsonResponse({
-        reply: parsed.reply,
-        reasoning: parsed.reasoning,
-        domains: domains.activeLabels,
-        mode,
-        model: payload?.model || model,
-        sovereignty: 'Mistral AI (UE)'
-      }, 200, headers);
+        error: status === 429
+          ? 'Le conseiller Gemini est très sollicité en ce moment. Réessayez dans quelques secondes.'
+          : 'Le service Gemini est momentanément indisponible.'
+      }, status, headers);
     } catch {
-      return jsonResponse({ error: 'Erreur de connexion au service Mistral AI.' }, 502, headers);
+      return jsonResponse({ error: 'Erreur de connexion au service Gemini.' }, 502, headers);
     }
   }
 };

@@ -1,20 +1,21 @@
 'use strict';
 
 /**
- * Moteur cognitif (« Cerveau de réflexion ») du Conseiller Personnel ADONYS.
+ * Moteur cognitif (« Cerveau de réflexion ») du Conseiller Personnel ADONYS — Google Gemini 2.5 Flash.
  *
  * Contrairement à un RAG naïf (qui découpe des PDF et récite des extraits),
  * ce module :
- *  1. Charge une mémoire métier structurée en principes de tailleur / styliste.
+ *  1. Charge la mémoire métier complète (6 disciplines) dans la grande fenêtre de contexte de Gemini 2.5 Flash (1M tokens).
  *  2. Analyse les domaines cognitifs activés (morphologie, stylisme, matières, mesures, éthique).
- *  3. Injecte le contexte anonyme de la pièce en cours (strictement filtré RGPD : aucune donnée nominative ni mensuration en cm).
- *  4. Exécute une réflexion interne structurée (<reflexion>) avant de formuler une réponse vivante (<reponse>).
+ *  3. Injecte le contexte anonyme de la pièce en cours (strictement filtré RGPD : aucune donnée nominative ni mensuration chiffrée).
+ *  4. Active la réflexion native de Gemini + une structuration (<reflexion> → <reponse>) pour un conseil vivant et nuancé.
  */
 
-const DEFAULT_MODEL = 'mistral-small-latest';
-const MISTRAL_URL = 'https://api.mistral.ai/v1/chat/completions';
-const HOLISTIC_CHAR_LIMIT = 45000;
-const MAX_HISTORY_MESSAGES = 12;
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const HOLISTIC_CHAR_LIMIT = 120000;
+const MAX_HISTORY_MESSAGES = 14;
 const MAX_MESSAGE_CHARS = 1600;
 
 const DOMAIN_META = {
@@ -69,7 +70,7 @@ const DOMAIN_META = {
       'durable', 'carbone', 'eau', 'co2', 'fabriqué', 'fabrique', 'origine', 'france', 'europe',
       'maroc', 'portugal', 'atelier', 'stock', 'précommande', 'precommande', 'surproduction',
       'prix', 'euro', '€', 'livraison', 'délai', 'delai', 'rgpd', 'donnée', 'donnee', 'privé',
-      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'mistral'
+      'lavage', 'laver', 'entretien', 'sèche-linge', 'prototype', 'commander', 'pantalon 2d', 'gemini'
     ]
   }
 };
@@ -91,7 +92,7 @@ function sanitizeDraftContext(raw) {
   const cleanList = (arr, maxItems = 8) =>
     Array.isArray(arr) ? arr.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, maxItems) : [];
 
-  const ctx = {
+  return {
     piece: 'L’Essentielle (chemise personnalisable)',
     fit: cleanStr(raw.fit, 40),
     wearing: cleanStr(raw.wearing, 40),
@@ -110,7 +111,6 @@ function sanitizeDraftContext(raw) {
     cartCount: Number.isFinite(Number(raw.cartCount)) ? Math.max(0, Math.min(20, Number(raw.cartCount))) : 0,
     started: Boolean(raw.started)
   };
-  return ctx;
 }
 
 function formatSessionContext(ctx) {
@@ -138,11 +138,7 @@ function formatSessionContext(ctx) {
 }
 
 function analyzeDomains(messages, ctx) {
-  const recentText = messages
-    .slice(-4)
-    .map(m => m.content)
-    .join(' ');
-  const haystack = normalizeText(recentText);
+  const haystack = normalizeText(messages.slice(-4).map(m => m.content).join(' '));
   const scores = {};
 
   for (const [id, meta] of Object.entries(DOMAIN_META)) {
@@ -170,10 +166,6 @@ function analyzeDomains(messages, ctx) {
   };
 }
 
-/**
- * Construit le prompt système stable (compatible Context Caching Mistral)
- * contenant la mémoire métier holistique ou routée selon la taille du corpus.
- */
 function buildSystemPrompt(knowledgeMap, activeIds, assistantName = 'Votre conseiller Adonys') {
   const posture = knowledgeMap['06-cerveau-styliste-et-posture.md'] || '';
   const adonys = knowledgeMap['05-maison-adonys-catalogue-et-ethique.md'] || '';
@@ -235,7 +227,6 @@ function parseBrainOutput(raw) {
   let reply = repMatch ? repMatch[1].trim() : '';
 
   if (!reply) {
-    // Fallback propre si le modèle a oublié la balise <reponse>
     reply = text
       .replace(/<reflexion>[\s\S]*?<\/reflexion>/gi, '')
       .replace(/<\/?reponse>/gi, '')
@@ -262,7 +253,24 @@ function sanitizeMessages(rawMessages) {
   return cleaned.slice(-MAX_HISTORY_MESSAGES);
 }
 
-async function askMistralBrain({ apiKey, model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, fetchImpl = globalThis.fetch }) {
+function toGeminiContents(cleanMessages) {
+  return cleanMessages.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: m.content }]
+  }));
+}
+
+function extractGeminiText(payload) {
+  const parts = payload?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter(p => p && typeof p.text === 'string' && !p.thought)
+    .map(p => p.text)
+    .join('\n')
+    .trim();
+}
+
+async function askGeminiBrain({ apiKey, model = DEFAULT_MODEL, messages, context, knowledgeMap, assistantName, fetchImpl = globalThis.fetch }) {
   const cleanMessages = sanitizeMessages(messages);
   if (!cleanMessages.length || cleanMessages[cleanMessages.length - 1].role !== 'user') {
     throw new Error('EMPTY_MESSAGE');
@@ -278,50 +286,59 @@ async function askMistralBrain({ apiKey, model = DEFAULT_MODEL, messages, contex
     'Croise librement ces axes avec bon sens et esprit critique, comme un vrai conseiller en salon privé.'
   ].join('\n');
 
-  const apiMessages = [
-    { role: 'system', content: systemPrompt },
-    { role: 'system', content: sessionNote },
-    ...cleanMessages
-  ];
+  const candidateModels = [...new Set([model, ...FALLBACK_MODELS].filter(Boolean))];
+  let lastErr = null;
 
-  const response = await fetchImpl(MISTRAL_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      messages: apiMessages,
-      temperature: 0.65,
-      max_tokens: 950
-    })
-  });
+  for (const activeModel of candidateModels) {
+    const endpoint = `${GEMINI_BASE_URL}/${encodeURIComponent(activeModel)}:generateContent`;
+    const bodyPayload = {
+      system_instruction: {
+        parts: [{ text: `${systemPrompt}\n\n=== CONTEXTE ACTUEL ===\n${sessionNote}` }]
+      },
+      contents: toGeminiContents(cleanMessages),
+      generation_config: {
+        temperature: 0.65,
+        max_output_tokens: 2048,
+        ...(activeModel.includes('2.5-flash') && !activeModel.includes('lite')
+          ? { thinking_config: { thinking_budget: 512 } }
+          : {})
+      }
+    };
 
-  if (!response.ok) {
+    const response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify(bodyPayload)
+    });
+
+    if (response.ok) {
+      const payload = await response.json();
+      const contentText = extractGeminiText(payload);
+      const parsed = parseBrainOutput(contentText);
+
+      return {
+        reply: parsed.reply,
+        reasoning: parsed.reasoning,
+        domains: domains.activeLabels,
+        mode,
+        model: activeModel,
+        provider: 'Gemini'
+      };
+    }
+
     const errText = await response.text().catch(() => '');
-    const err = new Error(`MISTRAL_HTTP_${response.status}`);
-    err.status = response.status;
-    err.details = errText.slice(0, 300);
-    throw err;
+    lastErr = new Error(`GEMINI_HTTP_${response.status}`);
+    lastErr.status = response.status;
+    lastErr.details = errText.slice(0, 300);
+
+    // En cas de surcharge temporaire (503 / 429) ou modèle indisponible (404), on bascule automatiquement sur le modèle de secours
+    if (![429, 500, 502, 503, 504, 404].includes(response.status)) break;
   }
 
-  const payload = await response.json();
-  const rawContent = payload?.choices?.[0]?.message?.content;
-  const contentText = Array.isArray(rawContent)
-    ? rawContent.map(part => (typeof part === 'string' ? part : part?.text || '')).join('\n')
-    : String(rawContent || '');
-
-  const parsed = parseBrainOutput(contentText);
-
-  return {
-    reply: parsed.reply,
-    reasoning: parsed.reasoning,
-    domains: domains.activeLabels,
-    mode,
-    model: payload?.model || model,
-    sovereignty: 'Mistral AI (UE)'
-  };
+  throw lastErr || new Error('GEMINI_UNAVAILABLE');
 }
 
 module.exports = {
@@ -332,5 +349,6 @@ module.exports = {
   analyzeDomains,
   buildSystemPrompt,
   parseBrainOutput,
-  askMistralBrain
+  extractGeminiText,
+  askGeminiBrain
 };

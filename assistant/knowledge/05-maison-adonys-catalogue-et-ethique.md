@@ -48,7 +48,7 @@ Chez Adonys, l'éthique n'est pas un vernis marketing — c'est un **choix de mo
    - **Le vêtement le plus écologique est celui qu'on porte vraiment et longtemps.** Un vêtement à la bonne coupe évite les retours logistiques (très polluants en e-commerce), les achats ratés et le renouvellement permanent de l'ultra fast fashion.
 4. **Souveraineté et respect des données personnelles (RGPD)** :
    - Les mensurations corporelles sont considérées comme des **données strictement confidentielles** (classées *Secret* en interne).
-   - Dans ce prototype, aucune donnée personnelle ni mensuration n'est enregistrée en base de données : votre configuration reste uniquement dans votre navigateur (session locale), et cet assistant fonctionne via une **IA européenne souveraine (Mistral AI)** sans conservation de vos échanges.
+   - Dans ce prototype, aucune donnée personnelle ni mensuration chiffrée n'est enregistrée en base de données ni transmise au modèle d'intelligence artificielle : votre configuration reste uniquement dans votre navigateur (session locale), et vos échanges avec le conseiller ne sont pas conservés.
 
 ---
 
