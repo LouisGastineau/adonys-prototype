@@ -277,10 +277,7 @@ function advisorMessagesHtml() {
     }
     const chips = (m.domains || []).map(d => `<span class="domain-chip">${esc(d)}</span>`).join('');
     const modeChip = m.preview ? '<span class="domain-chip preview-tag">Aperçu</span>' : '';
-    const reasoningHtml = m.reasoning
-      ? `<details class="advisor-reasoning"><summary>Voir la réflexion</summary><div class="advisor-reasoning-body">${esc(m.reasoning)}</div></details>`
-      : '';
-    return `<article class="msg msg-assistant"><span class="msg-role">${esc(ASSISTANT.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div>${chips || modeChip ? `<div class="msg-meta">${chips}${modeChip}</div>` : ''}${reasoningHtml}</article>`;
+    return `<article class="msg msg-assistant"><span class="msg-role">${esc(ASSISTANT.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div>${chips || modeChip ? `<div class="msg-meta">${chips}${modeChip}</div>` : ''}</article>`;
   }).join('');
   const typing = advisorState.busy
     ? `<article class="msg msg-assistant"><span class="msg-role">${esc(ASSISTANT.name)}</span><div class="msg-bubble"><span class="advisor-typing"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>Votre conseiller prépare sa réponse…</span></div></article>`
@@ -364,7 +361,6 @@ async function sendAdvisorMessage(rawText) {
       advisorState.messages.push({
         role: 'assistant',
         content: data.reply,
-        reasoning: data.reasoning || '',
         domains: Array.isArray(data.domains) ? data.domains : [],
         preview: false
       });
