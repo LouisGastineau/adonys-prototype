@@ -66,7 +66,7 @@ function config(current, kicker, title, description, body, previous, next, nextL
 }
 function catalog() {
   const c = { ...fresh(), color: 'Blanc' };
-  return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Devenez<br><em>le vôtre.</em></h1><p>Des essentiels à faire vôtres. Une chemise pensée à partir de vos proportions, de vos envies et de votre quotidien.</p>${link('Découvrir l’Essentielle <span class="arrow" aria-hidden="true">↗</span>', 'produit')}<div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/banque/ae0b20f60c4e757eb3c02254b237aee5.jpg" alt="Inspiration de silhouette : cardigan bordeaux, chemise blanche et pantalon sable"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
+  return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Devenez<br><em>le vôtre.</em></h1><p>Des essentiels aux lignes affirmées. Un vestiaire à faire sien.</p>${link('Découvrir l’Essentielle <span class="arrow" aria-hidden="true">↗</span>', 'produit')}<div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/banque/ae0b20f60c4e757eb3c02254b237aee5.jpg" alt="Inspiration de silhouette : cardigan bordeaux, chemise blanche et pantalon sable"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
   <section class="container section-space"><div class="section-heading"><div><span class="eyebrow">La première pièce</span><h2>Un vestiaire qui commence par vous.</h2></div><p>Pour ce prototype, découvrez notre premier modèle de chemise personnalisable.</p></div><div class="collection-grid"><article class="product-card"><a href="#produit" class="product-art" aria-label="Découvrir la chemise Essentielle">${shirt({ ...c, color: 'Bleu clair' })}</a><div class="product-info"><span class="eyebrow">Chemise sur mesure</span><h3>L’Essentielle</h3><p>Une base intemporelle.<br>Une coupe à faire vôtre.</p><div class="swatch-preview" aria-label="Plusieurs couleurs proposées">${COLORS.slice(0, 4).map(x => `<span style="background:${x[1]}"></span>`).join('')}</div><span>${eur(PRICE)} <small>prix fictif</small></span><a class="text-link" href="#produit">Découvrir le modèle →</a></div></article><div class="principles">${[['01', 'Un modèle, votre interprétation.', 'Col, manches, tissu et couleur : composez la chemise qui vous ressemble.'], ['02', 'Vos proportions, sans compromis.', 'Préparez vos mesures, y compris les différences entre le côté gauche et le côté droit.'], ['03', 'Un accompagnement si nécessaire.', 'Les points incertains sont identifiés avant de passer à la fabrication.']].map(([n, title, p]) => `<div class="principle"><span>${n}</span><div><h3>${title}</h3><p>${p}</p></div></div>`).join('')}</div></div></section><section class="style-stories container section-space"><div class="section-heading"><div><span class="eyebrow">Les inspirations de la maison</span><h2>Une allure à faire vôtre.</h2></div><p>Des associations de couleurs et de matières pour imaginer votre vestiaire. Visuels d’inspiration, hors catalogue.</p></div><div class="story-grid"><figure><img loading="lazy" src="assets/banque/2556462e0029f2405a320b053091c358.jpg" alt="Silhouette dans des tons bruns, chemise et cravate sous une veste"><figcaption>01 / Les tons de terre</figcaption></figure><figure><img loading="lazy" src="assets/banque/52ffc1807edcc178cf5148effaf99c4a.jpg" alt="Détail d’une chemise blanche avec un cardigan bordeaux et un pantalon gris"><figcaption>02 / Le bordeaux en signature</figcaption></figure><figure><img loading="lazy" src="assets/banque/f2e9d7932e76c00dbb83b0a0f375dc83.jpg" alt="Silhouette en maille écrue et pantalon brun"><figcaption>03 / Les nuances naturelles</figcaption></figure></div></section><section class="editorial-band"><div><span class="eyebrow">La maison Adonys</span><h2>Le style se fait sien.</h2></div><p>Ce n’est pas à vous de rentrer dans une taille. Choisissez un modèle : nous partons de vos proportions pour lui donner votre allure.</p></section>`;
 }
 function product() { return `<div class="container">${crumb(['Chemises', 'L’Essentielle'])}<section class="product-detail"><div class="product-art">${shirt({ ...fresh(), color: 'Blanc' })}<span class="image-label">Photo de référence · modèle à confirmer</span></div><div class="detail-copy"><span class="eyebrow">La première pièce / 01</span><h1>L’Essentielle.</h1><div class="price">${eur(PRICE)} TTC <small>Prix fictif pour le prototype</small></div><p class="description">Une chemise à partir d’un modèle, façonnée selon vos proportions. Vous choisissez les détails ; votre silhouette donne la mesure.</p><div class="detail-tags"><span>Adaptée à vos mesures</span><span>7 couleurs indicatives</span><span>Accompagnement possible</span></div>${button('Personnaliser ma chemise <span class="arrow" aria-hidden="true">→</span>', 'start')}<p class="subtle-note">Sans création de compte · options sans supplément dans ce test.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>Coupe, col, longueur des manches, couleur et matière. Vous pouvez aussi préciser vos priorités de confort et vos difficultés avec les tailles standards.</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines doivent être vérifiées avant fabrication. Le délai réel et les conditions commerciales restent à définir. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Le catalogue, les prix et les illustrations servent à tester le parcours. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`; }
@@ -97,8 +97,19 @@ function confirmationPage() { if (!order) return `<div class="container"><div cl
 
 const pages = { catalogue: catalog, produit: product, besoins: needsPage, coupe: fitPage, tissu: fabricPage, mesures: measuresPage, recap: recapPage, panier: cartPage, commande: checkoutPage, confirmation: confirmationPage };
 function render(focus = false) {
-  const current = route();
+  const requested = route();
+  const current = pages[requested] ? requested : 'catalogue';
   main.innerHTML = (pages[current] || catalog)();
+  const maison = main.querySelector('.editorial-band');
+  if (maison) {
+    const mark = document.createElement('img');
+    mark.className = 'editorial-mark';
+    mark.src = 'assets/banque/LOGO%20ADONIS%20-%20bordeaux/Logo%20Adonis-24.png';
+    mark.alt = '';
+    maison.prepend(mark);
+  }
+  main.querySelector('.collection-grid')?.closest('section')?.setAttribute('id', 'collection');
+  main.querySelector('.style-stories')?.setAttribute('id', 'la-maison');
   main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in');
   document.title = `adonys — ${{ catalogue: 'Devenez le vôtre.', produit: 'L’Essentielle', besoins: 'Vos besoins', coupe: 'Votre coupe', tissu: 'Tissu & couleur', mesures: 'Vos mesures', recap: 'Votre chemise', panier: 'Votre panier', commande: 'Votre commande', confirmation: 'Confirmation de test' }[current] || 'La collection'}`;
   const nav = document.getElementById('nav-catalogue');
@@ -178,5 +189,11 @@ document.addEventListener('submit', e => {
   state.cart = []; state.editingId = null; state.draft = fresh(); customerDraft = {}; save(); go('confirmation');
 });
 dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
-window.addEventListener('hashchange', () => render(true));
+window.addEventListener('hashchange', () => {
+  const anchor = location.hash.slice(1);
+  if (anchor === 'collection' || anchor === 'la-maison') {
+    render(false);
+    document.getElementById(anchor)?.scrollIntoView();
+  } else render(true);
+});
 render();

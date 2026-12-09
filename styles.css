@@ -20,6 +20,20 @@
 .hero-copy{padding:80px 8vw;gap:28px}.hero h1{font-size:clamp(64px,7.6vw,112px);letter-spacing:-.055em;font-weight:400}.hero-copy>p{max-width:330px;font-size:16px;line-height:1.75}.hero-note{display:none}.hero-art{min-height:640px}.campaign-photo{object-position:center 18%}.hero .button{border-radius:0;padding:16px 27px}
 .site-header{max-width:none;padding:26px 5vw;background:var(--paper)}.collection-grid{gap:64px}.section-heading h2{font-size:clamp(34px,4vw,54px)}.editorial-band{padding:70px 8vw}.editorial-band h2{font-size:clamp(38px,4vw,58px)}.preview-panel .shirt-art{object-fit:contain;filter:none}.site-footer{padding:42px 5vw}
 @media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0}.hero-copy{padding:50px 24px}.hero h1{font-size:76px}.hero-art{min-height:490px}.collection-grid{gap:32px}.editorial-band{padding:45px 24px}.site-header{padding:20px}.campaign-photo{object-position:center top}}
+ .hero h1 em{font-style:italic}
+.editorial-band{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto;gap:0;align-content:center;padding:0;align-items: end;}
+.editorial-band::before{content:"";position:absolute;top:0;bottom:0;left:40%;border-left:1px solid rgb(86 28 36 / 18%);pointer-events:none}
+.editorial-band>.editorial-mark{grid-column:1;grid-row:1 / span 2;width:min(72%,400px);height:auto;justify-self:center;align-self:center}
+.editorial-band>div{grid-column:2;grid-row:1;padding:0 8vw 0 7vw}
+.editorial-band h2{margin:8px 0 4px}
+.editorial-band>p{grid-column:2;grid-row:2;padding:0 8vw 0 7vw;margin:0;max-width:none;align-self:start}
+@media(max-width:760px){.editorial-band{grid-template-columns:1fr;grid-template-rows:auto auto auto;min-height:0}.editorial-band::before{display:none}.editorial-band>.editorial-mark{grid-column:1;grid-row:1;width:150px;margin:34px auto 10px;padding:0;border:0}.editorial-band>div{grid-column:1;grid-row:2;padding:14px 24px 0}.editorial-band>p{grid-column:1;grid-row:3;padding:0 24px 36px;margin:0}}
+.hero-copy{position:relative;isolation:isolate;overflow:hidden}
+.hero-copy::before{content:"";position:absolute;z-index:0;right:-200px;bottom:-250px;transform:translate(25%,25%);width:clamp(520px,120vw,1500px);aspect-ratio:1;background:url("assets/banque/LOGO%20ADONIS%20-%20cr%C3%A8me/Logo%20Adonis-25.png") center/contain no-repeat;opacity:.12;pointer-events:none}
+.hero-copy>*{position:relative;z-index:1}
+@media(max-width:1000px){.hero-copy::before{width:clamp(520px,125vw,900px)}}
+@media(max-width:760px){.hero-copy::before{width:clamp(520px,140vw,820px);opacity:.1}}
+@media(max-width:420px){.hero-copy::before{width:clamp(480px,150vw,620px)}}
 
 /* Photo produit fixe, sans déformation. */
 img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-panel img.shirt-art{max-height:340px;margin:20px auto}.product-detail>.product-art img.shirt-art{max-height:520px}.cart-item img.shirt-art{object-fit:contain}
