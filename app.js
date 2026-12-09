@@ -289,7 +289,7 @@ function updateAdvisorStatusBadge() {
   const badge = document.getElementById('advisor-status-badge');
   if (badge) badge.innerHTML = advisorStatusHtml();
 }
-function advisorFigureHtml(variant = 'hero') {
+function advisorFigureHtml(variant = 'stage') {
   const p = activePersona();
   const stateClass = advisorState.busy ? ' is-thinking' : advisorState.speaking ? ' is-speaking' : '';
   return `<div class="advisor-figure ${variant}${stateClass}"><span class="advisor-halo-outer" aria-hidden="true"></span><span class="advisor-halo-wave" aria-hidden="true"></span><span class="advisor-halo-ring" aria-hidden="true"></span><img class="advisor-portrait" src="${p.image}" alt="${esc(p.alt)}"></div>`;
@@ -304,15 +304,13 @@ function advisorPersonaSwitchHtml() {
 function advisorMessagesHtml() {
   const p = activePersona();
   if (!advisorState.messages.length && !advisorState.busy) {
-    return `<div class="advisor-welcome">${advisorFigureHtml('hero')}${advisorPersonaSwitchHtml()}<div class="advisor-welcome-copy"><span class="eyebrow">${esc(p.name)} · Maison Adonys</span><h2>Quelle allure imaginons-nous aujourd’hui ?</h2><p>Une pièce de votre placard, une coupe ou une matière — parlez-moi simplement.</p></div></div>`;
+    return `<div class="advisor-welcome">${advisorFigureHtml('stage')}${advisorPersonaSwitchHtml()}<div class="advisor-welcome-copy"><span class="eyebrow">${esc(p.name)} · Maison Adonys</span><h2>Quelle allure imaginons-nous aujourd’hui ?</h2><p>Une pièce de votre placard, une coupe ou une matière — parlez-moi simplement.</p></div></div>`;
   }
   const items = advisorState.messages.map(m => {
     if (m.role === 'user') {
       return `<article class="msg msg-user"><span class="msg-role">Vous</span><div class="msg-bubble">${formatRichText(m.content)}</div></article>`;
     }
-    const chips = (m.domains || []).map(d => `<span class="domain-chip">${esc(d)}</span>`).join('');
-    const modeChip = m.preview ? '<span class="domain-chip preview-tag">Aperçu</span>' : '';
-    return `<article class="msg msg-assistant"><span class="msg-role">${esc(p.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div>${chips || modeChip ? `<div class="msg-meta">${chips}${modeChip}</div>` : ''}</article>`;
+    return `<article class="msg msg-assistant"><span class="msg-role">${esc(p.name)}</span><div class="msg-bubble">${formatRichText(m.content)}</div></article>`;
   }).join('');
   const typing = advisorState.busy
     ? `<article class="msg msg-assistant"><span class="msg-role">${esc(p.name)}</span><div class="msg-bubble"><span class="advisor-typing"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(p.name)} prépare sa réponse…</span></div></article>`

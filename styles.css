@@ -89,7 +89,7 @@ img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-pan
 .advisor-welcome p{font-size:14.5px;color:var(--muted);max-width:460px;line-height:1.6}
 
 .advisor-figure{position:relative;display:grid;place-items:center;isolation:isolate;flex-shrink:0}
-.advisor-figure.hero{width:210px;height:248px}
+.advisor-figure.stage{width:210px;height:248px}
 .advisor-figure.side{width:170px;height:202px;margin:4px auto 0}
 .advisor-figure.bar{width:42px;height:48px}
 
@@ -196,9 +196,9 @@ img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-pan
   .advisor-hero{padding:18px 20px}
   .advisor-stage{padding:16px 16px 36px}
   .advisor-chat-bar,.advisor-messages,.advisor-starters,.advisor-composer{padding-inline:16px}
-  .advisor-figure.hero{width:164px;height:194px}
-  .advisor-figure.hero .advisor-halo-outer{width:142px;height:142px}
-  .advisor-figure.hero .advisor-halo-ring,.advisor-figure.hero .advisor-halo-wave{width:124px;height:124px}
+  .advisor-figure.stage{width:164px;height:194px}
+  .advisor-figure.stage .advisor-halo-outer{width:142px;height:142px}
+  .advisor-figure.stage .advisor-halo-ring,.advisor-figure.stage .advisor-halo-wave{width:124px;height:124px}
   .advisor-figure.side{width:132px;height:156px}
   .advisor-figure.side .advisor-halo-outer{width:112px;height:112px}
   .advisor-figure.side .advisor-halo-ring,.advisor-figure.side .advisor-halo-wave{width:98px;height:98px}
