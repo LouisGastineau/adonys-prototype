@@ -1,0 +1,5 @@
+{
+  "name": "adonys-conseiller-worker",
+  "private": true,
+  "type": "module"
+}
