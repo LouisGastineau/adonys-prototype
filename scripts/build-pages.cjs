@@ -1,4 +1,4 @@
-// Assemble only the public website, excluding tests, source archives and videos.
+// Assemble only the public website, excluding tests and source archives.
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
@@ -7,7 +7,7 @@ if (path.dirname(output) !== root) throw new Error('Invalid output directory');
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 const pages = ['index.html', 'styles.css', 'app.js'];
-const assets = new Set(['assets/PHOTO-CREDIT.txt']);
+const assets = new Set(['assets/PHOTO-CREDIT.txt', 'assets/banque/Video Project 1.mp4']);
 for (const file of pages) {
   const content = fs.readFileSync(path.join(root, file), 'utf8');
   for (const match of content.matchAll(/assets\/[a-zA-Z0-9_.%/-]+\.(?:png|jpg|svg|ttf|otf|woff2?)/g)) {
