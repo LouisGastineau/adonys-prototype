@@ -99,8 +99,7 @@ img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-pan
 .advisor-halo-outer,.advisor-halo-wave,.advisor-halo-ring{position:absolute;top:37%;left:50%;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 .advisor-halo-outer{z-index:0;width:222px;height:222px;background:radial-gradient(circle,transparent 26%,#e8d8c2cc 48%,#c7b7a37a 62%,#561c2418 72%,transparent 80%);filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 66%,transparent 92%);mask-image:linear-gradient(to bottom,#000 0%,#000 66%,transparent 92%);animation:haloBreathe 4.6s ease-in-out infinite}
 .advisor-halo-wave{z-index:0;width:190px;height:190px;border:1.5px solid #c7b7a300;opacity:0;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 80%);mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 80%)}
-.advisor-halo-ring{z-index:0;width:196px;height:196px;border:1px solid #c7b7a399;box-shadow:0 0 22px #c7b7a355;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 80%);mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 80%);animation:haloOrbit 16s linear infinite}
-.advisor-halo-ring:after{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--wine);box-shadow:0 0 10px var(--sand)}
+.advisor-halo-ring{z-index:0;width:196px;height:196px;border:1px solid #c7b7a3aa;box-shadow:0 0 22px #c7b7a355;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 54%,transparent 76%);mask-image:linear-gradient(to bottom,#000 0%,#000 54%,transparent 76%);animation:haloBreathe 4.6s ease-in-out infinite}
 
 .advisor-figure.side .advisor-halo-outer{width:178px;height:178px}
 .advisor-figure.side .advisor-halo-wave{width:154px;height:154px}
@@ -108,13 +107,12 @@ img.shirt-art{object-fit:contain;filter:none;width:100%;height:auto}.preview-pan
 .advisor-figure.bar .advisor-halo-outer{width:42px;height:42px;filter:blur(3px)}
 .advisor-figure.bar .advisor-halo-wave{display:none}
 .advisor-figure.bar .advisor-halo-ring{width:38px;height:38px}
-.advisor-figure.bar .advisor-halo-ring:after{width:3px;height:3px;top:-1.5px;margin-left:-1.5px}
 
 .advisor-figure.is-thinking .advisor-halo-outer{background:radial-gradient(circle,transparent 24%,#e3cfb2eb 48%,#c7b7a3a6 62%,#561c242b 72%,transparent 82%);animation:haloPulse 1.3s ease-in-out infinite}
-.advisor-figure.is-thinking .advisor-halo-ring{border-color:var(--wine);animation:haloOrbit 2.8s linear infinite}
+.advisor-figure.is-thinking .advisor-halo-ring{border-color:var(--wine);animation:haloPulse 1.3s ease-in-out infinite}
 .advisor-figure.is-thinking .advisor-halo-wave,.advisor-figure.is-speaking .advisor-halo-wave{border-color:#561c244d;animation:haloWave 1.6s ease-out infinite}
 .advisor-figure.is-speaking .advisor-halo-outer{background:radial-gradient(circle,transparent 24%,#eddcc4f2 48%,#c7b7a3b0 62%,#561c2426 72%,transparent 82%);animation:haloPulse 1.8s ease-in-out infinite}
-.advisor-figure.is-speaking .advisor-halo-ring{border-color:#7d333d;animation:haloOrbit 5s linear infinite}
+.advisor-figure.is-speaking .advisor-halo-ring{border-color:#7d333d;animation:haloPulse 1.8s ease-in-out infinite}
 
 @keyframes haloBreathe{0%,100%{transform:translate(-50%,-50%) scale(.95);opacity:.72}50%{transform:translate(-50%,-50%) scale(1.07);opacity:1}}
 @keyframes haloPulse{0%,100%{transform:translate(-50%,-50%) scale(.92);opacity:.62}50%{transform:translate(-50%,-50%) scale(1.18);opacity:1}}
