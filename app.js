@@ -377,6 +377,20 @@ function render(focus = false) {
   const requested = route();
   const current = pages[requested] ? requested : 'catalogue';
   main.innerHTML = (pages[current] || catalog)();
+  const campaignPoster = main.querySelector('.campaign-photo');
+  if (campaignPoster && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const campaignVideo = document.createElement('video');
+    campaignVideo.className = campaignPoster.className;
+    campaignVideo.autoplay = true;
+    campaignVideo.muted = true;
+    campaignVideo.loop = true;
+    campaignVideo.playsInline = true;
+    campaignVideo.preload = 'metadata';
+    campaignVideo.poster = campaignPoster.getAttribute('src');
+    campaignVideo.setAttribute('aria-hidden', 'true');
+    campaignVideo.src = 'assets/banque/Video Project 1.mp4';
+    campaignPoster.replaceWith(campaignVideo);
+  }
   const maison = main.querySelector('.editorial-band');
   if (maison) {
     const mark = document.createElement('img');
