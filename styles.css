@@ -1,3 +1,6 @@
+.container.style-stories{max-width:none;padding-inline:clamp(22px,5vw,72px);background:var(--wine)}
+.container.style-stories .eyebrow{color:var(--sand)}
+.container.style-stories .section-heading h2,.container.style-stories .section-heading p,.container.style-stories .story-grid figcaption{color:var(--paper)}
 .hero .hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--sand);font-size:13px}
 .hero .eyebrow::before{content:"";display:block;width:42px;height:1px;flex:0 0 42px;background:var(--sand)}
 .hero .button{font-weight:600}
