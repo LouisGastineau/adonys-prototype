@@ -1,0 +1,24 @@
+// Assemble only the public website, excluding tests, source archives and videos.
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const output = path.join(root, 'dist');
+if (path.dirname(output) !== root) throw new Error('Invalid output directory');
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
+const pages = ['index.html', 'styles.css', 'app.js'];
+const assets = new Set(['assets/PHOTO-CREDIT.txt']);
+for (const file of pages) {
+  const content = fs.readFileSync(path.join(root, file), 'utf8');
+  for (const match of content.matchAll(/assets\/[a-zA-Z0-9_./-]+\.(?:png|jpg|svg|ttf|otf|woff2?)/g)) assets.add(match[0]);
+}
+for (const file of [...pages, ...assets]) {
+  const source = path.resolve(root, file);
+  if (!source.startsWith(root + path.sep)) throw new Error('Invalid asset path');
+  if (!fs.statSync(source).isFile()) throw new Error('Missing asset: ' + file);
+  const destination = path.join(output, file);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(source, destination);
+}
+fs.writeFileSync(path.join(output, '.nojekyll'), '');
+console.log(`GitHub Pages: ${pages.length + assets.size} files prepared in dist/`);
