@@ -1,3 +1,7 @@
+.hero .hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--sand);font-size:13px}
+.hero .eyebrow::before{content:"";display:block;width:42px;height:1px;flex:0 0 42px;background:var(--sand)}
+.hero .button{font-weight:600}
+@media(max-width:760px){.hero .hero-copy .eyebrow{font-size:12px;gap:6px}.hero .eyebrow::before{width:30px;flex-basis:30px}}
 @font-face{font-family:'Monea Alegante';src:url('assets/fonts/monea-alegante.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Century Gothic';src:url('assets/fonts/century-gothic-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Century Gothic';src:url('assets/fonts/century-gothic-semibold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
