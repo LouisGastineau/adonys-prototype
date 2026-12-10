@@ -1636,7 +1636,8 @@ function render(focus = false) {
     toggleBtn.dataset.action = 'toggle-hero-video';
     toggleBtn.setAttribute('aria-pressed', 'false');
     toggleBtn.setAttribute('aria-label', 'Mettre en pause la vidéo éditoriale');
-    toggleBtn.textContent = 'Pause';
+    toggleBtn.title = 'Mettre en pause la vidéo';
+    toggleBtn.innerHTML = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></svg>';
     campaignVideo.parentElement?.append(toggleBtn);
   }
   main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in');
@@ -1818,12 +1819,14 @@ document.addEventListener('click', e => {
         vid.play?.();
         el.setAttribute('aria-pressed', 'false');
         el.setAttribute('aria-label', 'Mettre en pause la vidéo éditoriale');
-        el.textContent = 'Pause';
+        el.title = 'Mettre en pause la vidéo';
+        el.innerHTML = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></svg>';
       } else {
         vid.pause();
         el.setAttribute('aria-pressed', 'true');
         el.setAttribute('aria-label', 'Lire la vidéo éditoriale');
-        el.textContent = 'Lire';
+        el.title = 'Lire la vidéo';
+        el.innerHTML = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.7 10.2 6 3 10.3Z"/></svg>';
       }
     }
   }

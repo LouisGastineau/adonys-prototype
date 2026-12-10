@@ -267,8 +267,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .hero-secondary-link{color:var(--paper);font-size:12px;letter-spacing:.05em;text-decoration:underline;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
 .hero-secondary-link:hover{color:var(--sand)}
-.hero-video-toggle{position:absolute;top:18px;right:18px;z-index:3;border:1px solid #ffffff66;background:#18141299;color:#fff;padding:7px 14px;min-height:36px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:2px;backdrop-filter:blur(4px);transition:background .15s}
-.hero-video-toggle:hover{background:#181412cc}
+.hero-video-toggle{position:absolute;top:16px;right:16px;z-index:3;width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid rgb(255 255 255 / 26%);background:rgb(24 20 18 / 32%);color:rgb(255 255 255 / 92%);border-radius:50%;backdrop-filter:blur(6px);opacity:.68;transition:opacity .2s,background .2s,border-color .2s}
+.hero-video-toggle svg{width:11px;height:11px}
+.hero-video-toggle:hover,.hero-video-toggle:focus-visible{opacity:1;background:rgb(24 20 18 / 68%);border-color:rgb(255 255 255 / 55%)}
 
 /* 2-garment editorial catalog grid + horizontal principles strip */
 .collection-heading{margin-bottom:30px}
@@ -389,7 +390,7 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .check{min-height:36px;padding:6px 0;align-items:center}
 .check input{margin:0}
 .persona-btn{min-height:38px}
-.hero-video-toggle{min-height:44px;padding:8px 16px}
+.hero-video-toggle{min-height:34px;padding:0}
 
 @media(max-width:760px){
   .site-origin{font-size:10.5px}
