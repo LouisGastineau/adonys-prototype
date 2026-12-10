@@ -270,12 +270,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-video-toggle{position:absolute;top:18px;right:18px;z-index:3;border:1px solid #ffffff66;background:#18141299;color:#fff;padding:7px 14px;min-height:36px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:2px;backdrop-filter:blur(4px);transition:background .15s}
 .hero-video-toggle:hover{background:#181412cc}
 
-/* 2-garment catalog grid + horizontal principles strip */
-.collection-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-bottom:44px}
-.collection-catalog .product-card{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px;align-items:center;background:var(--paper);border:1px solid var(--line);padding:18px;transition:border-color .18s}
-.collection-catalog .product-card:hover{border-color:var(--border-control)}
-.collection-catalog .product-art{padding:16px;aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden}
-.collection-catalog .product-art .shirt-art{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 55%}
+/* 2-garment editorial catalog grid + horizontal principles strip */
+.collection-heading{margin-bottom:30px}
+.collection-eyebrow{display:inline-flex;align-items:center;gap:10px}
+.collection-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--wine)}
+.collection-count{margin:0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
+.collection-count strong{color:var(--wine);font-weight:700;margin-right:4px}
+.editorial-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,310px));gap:24px;margin-bottom:44px}
+.editorial-card{display:grid;gap:11px;min-width:0}
+.editorial-card-media{position:relative;aspect-ratio:1/1;background:#cbb092;overflow:hidden}
+.editorial-card-link{display:block;width:100%;height:100%}
+.editorial-card-media .shirt-art{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 55%;transition:transform .35s ease}
+.editorial-card:hover .editorial-card-media .shirt-art{transform:scale(1.03)}
+.editorial-card-badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--paper);color:var(--wine);padding:6px 11px;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+.editorial-card-plus{position:absolute;right:12px;bottom:12px;z-index:2;width:40px;height:40px;border:0;background:var(--paper);color:var(--wine);display:grid;place-items:center;font-size:20px;font-weight:300;line-height:1;box-shadow:0 4px 14px rgb(24 20 18 / 10%);transition:background .15s,color .15s,transform .15s}
+.editorial-card-plus:hover{background:var(--wine);color:var(--paper);transform:scale(1.04)}
+.editorial-card-meta{display:grid;gap:3px;padding-top:2px}
+.editorial-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.editorial-card-top h3{font-family:var(--serif);font-size:23px;line-height:1.15;color:var(--wine);font-weight:400}
+.editorial-card-price{font-size:14px;color:var(--ink);white-space:nowrap}
+.editorial-card-sub{font-size:12px;color:var(--muted)}
 .principles-row{border-left:0;border-top:1px solid var(--line);padding:34px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .principle>span,.empty-symbol{color:var(--accent-muted)}
 .story-grid img{background:rgb(199 183 163 / 16%)}
@@ -336,7 +350,7 @@ summary{padding:11px 0;min-height:44px;display:flex;align-items:center}
 .site-footer>div:last-child{justify-self:end;justify-items:end}
 
 @media(max-width:1040px){
-  .collection-catalog{grid-template-columns:1fr}
+  .editorial-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
   .principles-row{grid-template-columns:1fr}
   .site-header nav{gap:16px;font-size:12px}
   .advisor-chat{height:auto;min-height:540px}
@@ -345,8 +359,8 @@ summary{padding:11px 0;min-height:44px;display:flex;align-items:center}
   .site-header{padding:26px 20px 18px}
   .site-origin{top:4px;left:20px;font-size:9px}
   .mobile-advisor-link{min-height:42px}
-  .collection-catalog .product-card{grid-template-columns:1fr;padding:16px}
-  .collection-catalog .product-art{aspect-ratio:4/4}
+  .collection-count{display:inline-block;margin-top:12px}
+  .editorial-catalog{grid-template-columns:1fr;gap:32px}
   .steps{overflow-x:auto;justify-content:flex-start;gap:18px;scrollbar-width:none;padding:14px 20px 0}
   .steps::-webkit-scrollbar{display:none}
   .steps a{font-size:12px;min-height:44px;padding:0 4px 10px;white-space:nowrap;flex-shrink:0}
