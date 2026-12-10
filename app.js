@@ -1,6 +1,7 @@
 'use strict';
 
 const KEY = 'adonys-local-v1';
+const MEASUREMENTS_KEY = 'adonys-measurements-v1';
 const ADVISOR_KEY = 'adonys-advisor-v1';
 const ASSISTANT = {
   // Renommez ici dès que vous aurez choisi les prénoms de vos assistants :
@@ -28,8 +29,26 @@ const GROUPS = [
   [['stature', 'Stature', 'Votre hauteur totale, sans chaussures.'], ['shoulders', 'Largeur d’épaules', 'Entre les extrémités des épaules, dans le dos ; faites-vous aider.'], ['back', 'Longueur dos jusqu’à la taille', 'De la base du cou dans le dos jusqu’à la taille naturelle.'], ['front', 'Longueur devant jusqu’à la taille', 'Du point haut de l’épaule, à la base du cou, jusqu’à la taille, en passant sur la poitrine.'], ['shirt', 'Longueur souhaitée de chemise', 'De la base du cou dans le dos jusqu’au bas souhaité. À confirmer selon la façon de la porter.']],
   [['arm', 'Longueur de bras', 'De l’extrémité de l’épaule au poignet, bras légèrement fléchi.'], ['biceps', 'Tour de bras', 'Autour de la partie la plus forte du haut du bras, sans serrer.'], ['wrist', 'Tour de poignet', 'Autour du poignet, sans ajouter vous-même d’aisance.']]
 ];
+const MEASURE_RANGES = {
+  neck: [20, 70, 39], chest: [50, 200, 96], waist: [40, 200, 82],
+  abdomen: [40, 220, 88], hips: [50, 220, 98], stature: [100, 230, 175],
+  shoulders: [20, 80, 45], back: [20, 90, 44], front: [20, 90, 44],
+  shirt: [35, 130, 74], arm: [25, 100, 62], biceps: [15, 80, 32], wrist: [8, 40, 17]
+};
+function rangeProgress(value, min, max) {
+  return Math.max(0, Math.min(100, (Number(value) - Number(min)) / (Number(max) - Number(min)) * 100));
+}
+function storedConfig(c) {
+  return { ...c, measures: c.keepMeasurements === true ? c.measures : {}, shareMeasurements: false };
+}
+function rememberMeasurements() {
+  try {
+    if (state.draft.keepMeasurements) localStorage.setItem(MEASUREMENTS_KEY, JSON.stringify(state.draft.measures));
+    else localStorage.removeItem(MEASUREMENTS_KEY);
+  } catch { announce('Impossible de conserver ou d’effacer les mesures dans ce navigateur.'); }
+}
 const GROUP_NAMES = ['Tours du corps', 'Épaules et longueurs', 'Bras et poignets'];
-const fresh = () => ({ needs: [], needsNote: '', asymmetric: false, seated: false, fastening: false, fit: 'Droite', wearing: 'Hors du pantalon', collar: 'Classique', sleeves: 'Longues', color: 'Bleu clair', customColor: '', material: 'Coton', comfort: [], fabricNote: '', measures: {}, help: false });
+const fresh = () => ({ needs: [], needsNote: '', asymmetric: false, seated: false, fastening: false, fit: 'Droite', wearing: 'Hors du pantalon', collar: 'Classique', sleeves: 'Longues', color: 'Bleu clair', customColor: '', material: 'Coton', comfort: [], fabricNote: '', measures: {}, shareMeasurements: false, keepMeasurements: false, help: false });
 let state = { draft: fresh(), cart: [], editingId: null };
 let order = null;
 let customerDraft = {};
@@ -63,6 +82,15 @@ try {
     if (!state.cart.some(x => x.id === state.editingId)) state.editingId = null;
   }
 } catch { storageWorks = false; }
+state.draft = storedConfig(state.draft);
+state.cart = state.cart.map(item => ({ ...item, config: storedConfig(item.config) }));
+try {
+  const remembered = JSON.parse(localStorage.getItem(MEASUREMENTS_KEY) || 'null');
+  if (remembered && typeof remembered === 'object' && !Array.isArray(remembered)) {
+    state.draft.measures = remembered;
+    state.draft.keepMeasurements = true;
+  }
+} catch { storageWorks = false; }
 const main = document.getElementById('main');
 const dialog = document.getElementById('modal');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,7 +102,7 @@ const colorValue = c => COLORS.find(x => x[0] === c.color)?.[1] || '#ddc8a4';
 const colorName = c => c.color === 'Autre couleur' ? c.customColor.trim() || 'Autre couleur à préciser' : c.color;
 
 function save() {
-  try { sessionStorage.setItem(KEY, JSON.stringify({ version: 1, ...state })); } catch { storageWorks = false; }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ version: 1, ...state, draft: storedConfig(state.draft), cart: state.cart.map(item => ({ ...item, config: storedConfig(item.config) })) })); } catch { storageWorks = false; }
   document.getElementById('cart-count').textContent = state.cart.length;
   document.querySelector('.cart-link').setAttribute('aria-label', `Mon panier, ${state.cart.length} article${state.cart.length > 1 ? 's' : ''}`);
 }
@@ -115,11 +143,16 @@ function groupsFor(config) {
 }
 function measureValue(c, id) { return c.measures[id] || { value: '', status: 'pending' }; }
 function measureStats(c) { const all = groupsFor(c).flat(); const filled = all.filter(([id]) => { const m = measureValue(c, id); return m.status === 'entered' && Number(m.value) > 0; }).length; return { all, filled, missing: all.length - filled }; }
-function measureStatus(m) { return m.status === 'entered' && Number(m.value) > 0 ? `${m.value} cm · à valider` : m.status === 'check' ? `${m.value ? m.value + ' cm · ' : ''}à vérifier` : m.status === 'unknown' ? 'Aide demandée' : 'À compléter'; }
+function measureStatus(m) { return m.status === 'entered' && Number(m.value) > 0 ? `${m.value} cm` : m.status === 'check' ? `${m.value ? m.value + ' cm · ' : ''}à vérifier` : m.status === 'unknown' ? 'Aide demandée' : 'À compléter'; }
 function measuresPage() {
   const c = state.draft, stats = measureStats(c);
-  const rows = groupsFor(c)[measureGroup].map(([id, name, guide]) => { const m = measureValue(c, id); return `<div class="measure-row"><div><h3 id="label-${id}">${name}</h3><p id="guide-${id}">${guide}</p></div><div class="measure-control"><input type="number" min="1" max="350" step="0.1" inputmode="decimal" data-measure="${id}" value="${esc(m.value)}" placeholder="En cm" aria-labelledby="label-${id}" aria-describedby="guide-${id}" ${['unknown', 'check'].includes(m.status) ? 'disabled' : ''}><select data-measure-status="${id}" aria-label="État : ${name}">${[['pending', 'À renseigner'], ['entered', 'Mesure saisie'], ['check', 'À vérifier'], ['unknown', 'Je ne sais pas']].map(([v, label]) => `<option value="${v}" ${v === m.status ? 'selected' : ''}>${label}</option>`).join('')}</select></div></div>`; }).join('');
-  return `${steps('mesures')}<div class="container">${intro('04 / Un repère à la fois', 'Préparons vos mesures.', 'Un mètre souple et, si possible, une personne pour vous aider. Vous pouvez laisser un point en attente.')}<div class="config-layout"><div><div class="measure-progress"><span id="measure-progress-text">${stats.filled} / ${stats.all.length} mesures renseignées</span><span>Groupe ${measureGroup + 1} sur 3</span></div><div class="meter" aria-hidden="true"><span id="measure-meter" style="width:${stats.filled / stats.all.length * 100}%"></span></div><div class="measure-tabs" aria-label="Groupes de mesures">${GROUP_NAMES.map((n, i) => `<button type="button" data-action="measure-group" data-index="${i}" aria-pressed="${i === measureGroup}">${i + 1}. ${n}</button>`).join('')}</div><div class="check-inline">${checkbox('Distinguer le côté gauche et le côté droit', 'asymmetric', null, c.asymmetric)}</div><h2 style="font-size:29px;color:var(--wine)">${GROUP_NAMES[measureGroup]}</h2>${rows}<p class="subtle-note">Centimètres · mesures du corps, sauf longueur souhaitée de chemise.<br>Guide préparatoire à valider avec l’atelier avant une utilisation réelle.</p><div class="form-actions">${button('← Retour', 'measure-back', '', true)}${button(measureGroup < 2 ? 'Groupe suivant →' : 'Vérifier ma chemise →', 'measure-next')}</div></div><aside class="preview-panel"><span class="eyebrow">À votre rythme</span><h3>Une mesure incertaine ?</h3><p>Ne renseignez pas une valeur au hasard. Marquez-la « À vérifier » ou « Je ne sais pas ».</p>${button(c.help ? 'Accompagnement souhaité' : 'Me faire accompagner', 'help', '', true)}<p>L’équipe devra confirmer ces points avant fabrication. Aucun rendez-vous n’est réservé ici.</p><hr><p>${c.sleeves === 'Courtes' ? 'Manches courtes : le tour de bras est demandé. La longueur finie sera définie avec l’atelier.' : 'Manches longues : longueur des bras, tours de bras et de poignets.'}</p></aside></div></div>`;
+  const rows = groupsFor(c)[measureGroup].map(([id, name, guide]) => {
+    const m = measureValue(c, id), [min, max, initial] = MEASURE_RANGES[id.replace(/-(left|right)$/, '')];
+    const entered = m.status === 'entered' && Number(m.value) > 0;
+    const value = entered ? Number(m.value) : initial;
+    return `<div class="measure-row"><div><h3 id="label-${id}">${name}</h3><p id="guide-${id}">${guide}</p></div><div class="measure-control"><div class="measure-direct"><input id="direct-${id}" type="number" min="1" max="350" step="0.1" inputmode="decimal" data-measure-direct="${id}" value="${entered ? esc(m.value) : ''}" placeholder="—" aria-label="${esc(name)} en centimètres" aria-describedby="guide-${id}"><span aria-hidden="true">cm</span></div><input id="measure-${id}" type="range" style="--range-progress:${rangeProgress(value, Math.min(min, value), Math.max(max, value))}%" min="${Math.min(min, value)}" max="${Math.max(max, value)}" step="0.1" data-measure="${id}" value="${value}" aria-valuetext="${entered ? esc(m.value) + ' cm' : 'À compléter'}" aria-labelledby="label-${id}" aria-describedby="guide-${id}"><div class="measure-scale" aria-hidden="true"><span data-measure-min="${id}">${Math.min(min, value)} cm</span><span data-measure-max="${id}">${Math.max(max, value)} cm</span></div></div></div>`;
+  }).join('');
+  return `${steps('mesures')}<div class="container">${intro('04 / Un repère à la fois', 'Préparons vos mesures.', 'Un mètre souple et, si possible, une personne pour vous aider. Vous pouvez laisser un point en attente.')}<div class="config-layout"><div><div class="measure-progress"><span id="measure-progress-text">${stats.filled} / ${stats.all.length} mesures renseignées</span><span>Groupe ${measureGroup + 1} sur 3</span></div><div class="meter" aria-hidden="true"><span id="measure-meter" style="width:${stats.filled / stats.all.length * 100}%"></span></div><div class="measure-tabs" aria-label="Groupes de mesures">${GROUP_NAMES.map((n, i) => `<button type="button" data-action="measure-group" data-index="${i}" aria-pressed="${i === measureGroup}">${i + 1}. ${n}</button>`).join('')}</div><div class="check-inline">${checkbox('Distinguer le côté gauche et le côté droit', 'asymmetric', null, c.asymmetric)}</div><h2 style="font-size:29px;color:var(--wine)">${GROUP_NAMES[measureGroup]}</h2>${rows}<fieldset class="measurement-consent"><legend>Vos mesures, vos choix</legend>${checkbox('Partager mes mesures avec notre IA pour recevoir des conseils', 'shareMeasurements', null, c.shareMeasurements)}<p>Les valeurs seront transmises lorsque vous envoyez un message au conseiller. Décocher arrête les prochains partages, sans effacer les échanges déjà envoyés.</p>${checkbox('Conserver mes mesures pour plus tard sur ce navigateur uniquement', 'keepMeasurements', null, c.keepMeasurements)}<p>Enregistrement sur ce navigateur uniquement. Décocher supprime la sauvegarde ; sans sauvegarde, les mesures disparaissent au rechargement. Les mesures saisies librement dans le chat sont envoyées avec votre message.</p></fieldset><p class="subtle-note">Centimètres · mesures du corps, sauf longueur souhaitée de chemise.<br>Guide préparatoire à valider avec l’atelier avant une utilisation réelle.</p><div class="form-actions">${button('← Retour', 'measure-back', '', true)}${button(measureGroup < 2 ? 'Groupe suivant →' : 'Vérifier ma chemise →', 'measure-next')}</div></div><aside class="preview-panel"><span class="eyebrow">À votre rythme</span><h3>Une mesure incertaine ?</h3><p>Laissez le champ vide si vous ne connaissez pas encore la mesure. Vous pouvez demander un accompagnement.</p>${button(c.help ? 'Accompagnement souhaité' : 'Me faire accompagner', 'help', '', true)}<p>L’équipe devra confirmer ces points avant fabrication. Aucun rendez-vous n’est réservé ici.</p><hr><p>${c.sleeves === 'Courtes' ? 'Manches courtes : le tour de bras est demandé. La longueur finie sera définie avec l’atelier.' : 'Manches longues : longueur des bras, tours de bras et de poignets.'}</p></aside></div></div>`;
 }
 function configText(c) { return `${c.fit} · col ${c.collar.toLowerCase()} · manches ${c.sleeves.toLowerCase()}\n${colorName(c)} · ${c.material}\n${c.wearing}`; }
 function needsText(c) { return [...c.needs, c.asymmetric && 'Différences gauche / droite', c.seated && 'Confort en position assise', c.fastening && 'Facilité à enfiler ou fermer', c.needsNote].filter(Boolean).join('\n') || 'Aucun besoin particulier renseigné.'; }
@@ -168,8 +201,12 @@ function advisorContext() {
     asymmetric: c.asymmetric,
     seated: c.seated,
     fastening: c.fastening,
-    measuresFilled: stats.filled,
-    measuresTotal: stats.all.length,
+    ...(c.shareMeasurements === true ? {
+      shareMeasurements: true,
+      measuresFilled: stats.filled,
+      measuresTotal: stats.all.length,
+      measurements: stats.all.filter(([id]) => measureValue(c, id).status === 'entered' && Number(measureValue(c, id).value) > 0).map(([id, label]) => ({ label, value: Number(measureValue(c, id).value) }))
+    } : {}),
     cartCount: state.cart.length
   };
 }
@@ -486,24 +523,37 @@ function updateInput(e) {
   if (el.dataset.bind) {
     state.draft[el.dataset.bind] = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.bind === 'color') { const field = document.getElementById('custom-color-field'); if (field) field.hidden = el.value !== 'Autre couleur'; }
+    if (el.dataset.bind === 'keepMeasurements') {
+      if (!el.checked) state.cart.forEach(item => { item.config.keepMeasurements = false; });
+      rememberMeasurements();
+    }
     save(); previewUpdate();
     if (el.dataset.bind === 'asymmetric' && route() === 'mesures') render(false);
   } else if (el.dataset.list) {
     const list = state.draft[el.dataset.list];
     state.draft[el.dataset.list] = el.checked ? [...new Set([...list, el.value])] : list.filter(x => x !== el.value); save();
-  } else if (el.dataset.measure) {
-    const id = el.dataset.measure;
-    const valid = el.value !== '' && el.validity.valid && Number(el.value) > 0;
-    const m = { value: el.value, status: valid ? 'entered' : 'pending' };
+  } else if (el.dataset.measure || el.dataset.measureDirect) {
+    const id = el.dataset.measure || el.dataset.measureDirect;
+    const valid = el.value !== '' && el.validity.valid && Number(el.value) >= 1 && Number(el.value) <= 350;
+    const m = { value: valid ? el.value : '', status: valid ? 'entered' : 'pending' };
     state.draft.measures[id] = m;
-    const sel = main.querySelector(`[data-measure-status="${id}"]`); if (sel) sel.value = m.status;
-    save(); updateMeasureCount();
-  } else if (el.dataset.measureStatus) {
-    const id = el.dataset.measureStatus, m = measureValue(state.draft, id);
-    m.status = el.value;
-    if (m.status === 'entered' && !(Number(m.value) >= 1 && Number(m.value) <= 350)) { m.status = 'pending'; el.value = m.status; }
-    state.draft.measures[id] = m;
-    const input = main.querySelector(`[data-measure="${id}"]`); if (input) input.disabled = ['unknown', 'check'].includes(m.status);
+    const slider = main.querySelector(`[data-measure="${id}"]`);
+    const direct = main.querySelector(`[data-measure-direct="${id}"]`);
+    if (direct && el.dataset.measure) direct.value = m.value;
+    if (slider) {
+      const [min, max, initial] = MEASURE_RANGES[id.replace(/-(left|right)$/, '')];
+      const value = valid ? Number(m.value) : initial;
+      slider.min = Math.min(min, value);
+      slider.max = Math.max(max, value);
+      slider.value = value;
+      slider.style.setProperty('--range-progress', `${rangeProgress(value, slider.min, slider.max)}%`);
+      slider.setAttribute('aria-valuetext', valid ? m.value + ' cm' : 'À compléter');
+      const lower = main.querySelector(`[data-measure-min="${id}"]`);
+      const upper = main.querySelector(`[data-measure-max="${id}"]`);
+      if (lower) lower.textContent = slider.min + ' cm';
+      if (upper) upper.textContent = slider.max + ' cm';
+    }
+    if (state.draft.keepMeasurements) rememberMeasurements();
     save(); updateMeasureCount();
   }
 }
@@ -516,7 +566,7 @@ document.addEventListener('click', e => {
   if (action === 'about') showModal('<span class="eyebrow">L’atelier des possibles</span><h2>Bienvenue chez adonys.</h2><p>Ce prototype local permet d’essayer un parcours de boutique de chemises sur mesure, du catalogue à la commande.</p><p>Les prix sont fictifs. Il n’y a ni paiement, ni e-mail, ni envoi de mesures à un serveur. Le panier et la configuration restent dans la session de cet onglet.</p><p>Le logo et les couleurs proviennent de votre charte. Les polices Monea Alegante et Century Gothic sont intégrées au site et chargées localement.</p>');
   if (action === 'close-modal') dialog.close();
   if (action === 'reset') showModal('<h2>Repartir de zéro ?</h2><p>Le panier et la configuration de cet onglet seront effacés.</p><div class="modal-actions">' + button('Effacer la session', 'confirm-reset') + '</div>');
-  if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; order = null; customerDraft = {}; measureGroup = 0; advisorState.messages = []; advisorState.error = ''; saveAdvisor(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
+  if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; order = null; customerDraft = {}; measureGroup = 0; rememberMeasurements(); advisorState.messages = []; advisorState.error = ''; saveAdvisor(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
   if (action === 'advisor-clear') { advisorState.messages = []; advisorState.error = ''; advisorState.speaking = false; saveAdvisor(); refreshAdvisorFeed(); announce('Nouvelle conversation prête.'); }
   if (action === 'advisor-prompt') { sendAdvisorMessage(el.dataset.prompt || ''); }
   if (action === 'advisor-persona') {

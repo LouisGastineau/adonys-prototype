@@ -27,7 +27,7 @@ Catalogue → fiche produit → besoins → coupe → tissu et couleur → mesur
 - Les manches courtes demandent uniquement le tour de bras dans le groupe bras/poignets ; la longueur finie reste à définir avec l’atelier.
 - Chaque chemise du panier possède sa propre copie de configuration et de mesures.
 - Modification et suppression d’articles, plusieurs chemises dans un panier.
-- La configuration et le panier sont conservés dans `sessionStorage` pour cet onglet. Le pied de page permet de les effacer.
+- La configuration et le panier sont conservés dans `sessionStorage` pour cet onglet. Les valeurs des mesures en sont exclues tant que « Conserver mes mesures pour plus tard » reste décoché. Le pied de page permet de tout effacer.
 - Les coordonnées de commande ne sont pas conservées en stockage persistant ; la confirmation disparaît au rechargement.
 - À la commande, « Utiliser des coordonnées fictives » remplit le formulaire pour le test.
 
@@ -84,3 +84,15 @@ Le Readme joint à Monea indique une version démo réservée à un usage person
 Le workflow `.github/workflows/pages.yml` vérifie le JavaScript, construit `dist/` et publie le site à chaque push sur `main`. Dans Settings > Pages, choisir la source GitHub Actions. Le script `npm run build` ne copie que les fichiers et médias utilisés par le site ; les vidéos, tests et fichiers temporaires ne sont pas publiés. Les chemins relatifs permettent le fonctionnement sous `/adonys-prototype/`.
 
 Après une modification : vérifier le parcours concerné, exécuter `npm run check` et `npm run build`, puis commit et push sur `main`. Vérifier ensuite le succès du workflow et le site public. Le site reste une démonstration sans paiement ni commande réelle.
+
+## Mesures et choix de partage
+
+Les mesures se règlent avec des curseurs (pas de 0,1 cm), utilisables au clavier. Un curseur non manipulé ne compte pas comme une mesure renseignée. Un champ numérique synchronisé permet une saisie directe au dixième de centimètre. Laisser le champ vide permet de garder une mesure en attente.
+
+Deux choix indépendants sont décochés par défaut :
+- « Partager mes mesures avec notre IA pour recevoir des conseils » joint les mesures renseignées au prochain message au conseiller. Le choix est réinitialisé au rechargement. Décocher empêche les futurs partages ; les échanges déjà envoyés ne sont pas effacés. Les valeurs librement écrites dans un message restent envoyées avec ce message.
+- « Conserver mes mesures pour plus tard » sauvegarde les mesures dans ce navigateur (localStorage) et les restaure à la prochaine visite. Décocher supprime cette sauvegarde et retire les mesures des copies persistées du panier. Sans ce choix, les valeurs restent en mémoire uniquement et disparaissent au rechargement.
+
+Le partage chiffré nécessite aussi de déployer la version modifiée du Worker Cloudflare ; publier uniquement le frontend ne suffit pas.
+
+Vérification ciblée sans dépendances : `node tests/measurements.cjs`.

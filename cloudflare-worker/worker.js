@@ -160,8 +160,10 @@ function sanitizeDraftContext(raw) {
     asymmetric: Boolean(raw.asymmetric),
     seated: Boolean(raw.seated),
     fastening: Boolean(raw.fastening),
-    measuresFilled: Number.isFinite(Number(raw.measuresFilled)) ? Math.max(0, Math.min(30, Number(raw.measuresFilled))) : 0,
-    measuresTotal: Number.isFinite(Number(raw.measuresTotal)) ? Math.max(0, Math.min(30, Number(raw.measuresTotal))) : 0,
+    measurements: raw.shareMeasurements === true && Array.isArray(raw.measurements)
+      ? raw.measurements.slice(0, 30).filter(m => m && typeof m.label === 'string' && Number.isFinite(m.value) && m.value > 0 && m.value <= 350).map(m => ({ label: cleanStr(m.label, 80), value: m.value })) : [],
+    measuresFilled: raw.shareMeasurements === true && Number.isFinite(Number(raw.measuresFilled)) ? Math.max(0, Math.min(30, Number(raw.measuresFilled))) : 0,
+    measuresTotal: raw.shareMeasurements === true && Number.isFinite(Number(raw.measuresTotal)) ? Math.max(0, Math.min(30, Number(raw.measuresTotal))) : 0,
     cartCount: Number.isFinite(Number(raw.cartCount)) ? Math.max(0, Math.min(20, Number(raw.cartCount))) : 0,
     started: Boolean(raw.started)
   };
@@ -185,7 +187,8 @@ function formatSessionContext(ctx) {
     ctx.needs.length ? `- Difficultés habituelles signalées : ${ctx.needs.join(', ')}.` : '',
     ctx.comfort.length ? `- Priorités de confort : ${ctx.comfort.join(', ')}.` : '',
     flags.length ? `- Points particuliers cochés : ${flags.join(', ')}.` : '',
-    ctx.measuresTotal ? `- Avancement mesures : ${ctx.measuresFilled}/${ctx.measuresTotal} renseignées (valeurs chiffrées non transmises par respect RGPD).` : '',
+    ctx.measuresTotal ? `- Avancement mesures : ${ctx.measuresFilled}/${ctx.measuresTotal} renseignées.` : '',
+    ctx.measurements.length ? `- Mesures partagées volontairement (cm, à valider avec l’atelier) : ${ctx.measurements.map(m => `${m.label} : ${m.value}`).join(', ')}.` : '',
     ctx.cartCount ? `- Panier : ${ctx.cartCount} chemise(s) configurée(s).` : '',
     'Utilise ce contexte uniquement quand cela éclaire naturellement la question du visiteur, sans lui réciter sa fiche.'
   ].filter(Boolean).join('\n');

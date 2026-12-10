@@ -216,3 +216,34 @@ h1,h2{font-family:var(--sans)}
 .site-origin{position:absolute;top:7px;left:24px;z-index:2;display:flex;align-items:center;gap:8px;margin:0;color:var(--wine);font-size:9px;font-weight:600;line-height:1.2}
 .site-origin-flag{width:18px;height:12px;flex:0 0 18px;background:linear-gradient(90deg,#002395 0 33.333%,#fff 33.333% 66.667%,#ed2939 66.667% 100%);box-shadow:0 0 0 1px rgb(86 28 36 / 18%)}
 @media(max-width:760px){.site-origin{top:3px;left:12px;font-size:8px;gap:6px}.site-origin-flag{width:15px;height:10px;flex-basis:15px}}
+
+/* Measurement sliders and independent consent choices. */
+.measure-row{grid-template-columns:minmax(0,1fr) minmax(210px,.8fr);align-items:center;padding:14px 0;gap:20px}
+.measure-row h3{color:var(--wine)}
+.measure-control{min-width:0;padding:10px 14px;background:var(--cream);border:1px solid var(--line);border-radius:4px}
+.measure-direct{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--wine);font-size:12px}
+.measure-direct input[type="number"]{width:88px;min-height:36px;padding:5px 8px;border:1px solid var(--sand);border-radius:3px;background:var(--paper);color:var(--wine);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.measure-direct input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.measure-direct input:invalid{border-color:var(--wine)}
+.measure-row h3{margin-bottom:4px}
+.measure-row p{margin-bottom:0}
+.measure-control input[type="range"]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;min-height:44px;margin:6px 0 0;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;accent-color:var(--wine)}
+.measure-control input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--wine) 0%,var(--wine) var(--range-progress,0%),var(--sand) var(--range-progress,0%),var(--sand) 100%)}
+.measure-control input[type="range"]::-moz-range-track{height:6px;border-radius:99px;background:var(--sand)}
+.measure-control input[type="range"]::-moz-range-progress{height:6px;border-radius:99px;background:var(--wine)}
+.measure-control input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border:3px solid var(--paper);border-radius:50%;background:var(--wine);box-shadow:0 0 0 1px var(--wine),0 2px 5px #561c2426;transition:box-shadow .15s,transform .15s}
+.measure-control input[type="range"]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border:3px solid var(--paper);border-radius:50%;background:var(--wine);box-shadow:0 0 0 1px var(--wine),0 2px 5px #561c2426;transition:box-shadow .15s,transform .15s}
+.measure-control input[type="range"]:enabled:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #561c2414,0 2px 5px #561c2426}
+.measure-control input[type="range"]:enabled:hover::-moz-range-thumb{box-shadow:0 0 0 5px #561c2414,0 2px 5px #561c2426}
+.measure-control input[type="range"]:enabled:active::-webkit-slider-thumb{transform:scale(1.12)}
+.measure-control input[type="range"]:enabled:active::-moz-range-thumb{transform:scale(1.12)}
+.measure-control input[type="range"]:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.measure-control input[type="range"]:disabled{opacity:.4;cursor:not-allowed;background:transparent}
+.measure-scale{display:flex;justify-content:space-between;gap:12px;margin-top:-4px;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+
+@media(prefers-reduced-motion:reduce){.measure-control input[type="range"]::-webkit-slider-thumb{transition:none}.measure-control input[type="range"]::-moz-range-thumb{transition:none}}
+.measurement-consent{margin:28px 0;padding:20px;border:1px solid var(--sand)}
+.measurement-consent legend{padding:0 8px;font-weight:600;color:var(--wine)}
+.measurement-consent p{font-size:13px;line-height:1.6;margin:8px 0 20px}
+.measurement-consent p:last-child{margin-bottom:0}
+@media(max-width:600px){.measure-row{grid-template-columns:1fr}.measure-control{display:block}.measurement-consent{padding:15px}}
