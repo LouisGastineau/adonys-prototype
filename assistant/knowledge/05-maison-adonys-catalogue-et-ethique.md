@@ -35,7 +35,7 @@
 - **Hauteur de taille** : *Basse*, *Moyenne*, *Haute*.
 - **Pinces** : *Sans pinces*, *1 pince*, *2 pinces*.
 - **Bas de jambe** : *Ourlet simple*, *Revers*, *À définir ensemble*.
-- **Palette de couleurs** : *Beige sable*, *Bleu marine*, *Kaki olive*, *Bordeaux*, *Gris anthracite*, *Écru*, *Marron tabac*, *Noir* (ou *Autre couleur* / *À définir avec l’atelier*).
+- **Palette de couleurs** : *Crème*, *Bleu marine*, *Noir* (ou *Autre couleur* / *À définir avec l’atelier*).
 - **Matières proposées** : *Gabardine de coton*, *Twill coton-élasthanne*, *Coton-lin*, ou *Me faire conseiller*.
 - **Parcours inclusif** : prise en compte des difficultés (taille qui serre ou baille, cuisses étroites, longueur de jambe, entrejambe, mollets), confort en position assise, facilité d’enfilage/fermeture et asymétries gauche/droite des volumes de jambe.
 

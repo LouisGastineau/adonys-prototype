@@ -103,6 +103,14 @@ function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
 for (const name of fs.readdirSync(path.join(root, 'assets', 'banque'))) {
   if (/^[a-f0-9]+\.jpg$/.test(name)) files.add('/assets/banque/' + name);
 }
+for (const folder of ['chino bleu', 'chino creme', 'chino noir']) {
+  const dir = path.join(root, 'assets', 'banque', folder);
+  if (fs.existsSync(dir)) {
+    for (const name of fs.readdirSync(dir)) {
+      if (/^[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(name)) files.add(`/assets/banque/${folder}/${name}`);
+    }
+  }
+}
 for (const name of fs.readdirSync(path.join(root, 'assets', 'fonts'))) {
   if (/^[a-z-]+\.(ttf|otf)$/.test(name)) files.add('/assets/fonts/' + name);
 }

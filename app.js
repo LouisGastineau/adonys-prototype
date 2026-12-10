@@ -104,7 +104,24 @@ const ADVISOR_STARTERS = [
 const PRICE = 120;
 const SHIPPING = 5;
 const COLORS = [['Blanc', '#f7f5ef'], ['Bleu clair', '#b8d5ec'], ['Bleu marine', '#26364d'], ['Beige', '#ddc8a4'], ['Gris', '#a9aaac'], ['Noir', '#292929'], ['Rose pâle', '#e8c1cb'], ['Bordeaux', '#561c24']];
-const CHINO_COLORS = [['Beige sable', '#d6c2a1'], ['Bleu marine', '#26364d'], ['Kaki olive', '#5f6850'], ['Bordeaux', '#561c24'], ['Gris anthracite', '#4a4c50'], ['Écru', '#f1ece1'], ['Marron tabac', '#7a573d'], ['Noir', '#292929']];
+const CHINO_COLORS = [['Crème', '#dfd4be'], ['Bleu marine', '#1b2438'], ['Noir', '#1f1f21']];
+const CHINO_GALLERY = {
+  'Crème': [
+    { label: 'Face', src: 'assets/banque/chino%20creme/4.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris crème, vue de face' },
+    { label: 'Dos', src: 'assets/banque/chino%20creme/5.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris crème, vue de dos' },
+    { label: 'Détail', src: 'assets/banque/chino%20creme/6.jpg', alt: 'Détail de la taille, poche et étiquette Adonys du Chino crème' }
+  ],
+  'Bleu marine': [
+    { label: 'Face', src: 'assets/banque/chino%20bleu/3.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris bleu marine, vue de face' },
+    { label: 'Dos', src: 'assets/banque/chino%20bleu/1.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris bleu marine, vue de dos' },
+    { label: 'Détail', src: 'assets/banque/chino%20bleu/2.jpg', alt: 'Détail de la taille, poche et étiquette Adonys du Chino bleu marine' }
+  ],
+  'Noir': [
+    { label: 'Face', src: 'assets/banque/chino%20noir/9.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris noir, vue de face' },
+    { label: 'Dos', src: 'assets/banque/chino%20noir/7.jpg', alt: 'Pantalon chino sur mesure Le Chino coloris noir, vue de dos' },
+    { label: 'Détail', src: 'assets/banque/chino%20noir/8.jpg', alt: 'Détail de la taille, poche et étiquette Adonys du Chino noir' }
+  ]
+};
 const MATERIALS = [['Coton', 'Un toucher à comparer sur échantillon.', 'cotton'], ['Lin', 'Un aspect texturé à découvrir au toucher.', 'linen'], ['Coton-lin', 'Une composition à préciser avec l’atelier.', 'blend'], ['Me faire conseiller', 'Partons de vos besoins de confort.', '']];
 const CHINO_MATERIALS = [['Gabardine de coton', 'Une tenue nette et structurée, trois saisons.', 'cotton'], ['Twill coton-élasthanne', 'Un soupçon d’élasticité pour bouger librement.', 'blend'], ['Coton-lin', 'Une toile légère et respirante aux beaux jours.', 'linen'], ['Me faire conseiller', 'Partons de vos besoins de confort.', '']];
 const NEEDS = ['Col trop serré', 'Épaules mal ajustées', 'Poitrine trop serrée', 'Tissu qui baille à la taille', 'Manches trop longues ou courtes', 'Longueur de chemise inadaptée'];
@@ -176,11 +193,12 @@ const PRODUCTS = {
     startCta: 'Personnaliser mon chino',
     verifyCta: 'Vérifier mon chino →',
     price: 129,
-    image: 'assets/chino-photo.jpg',
-    imageAlt: 'Pantalon chino sur mesure Le Chino en gabardine sable',
+    image: 'assets/banque/chino%20creme/4.jpg',
+    imageAlt: 'Pantalon chino sur mesure Le Chino coloris crème',
+    gallery: CHINO_GALLERY,
     tagline: 'Un tombé juste.<br>Une allure libre au quotidien.',
     description: 'Un pantalon chino en gabardine façonné selon vos proportions. Coupe, hauteur de taille, pinces et bas de jambe s’adaptent à votre silhouette.',
-    tags: ['Coupe & longueurs sur mesure', '8 couleurs indicatives', 'Confort assis & asymétries'],
+    tags: ['Coupe & longueurs sur mesure', '3 couleurs proposées', 'Confort assis & asymétries'],
     customDetails: 'Coupe de jambe, hauteur de taille, pinces, finition du bas (ourlet ou revers), couleur et matière. Vos préférences de confort et vos asymétries sont prises en compte.',
     needsQuestion: 'Qu’est-ce qui ne vous convient généralement pas dans les pantalons et chinos que vous essayez ?',
     needs: CHINO_NEEDS,
@@ -193,7 +211,7 @@ const PRODUCTS = {
     groupNames: ['Taille et bassin', 'Longueurs et fourche', 'Volumes de jambe'],
     asymmetricGroupLabel: 'groupe 3 (Volumes de jambe)',
     measureNote: 'Centimètres · vos mesures de taille, bassin et stature sont partagées automatiquement avec la chemise.',
-    defaults: { fit: 'Droite', rise: 'Moyenne', pleats: 'Sans pinces', hem: 'Ourlet simple', color: 'Beige sable', material: 'Gabardine de coton' }
+    defaults: { fit: 'Droite', rise: 'Moyenne', pleats: 'Sans pinces', hem: 'Ourlet simple', color: 'Crème', material: 'Gabardine de coton' }
   }
 };
 const PRODUCT_LIST = [PRODUCTS.chemise, PRODUCTS.chino];
@@ -236,6 +254,8 @@ let order = null;
 let customerDraft = {};
 let measureGroup = 0;
 let lastConfigRoute = '';
+let productViewState = { chinoColor: 'Crème' };
+let lightboxState = { open: false, items: [], index: 0, title: '' };
 let storageWorks = true;
 let advisorState = {
   messages: [],
@@ -260,7 +280,11 @@ try {
   const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
   if (saved?.version === 1 && Array.isArray(saved.cart)) {
     const savedId = saved.draft?.productId === 'chino' ? 'chino' : 'chemise';
-    state = { draft: { ...fresh(savedId), ...saved.draft, productId: savedId }, cart: saved.cart.filter(x => x && typeof x.id === 'string' && x.config?.measures).map(x => ({ ...x, config: { ...fresh(x.config.productId), ...x.config, productId: x.config.productId === 'chino' ? 'chino' : 'chemise' } })), editingId: saved.editingId || null };
+    const normalizeColor = cfg => {
+      if (cfg.productId === 'chino' && (cfg.color === 'Beige sable' || cfg.color === 'Écru')) return { ...cfg, color: 'Crème' };
+      return cfg;
+    };
+    state = { draft: normalizeColor({ ...fresh(savedId), ...saved.draft, productId: savedId }), cart: saved.cart.filter(x => x && typeof x.id === 'string' && x.config?.measures).map(x => ({ ...x, config: normalizeColor({ ...fresh(x.config.productId), ...x.config, productId: x.config.productId === 'chino' ? 'chino' : 'chemise' }) })), editingId: saved.editingId || null };
     for (const key of ['needs', 'comfort']) if (!Array.isArray(state.draft[key])) state.draft[key] = [];
     if (!state.draft.measures || typeof state.draft.measures !== 'object') state.draft.measures = {};
     if (!state.cart.some(x => x.id === state.editingId)) state.editingId = null;
@@ -321,9 +345,17 @@ function checkbox(label, key, value, checked, describedBy = '') { return `<label
 function choices(label, key, values) { return `<fieldset><legend>${label}</legend><div class="choices">${values.map(x => `<label class="choice"><input type="radio" name="${key}" data-bind="${key}" value="${esc(x)}" ${state.draft[key] === x ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div></fieldset>`; }
 function select(label, key, values) { return `<label class="field">${label}<select data-bind="${key}">${values.map(x => `<option ${state.draft[key] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`; }
 
-function shirt(c = state.draft, decorative = false) {
+function productMediaFor(c = state.draft, viewIndex = 0) {
   const prod = productOf(c);
-  return `<img class="shirt-art" src="${prod.image}" alt="${decorative ? '' : esc(prod.imageAlt)}">`;
+  if (prod.gallery) {
+    const views = prod.gallery[c?.color] || prod.gallery[prod.defaults.color] || Object.values(prod.gallery)[0];
+    if (views?.length) return views[viewIndex] || views[0];
+  }
+  return { src: prod.image, alt: prod.imageAlt, label: '' };
+}
+function shirt(c = state.draft, decorative = false, viewIndex = 0) {
+  const media = productMediaFor(c, viewIndex);
+  return `<img class="shirt-art" src="${media.src}" alt="${decorative ? '' : esc(media.alt)}">`;
 }
 function adaptiveBadgesHtml(c) {
   const tags = [
@@ -372,14 +404,58 @@ function config(current, kicker, title, description, body, previous, next, nextL
 }
 function catalog() {
   const countLabel = String(PRODUCT_LIST.length).padStart(2, '0');
-  const productCards = PRODUCT_LIST.map((prod, idx) => `<article class="editorial-card"><div class="editorial-card-media"><a href="#${prod.route}" class="editorial-card-link" aria-label="Découvrir ${esc(prod.name)} (${esc(prod.category)})">${shirt({ productId: prod.id }, true)}</a>${idx === 0 ? '<span class="editorial-card-badge">Signature</span>' : ''}<button type="button" class="editorial-card-plus" data-action="start" data-product="${prod.id}" aria-label="${esc(prod.startCta)}"><span aria-hidden="true">+</span></button></div><a href="#${prod.route}" class="editorial-card-meta"><span class="editorial-card-top"><h3>${esc(prod.name)}</h3><span class="editorial-card-price">${eur(prod.price)}</span></span><span class="editorial-card-sub">${esc(prod.category)}</span></a></article>`).join('');
+  const productCards = PRODUCT_LIST.map((prod, idx) => {
+    const swatches = prod.gallery
+      ? `<span class="editorial-card-swatches" aria-label="${prod.colors.length} couleurs proposées">${prod.colors.map(([name, hex]) => `<i style="background:${hex}" title="${esc(name)}" aria-hidden="true"></i>`).join('')}<span>${prod.colors.map(([name]) => esc(name)).join(' · ')}</span></span>`
+      : '';
+    return `<article class="editorial-card"><div class="editorial-card-media"><a href="#${prod.route}" class="editorial-card-link" aria-label="Découvrir ${esc(prod.name)} (${esc(prod.category)})">${shirt({ productId: prod.id }, true)}</a>${idx === 0 ? '<span class="editorial-card-badge">Signature</span>' : ''}<button type="button" class="editorial-card-plus" data-action="start" data-product="${prod.id}" aria-label="${esc(prod.startCta)}"><span aria-hidden="true">+</span></button></div><a href="#${prod.route}" class="editorial-card-meta"><span class="editorial-card-top"><h3>${esc(prod.name)}</h3><span class="editorial-card-price">${eur(prod.price)}</span></span><span class="editorial-card-sub">${esc(prod.category)}</span>${swatches}</a></article>`;
+  }).join('');
   return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Une garde-robe<br><em>à votre mesure.</em></h1><p>Adonys, devenez le vôtre.</p><div class="hero-actions">${link('Découvrir l’Essentielle <span class="arrow" aria-hidden="true">↗</span>', 'produit')}<a class="hero-secondary-link" href="#produit-chino">Découvrir Le Chino →</a></div><div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/inspirations/inspiration-01-col-officier.jpg" alt="Inspiration de silhouette : chemise col officier bleu clair et pantalon ample anthracite"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
   <section id="collection" tabindex="-1" class="container section-space"><div class="section-heading collection-heading"><div><span class="eyebrow collection-eyebrow">Collection 01</span><h2>Les essentiels</h2></div><p class="collection-count"><strong>${countLabel}</strong> pièces à découvrir</p></div><div class="collection-catalog editorial-catalog">${productCards}</div><div class="principles principles-row">${[['01', 'Un modèle, votre interprétation.', 'Coupe, détails, tissu et couleur : composez la pièce qui vous ressemble.'], ['02', 'Vos proportions, sans compromis.', 'Préparez vos mesures, y compris les différences gauche/droite et le confort en position assise.'], ['03', 'Un accompagnement si nécessaire.', 'Les points incertains sont identifiés avant fabrication, avec notre conseiller personnel à portée de main.']].map(([n, title, p]) => `<div class="principle"><span aria-hidden="true">${n}</span><div><h3>${title}</h3><p>${p}</p></div></div>`).join('')}</div></section><section class="style-stories container section-space"><div class="section-heading"><div><span class="eyebrow">Les inspirations de la maison</span><h2>Une allure pour chaque silhouette.</h2></div><p>Des silhouettes plurielles, des volumes libres et des associations de couleurs pour imaginer votre vestiaire. Visuels d’inspiration, hors catalogue.</p></div><div class="story-grid story-grid-7"><figure><img loading="lazy" src="assets/banque/2556462e0029f2405a320b053091c358.jpg" alt="Silhouette dans des tons bruns, chemise et cravate sous une veste"><figcaption>01 / Les tons de terre</figcaption></figure><figure><img loading="lazy" style="object-position:center 15%" src="assets/inspirations/inspiration-01-col-officier.jpg" alt="Homme senior en chemise col officier bleu clair et pantalon ample gris anthracite"><figcaption>02 / Le col officier fluide</figcaption></figure><figure><img loading="lazy" style="object-position:center 12%" src="assets/inspirations/inspiration-02-fauteuil-sable.webp" alt="Homme en fauteuil roulant portant un costume rayé beige sable"><figcaption>03 / L’allure sable</figcaption></figure><figure><img loading="lazy" src="assets/banque/52ffc1807edcc178cf5148effaf99c4a.jpg" alt="Détail d’une chemise blanche avec un cardigan bordeaux et un pantalon gris"><figcaption>04 / Le bordeaux en signature</figcaption></figure><figure><img loading="lazy" style="object-position:center 10%" src="assets/inspirations/inspiration-04-blouson-sable.jpg" alt="Homme portant un blouson beige sable, une chemise blanche et un pantalon ample à carreaux"><figcaption>05 / Le tombé architectural</figcaption></figure><figure><img loading="lazy" src="assets/banque/f2e9d7932e76c00dbb83b0a0f375dc83.jpg" alt="Silhouette en maille écrue et pantalon brun"><figcaption>06 / Les nuances naturelles</figcaption></figure><figure><img loading="lazy" style="object-position:center 22%" src="assets/inspirations/inspiration-05-fauteuil-noir.webp" alt="Homme en fauteuil roulant en costume sombre, chemise noire et bottines olive"><figcaption>07 / La ligne contemporaine</figcaption></figure></div></section><section id="la-maison" tabindex="-1" class="editorial-band"><img class="editorial-mark" src="assets/banque/LOGO%20ADONIS%20-%20bordeaux/Logo%20Adonis-24.png" alt=""><div><span class="eyebrow">La maison Adonys</span><h2>Le style se fait sien.</h2></div><p>Ce n’est pas à vous de rentrer dans une taille. Choisissez un modèle : nous partons de vos proportions pour lui donner votre allure.</p></section><section class="cabine-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Nouveau prototype · Essayage virtuel</span><h2>Essayez nos pièces en 3D sur vos mensurations.</h2><p>Saisissez vos dimensions puis composez votre silhouette parmi nos 3 polos maille, nos 3 chinos et leurs 9 combinaisons sur un mannequin d’atelier sans visage.</p></div>${link('Préparer mon essayage 3D <span class="arrow" aria-hidden="true">→</span>', 'cabine')}</div></section><section class="advisor-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Salon privé · Maison Adonys</span><h2>Besoin d’un regard de styliste ?</h2><p>Associer un pantalon que vous avez déjà chez vous, choisir une coupe adaptée à vos proportions, comparer lin, coton et gabardine ou découvrir nos engagements éthiques : échangez librement avec ${esc(ASSISTANT.name.toLowerCase())}.</p></div>${link('Poser une question <span class="arrow" aria-hidden="true">→</span>', 'conseiller')}</div></section>`;
 }
 function product(productId = 'chemise') {
   const prod = PRODUCTS[productId] || PRODUCTS.chemise;
   const other = prod.id === 'chemise' ? PRODUCTS.chino : PRODUCTS.chemise;
-  return `<div class="container">${crumb([prod.breadcrumb, prod.name])}<section class="product-detail"><div class="product-art">${shirt({ productId: prod.id })}</div><div class="detail-copy"><span class="eyebrow">${esc(prod.eyebrow)}</span><h1>${esc(prod.name)}.</h1><div class="price">${eur(prod.price)} TTC <small>Prix indicatif de démonstration</small></div><p class="description">${esc(prod.description)}</p><div class="detail-tags">${prod.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${button(`${esc(prod.startCta)} <span class="arrow" aria-hidden="true">→</span>`, 'start', `data-product="${prod.id}"`)}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · découvrez aussi <a class="text-link" href="#${other.route}">${esc(other.name)}</a>.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>${esc(prod.customDetails)}</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines sont vérifiées avant fabrication. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Ce prototype illustre l’expérience envisagée par la maison Adonys. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`;
+  const hasGallery = Boolean(prod.gallery);
+  const activeColor = hasGallery
+    ? (prod.gallery[productViewState.chinoColor] ? productViewState.chinoColor : prod.defaults.color)
+    : prod.defaults.color;
+  const views = hasGallery ? (prod.gallery[activeColor] || []) : [];
+  const mediaHtml = hasGallery
+    ? `<div class="product-art product-art--grid" role="group" aria-label="Photos du ${esc(prod.name)} (${esc(activeColor)})">${views.map((v, idx) => `<button type="button" class="product-grid-tile" data-action="product-zoom" data-product="${prod.id}" data-index="${idx}" aria-label="Agrandir en plein écran : ${esc(v.label)} — ${esc(activeColor)}"><img class="shirt-art" src="${v.src}" alt="${esc(v.alt)}"></button>`).join('')}</div>`
+    : `<div class="product-art"><button type="button" class="product-grid-tile product-grid-tile--single" data-action="product-zoom" data-product="${prod.id}" data-index="0" aria-label="Agrandir en plein écran : ${esc(prod.name)}">${shirt({ productId: prod.id })}</button></div>`;
+  const colorPickerHtml = hasGallery
+    ? `<div class="product-color-picker"><span class="product-color-label">Couleurs proposées : <strong>${esc(activeColor)}</strong></span><div class="product-color-list" role="group" aria-label="Choisir une couleur pour ${esc(prod.name)}">${prod.colors.map(([name, hex]) => `<button type="button" class="product-color-chip" data-action="product-color" data-color="${esc(name)}" aria-pressed="${activeColor === name}"><i style="background:${hex}" aria-hidden="true"></i><span>${esc(name)}</span></button>`).join('')}</div></div>`
+    : '';
+  const startAttrs = hasGallery ? `data-product="${prod.id}" data-color="${esc(activeColor)}"` : `data-product="${prod.id}"`;
+  return `<div class="container">${crumb([prod.breadcrumb, prod.name])}<section class="product-detail">${mediaHtml}<div class="detail-copy"><span class="eyebrow">${esc(prod.eyebrow)}</span><h1>${esc(prod.name)}.</h1><div class="price">${eur(prod.price)} TTC <small>Prix indicatif de démonstration</small></div><p class="description">${esc(prod.description)}</p>${colorPickerHtml}<div class="detail-tags">${prod.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${button(`${esc(prod.startCta)} <span class="arrow" aria-hidden="true">→</span>`, 'start', startAttrs)}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · découvrez aussi <a class="text-link" href="#${other.route}">${esc(other.name)}</a>.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>${esc(prod.customDetails)}</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines sont vérifiées avant fabrication. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Ce prototype illustre l’expérience envisagée par la maison Adonys. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`;
+}
+function renderLightbox() {
+  let el = document.getElementById('product-lightbox');
+  if (!lightboxState.open || !lightboxState.items.length) {
+    if (el) el.remove();
+    document.body.style.overflow = '';
+    return;
+  }
+  const item = lightboxState.items[lightboxState.index] || lightboxState.items[0];
+  const multi = lightboxState.items.length > 1;
+  const caption = [item.label, lightboxState.title].filter(Boolean).join(' · ') + (multi ? ` (${lightboxState.index + 1} / ${lightboxState.items.length})` : '');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'product-lightbox';
+    el.className = 'product-lightbox';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', 'Aperçu plein écran');
+    document.body.append(el);
+  }
+  el.innerHTML = `<button type="button" class="product-lightbox-close" data-action="lightbox-close" aria-label="Fermer l’aperçu plein écran"><span aria-hidden="true">×</span></button>${multi ? '<button type="button" class="product-lightbox-nav prev" data-action="lightbox-step" data-delta="-1" aria-label="Image précédente"><span aria-hidden="true">‹</span></button>' : ''}<img class="product-lightbox-img" src="${item.src}" alt="${esc(item.alt || lightboxState.title)}">${multi ? '<button type="button" class="product-lightbox-nav next" data-action="lightbox-step" data-delta="1" aria-label="Image suivante"><span aria-hidden="true">›</span></button>' : ''}<div class="product-lightbox-caption">${esc(caption)}</div>`;
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  if (!lightboxState.open) return;
+  lightboxState = { open: false, items: [], index: 0, title: '' };
+  renderLightbox();
 }
 function needsPage() {
   const c = state.draft, prod = productOf(c);
@@ -394,7 +470,8 @@ function fitPage() {
 }
 function fabricPage() {
   const c = state.draft, prod = productOf(c);
-  return config('tissu', '03 / Tissu & couleur', 'Le détail fait la différence.', 'Choisissez une couleur, une matière et ce qui compte pour votre confort.', `<fieldset><legend>Votre couleur</legend><div class="swatches">${prod.colors.map(([name, hex]) => `<label class="color-option"><input type="radio" name="color" data-bind="color" value="${esc(name)}" ${c.color === name ? 'checked' : ''}><span><i style="background:${hex}" aria-hidden="true"></i>${esc(name)}</span></label>`).join('')}</div><div class="other-colors choices">${['Autre couleur', 'À définir avec l’atelier'].map(x => `<label class="choice"><input type="radio" name="color" data-bind="color" value="${esc(x)}" ${c.color === x ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div><div id="custom-color-field" ${c.color !== 'Autre couleur' ? 'hidden' : ''}>${field('Quelle couleur avez-vous en tête ?', 'customColor', 'Ex. : vert sauge, bordeaux…')}</div></fieldset><fieldset><legend>Votre matière <small>Options indicatives, selon les tissus de l’atelier</small></legend><div class="materials">${prod.materials.map(([name, desc, texture]) => `<label class="material-option"><input type="radio" name="material" data-bind="material" value="${esc(name)}" ${c.material === name ? 'checked' : ''}><span>${texture ? `<i class="texture ${texture}" aria-hidden="true"></i>` : ''}${esc(name)}<small>${esc(desc)}</small></span></label>`).join('')}</div></fieldset><fieldset><legend>Vos priorités de confort <small>Plusieurs choix possibles</small></legend><div class="checks">${prod.comfort.map(x => checkbox(x, 'comfort', x, c.comfort.includes(x))).join('')}</div></fieldset>${adaptiveContextNotice(c, 'tissu')}${textarea('Une précision ou une matière à éviter ?', 'fabricNote', prod.fabricPlaceholder)}<p class="subtle-note">Teinte, toucher et propriétés à confirmer sur échantillon.</p>`, 'coupe', 'mesures', 'Préparer mes mesures');
+  const swatchesClass = prod.colors.length === 3 ? 'swatches swatches--3' : 'swatches';
+  return config('tissu', '03 / Tissu & couleur', 'Le détail fait la différence.', 'Choisissez une couleur, une matière et ce qui compte pour votre confort.', `<fieldset><legend>Votre couleur</legend><div class="${swatchesClass}">${prod.colors.map(([name, hex]) => `<label class="color-option"><input type="radio" name="color" data-bind="color" value="${esc(name)}" ${c.color === name ? 'checked' : ''}><span><i style="background:${hex}" aria-hidden="true"></i>${esc(name)}</span></label>`).join('')}</div><div class="other-colors choices">${['Autre couleur', 'À définir avec l’atelier'].map(x => `<label class="choice"><input type="radio" name="color" data-bind="color" value="${esc(x)}" ${c.color === x ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div><div id="custom-color-field" ${c.color !== 'Autre couleur' ? 'hidden' : ''}>${field('Quelle couleur avez-vous en tête ?', 'customColor', 'Ex. : vert sauge, bordeaux…')}</div></fieldset><fieldset><legend>Votre matière <small>Options indicatives, selon les tissus de l’atelier</small></legend><div class="materials">${prod.materials.map(([name, desc, texture]) => `<label class="material-option"><input type="radio" name="material" data-bind="material" value="${esc(name)}" ${c.material === name ? 'checked' : ''}><span>${texture ? `<i class="texture ${texture}" aria-hidden="true"></i>` : ''}${esc(name)}<small>${esc(desc)}</small></span></label>`).join('')}</div></fieldset><fieldset><legend>Vos priorités de confort <small>Plusieurs choix possibles</small></legend><div class="checks">${prod.comfort.map(x => checkbox(x, 'comfort', x, c.comfort.includes(x))).join('')}</div></fieldset>${adaptiveContextNotice(c, 'tissu')}${textarea('Une précision ou une matière à éviter ?', 'fabricNote', prod.fabricPlaceholder)}<p class="subtle-note">Teinte, toucher et propriétés à confirmer sur échantillon.</p>`, 'coupe', 'mesures', 'Préparer mes mesures');
 }
 
 function groupsFor(config) {
@@ -1805,6 +1882,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('#primary-nav a')) setMobileMenu(false);
   else if (!e.target.closest('#primary-nav') && !e.target.closest('#mobile-menu-toggle')) setMobileMenu(false);
+  if (e.target.id === 'product-lightbox') { closeLightbox(); return; }
   const el = e.target.closest('[data-action]'); if (!el) return;
   const action = el.dataset.action;
   if (action === 'toggle-mobile-menu') {
@@ -1980,8 +2058,43 @@ document.addEventListener('click', e => {
       announce(`${activePersona().name} sélectionné.`);
     }
   }
+  if (action === 'product-color') {
+    const nextColor = el.dataset.color;
+    if (nextColor && CHINO_GALLERY[nextColor]) {
+      productViewState.chinoColor = nextColor;
+      render(false);
+      main.querySelector(`[data-action="product-color"][data-color="${nextColor}"]`)?.focus({ preventScroll: true });
+      announce(`Coloris ${nextColor} affiché.`);
+    }
+  }
+  if (action === 'product-zoom') {
+    const prod = PRODUCTS[el.dataset.product] || PRODUCTS.chemise;
+    const idx = Math.max(0, Number(el.dataset.index) || 0);
+    if (prod.gallery) {
+      const color = prod.gallery[productViewState.chinoColor] ? productViewState.chinoColor : prod.defaults.color;
+      const items = prod.gallery[color] || [];
+      lightboxState = { open: true, items, index: items[idx] ? idx : 0, title: color };
+    } else {
+      lightboxState = { open: true, items: [{ src: prod.image, alt: prod.imageAlt, label: '' }], index: 0, title: prod.name };
+    }
+    renderLightbox();
+    document.querySelector('#product-lightbox .product-lightbox-close')?.focus({ preventScroll: true });
+  }
+  if (action === 'lightbox-close') {
+    closeLightbox();
+  }
+  if (action === 'lightbox-step') {
+    const delta = Number(el.dataset.delta) || 0;
+    const len = lightboxState.items.length;
+    if (lightboxState.open && len > 1 && delta) {
+      lightboxState.index = (lightboxState.index + delta + len) % len;
+      renderLightbox();
+      document.querySelector(`#product-lightbox [data-action="lightbox-step"][data-delta="${delta}"]`)?.focus({ preventScroll: true });
+    }
+  }
   if (action === 'start') {
     const targetProduct = el.dataset.product === 'chino' ? 'chino' : 'chemise';
+    const pickedColor = el.dataset.color || '';
     if (state.editingId || state.draft.productId !== targetProduct) {
       const carryMeasures = clone(state.draft.measures);
       const keep = state.draft.keepMeasurements;
@@ -1991,6 +2104,9 @@ document.addEventListener('click', e => {
       state.draft.keepMeasurements = keep;
       state.draft.shareMeasurements = share;
       state.editingId = null;
+    }
+    if (pickedColor && PRODUCTS[targetProduct]?.colors.some(([name]) => name === pickedColor)) {
+      state.draft.color = pickedColor;
     }
     measureGroup = 0; save(); go('besoins');
   }
@@ -2036,11 +2152,22 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (lightboxState.open) {
+      closeLightbox();
+      return;
+    }
     const toggle = document.getElementById('mobile-menu-toggle');
     if (toggle?.getAttribute('aria-expanded') === 'true') {
       setMobileMenu(false);
       toggle.focus({ preventScroll: true });
     }
+  }
+  if (lightboxState.open && lightboxState.items.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    const delta = e.key === 'ArrowRight' ? 1 : -1;
+    lightboxState.index = (lightboxState.index + delta + lightboxState.items.length) % lightboxState.items.length;
+    renderLightbox();
+    return;
   }
   if (e.target?.id === 'advisor-input' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
@@ -2066,6 +2193,7 @@ document.addEventListener('submit', e => {
 });
 dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
 window.addEventListener('hashchange', () => {
+  closeLightbox();
   const anchor = location.hash.slice(1);
   if (anchor === 'collection' || anchor === 'la-maison') {
     render(false);
