@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#561c24">
-  <meta name="description" content="Prototype de boutique ADONYS : votre chemise, vos préférences, vos mesures.">
+  <meta name="description" content="Prototype de boutique ADONYS : vos pièces sur mesure, vos préférences, vos mesures.">
   <title>adonys — Devenez le vôtre.</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
@@ -13,13 +13,13 @@
   <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="site-header">
     <p class="site-origin"><span class="site-origin-flag" aria-hidden="true"></span><span>Site made in France</span></p>
-    <a class="brand" href="#catalogue" aria-label="adonys, accueil"><span class="brand-crop"><img src="assets/logo-bordeaux.png" alt="adonys — Devenez le vôtre."></span></a>
-    <nav aria-label="Navigation principale"><a href="#collection" id="nav-catalogue">Collection</a><a href="#conseiller" id="nav-conseiller">Votre conseiller</a><a href="#la-maison" class="nav-link">La Maison</a></nav>
-    <div class="header-actions"><a href="#conseiller" class="mobile-advisor-link" id="nav-conseiller-mobile" aria-label="Votre conseiller personnel">Conseiller</a><a href="#panier" class="cart-link" aria-label="Mon panier"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z M8 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" stroke-width="1.4"/></svg><span>Mon panier</span><span id="cart-count">0</span></a></div>
+    <a class="brand" href="#catalogue" aria-label="adonys, accueil"><span class="brand-crop"><img src="assets/logo-bordeaux.png" alt=""></span></a>
+    <nav id="primary-nav" aria-label="Navigation principale"><a href="#collection" id="nav-catalogue">Collection</a><a href="#conseiller" id="nav-conseiller">Votre conseiller</a><a href="#la-maison" id="nav-maison" class="nav-link">La Maison</a></nav>
+    <div class="header-actions"><button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" data-action="toggle-mobile-menu" aria-expanded="false" aria-controls="primary-nav" aria-label="Ouvrir le menu de navigation">Menu</button><a href="#conseiller" class="mobile-advisor-link" id="nav-conseiller-mobile" aria-label="Votre conseiller personnel">Conseiller</a><a href="#panier" class="cart-link" aria-label="Mon panier"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z M8 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" stroke-width="1.4"/></svg><span>Mon panier</span><span id="cart-count">0</span></a></div>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="site-footer"><div><span class="footer-name">adonys</span><p>Le vêtement s’adapte à vous.</p></div><p>Une boutique de modèles à personnaliser.<br>Une place pour chaque silhouette.</p><div><button data-action="about" class="text-link">À propos de ce prototype</button><button data-action="reset" class="text-link">Effacer ma session de test</button></div></footer>
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
-  <dialog id="modal"><div id="modal-content"></div><button type="button" class="button secondary" data-action="close-modal">Fermer</button></dialog>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button type="button" class="button secondary" data-action="close-modal">Fermer</button></dialog>
 </body>
 </html>

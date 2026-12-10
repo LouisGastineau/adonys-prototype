@@ -28,8 +28,19 @@
 - **Matières proposées** : *Coton*, *Lin*, *Coton-lin*, ou *Me faire conseiller* (en partant des priorités de confort : doux au toucher, extensible, léger, facile d'entretien, peu de frottements, opaque).
 - **Parcours inclusif et sans jugement** : prise en compte des difficultés habituelles (col serré, épaules, poitrine, taille qui baille, manches, longueur), du **confort assis**, de la **facilité d'enfilage/boutonnage**, et des **différences gauche / droite** (mesures asymétriques). Les mesures incertaines peuvent rester en *« À vérifier »* ou *« Je ne sais pas »* pour être validées avant fabrication.
 
+### Pièce 02 disponible dans le prototype : le pantalon chino *Le Chino*
+- **Concept** : un pantalon chino en gabardine façonné selon vos proportions (largeur, longueur, fourche et volumes de jambe), pensé pour offrir un tombé juste sans compromettre le confort assis ni la liberté de mouvement.
+- **Prix indicatif de démonstration** : **129 € TTC** (livraison de démonstration : 5 €, options sans supplément dans le prototype).
+- **Coupes** : *Fuselée*, *Droite*, *Ample* (ou *À définir ensemble*).
+- **Hauteur de taille** : *Basse*, *Moyenne*, *Haute*.
+- **Pinces** : *Sans pinces*, *1 pince*, *2 pinces*.
+- **Bas de jambe** : *Ourlet simple*, *Revers*, *À définir ensemble*.
+- **Palette de couleurs** : *Beige sable*, *Bleu marine*, *Kaki olive*, *Bordeaux*, *Gris anthracite*, *Écru*, *Marron tabac*, *Noir* (ou *Autre couleur* / *À définir avec l’atelier*).
+- **Matières proposées** : *Gabardine de coton*, *Twill coton-élasthanne*, *Coton-lin*, ou *Me faire conseiller*.
+- **Parcours inclusif** : prise en compte des difficultés (taille qui serre ou baille, cuisses étroites, longueur de jambe, entrejambe, mollets), confort en position assise, facilité d’enfilage/fermeture et asymétries gauche/droite des volumes de jambe.
+
 ### Vision élargie du vestiaire Adonys (à présenter avec transparence comme le développement envisagé)
-- **Le pantalon / chino morphologique** : pensé autour d'une approche **2D (largeur × longueur, 3 coupes)** combinée à une **retouche offerte** et une **précommande par campagnes courtes** (prix cible étudié autour de **129 € TTC**), afin d'offrir une coupe juste sans les coûts ni le délai excessif du grand sur-mesure intégral.
+- **Précommande par campagnes courtes & retouche offerte** : afin d'offrir une coupe juste sans les coûts ni le délai excessif du grand sur-mesure intégral.
 - **L'accompagnement personnalisé** : au cœur du projet, car les clients cherchent avant tout du **conseil fiable pour trouver « leur coupe à eux »**, pas seulement un formulaire de mensurations.
 
 ---

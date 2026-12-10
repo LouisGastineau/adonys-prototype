@@ -83,13 +83,19 @@ function sanitizeDraftContext(raw) {
   const cleanStr = (v, max = 80) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const cleanList = (arr, maxItems = 8) =>
     Array.isArray(arr) ? arr.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, maxItems) : [];
+  const productId = raw.productId === 'chino' ? 'chino' : 'chemise';
+  const defaultPiece = productId === 'chino' ? 'Le Chino (pantalon chino personnalisable)' : 'L’Essentielle (chemise personnalisable)';
 
   return {
-    piece: 'L’Essentielle (chemise personnalisable)',
+    productId,
+    piece: cleanStr(raw.piece, 80) || defaultPiece,
     fit: cleanStr(raw.fit, 40),
     wearing: cleanStr(raw.wearing, 40),
     collar: cleanStr(raw.collar, 40),
     sleeves: cleanStr(raw.sleeves, 30),
+    rise: cleanStr(raw.rise, 40),
+    pleats: cleanStr(raw.pleats, 40),
+    hem: cleanStr(raw.hem, 40),
     color: cleanStr(raw.color, 40),
     customColor: cleanStr(raw.customColor, 60),
     material: cleanStr(raw.material, 40),
@@ -109,25 +115,28 @@ function sanitizeDraftContext(raw) {
 
 function formatSessionContext(ctx) {
   if (!ctx || !ctx.started) {
-    return 'Contexte boutique en cours : le visiteur parcourt actuellement la maison Adonys sans avoir encore personnalisé de chemise.';
+    return 'Contexte boutique en cours : le visiteur parcourt actuellement la maison Adonys sans avoir encore personnalisé de pièce.';
   }
   const color = ctx.color === 'Autre couleur' && ctx.customColor ? `${ctx.color} (${ctx.customColor})` : ctx.color;
   const flags = [
     ctx.asymmetric ? 'distinction gauche/droite activée' : '',
     ctx.seated ? 'priorité confort en position assise' : '',
-    ctx.fastening ? 'facilité d’enfilage/boutonnage souhaitée' : ''
+    ctx.fastening ? 'facilité d’enfilage/fermeture souhaitée' : ''
   ].filter(Boolean);
+  const configSummary = ctx.productId === 'chino'
+    ? `coupe ${ctx.fit || 'non précisée'}, hauteur de taille ${ctx.rise || 'non précisée'}, pinces ${ctx.pleats || 'non précisées'}, bas de jambe ${ctx.hem || 'non précisé'}, couleur ${color || 'non précisée'}, matière ${ctx.material || 'non précisée'}`
+    : `coupe ${ctx.fit || 'non précisée'}, port ${ctx.wearing || 'non précisé'}, col ${ctx.collar || 'non précisé'}, manches ${ctx.sleeves || 'non précisées'}, couleur ${color || 'non précisée'}, matière ${ctx.material || 'non précisée'}`;
 
   return [
     'Contexte boutique en cours (anonyme, session locale du visiteur) :',
     `- Pièce en cours : ${ctx.piece}`,
-    `- Configuration actuelle : coupe ${ctx.fit || 'non précisée'}, port ${ctx.wearing || 'non précisé'}, col ${ctx.collar || 'non précisé'}, manches ${ctx.sleeves || 'non précisées'}, couleur ${color || 'non précisée'}, matière ${ctx.material || 'non précisée'}.`,
+    `- Configuration actuelle : ${configSummary}.`,
     ctx.needs.length ? `- Difficultés habituelles signalées : ${ctx.needs.join(', ')}.` : '',
     ctx.comfort.length ? `- Priorités de confort : ${ctx.comfort.join(', ')}.` : '',
     flags.length ? `- Points particuliers cochés : ${flags.join(', ')}.` : '',
     ctx.measuresTotal ? `- Avancement mesures : ${ctx.measuresFilled}/${ctx.measuresTotal} renseignées.` : '',
     ctx.measurements.length ? `- Mesures partagées volontairement (cm, à valider avec l’atelier) : ${ctx.measurements.map(m => `${m.label} : ${m.value}`).join(', ')}.` : '',
-    ctx.cartCount ? `- Panier : ${ctx.cartCount} chemise(s) configurée(s).` : '',
+    ctx.cartCount ? `- Panier : ${ctx.cartCount} pièce(s) configurée(s).` : '',
     'Utilise ce contexte uniquement quand cela éclaire naturellement la question du visiteur, sans lui réciter sa fiche.'
   ].filter(Boolean).join('\n');
 }
