@@ -24,7 +24,7 @@ if (fs.existsSync(studioPhotosDir)) {
 }
 for (const file of scanPages) {
   const content = fs.readFileSync(path.join(root, file), 'utf8');
-  for (const match of content.matchAll(/assets\/[a-zA-Z0-9_.%/-]+\.(?:png|jpg|svg|ttf|otf|woff2?)/g)) {
+  for (const match of content.matchAll(/assets\/[a-zA-Z0-9_.%/-]+\.(?:png|jpg|jpeg|webp|svg|ttf|otf|woff2?)/g)) {
     try { assets.add(decodeURIComponent(match[0])); } catch { assets.add(match[0]); }
   }
 }

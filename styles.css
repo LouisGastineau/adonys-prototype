@@ -279,6 +279,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .principles-row{border-left:0;border-top:1px solid var(--line);padding:34px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .principle>span,.empty-symbol{color:var(--accent-muted)}
 .story-grid img{background:rgb(199 183 163 / 16%)}
+.story-grid{row-gap:34px}
+@media(max-width:1000px) and (min-width:761px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .editorial-band{padding:44px 0}
 
 /* Semantic breadcrumbs & details touch target */

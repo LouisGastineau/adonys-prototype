@@ -118,6 +118,12 @@ if (fs.existsSync(cabineStudioDir)) {
     if (/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(name)) files.add('/assets/cabine/studio/' + name);
   }
 }
+const inspirationsDir = path.join(root, 'assets', 'inspirations');
+if (fs.existsSync(inspirationsDir)) {
+  for (const name of fs.readdirSync(inspirationsDir)) {
+    if (/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(name)) files.add('/assets/inspirations/' + name);
+  }
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
