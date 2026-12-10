@@ -160,8 +160,9 @@ const freshStudio = () => ({
   autoGeneratePending: false,
   topId: 'polo-bordeaux',
   bottomId: 'chino-ecru',
+  topMaterial: 'Maille piquée coton',
   showGuides: false,
-  pants: { fit: 'Droite', hem: 'Net sur chaussure' },
+  pants: { fit: 'Droite', hem: 'Net sur chaussure', material: 'Gabardine de coton' },
   lower: { inseam: '', thigh: '', calf: '' }
 });
 let studioState = freshStudio();
@@ -1132,24 +1133,44 @@ function cabineSteps(current) {
     return `<a href="#${to}" ${isCurrent ? 'aria-current="step"' : ''}><span>${i + 1}</span>${label}</a>`;
   }).join('')}</nav>`;
 }
+function studioTopMaterial() {
+  if (studioState.topMaterial && MATERIALS.some(([n]) => n === studioState.topMaterial)) return studioState.topMaterial;
+  if (MATERIALS.some(([n]) => n === state.draft.material)) return state.draft.material;
+  return MATERIALS[0][0];
+}
+function studioBottomMaterial() {
+  if (studioState.pants?.material && CHINO_MATERIALS.some(([n]) => n === studioState.pants.material)) return studioState.pants.material;
+  if (CHINO_MATERIALS.some(([n]) => n === state.draft.material)) return state.draft.material;
+  return CHINO_MATERIALS[0][0];
+}
 function cabineSelectedGarmentsHtml(compact = false) {
   const mode = studioState.mode, top = selectedTop(), bot = selectedBottom(), c = state.draft;
   const parts = [];
   if (mode !== 'bottom') {
     const topFit = normalizeStudioFit(c.fit);
     const wearing = normalizeStudioWearing(c.wearing) === 'Rentrée' ? 'Rentré' : 'Hors du pantalon';
-    parts.push(`<div class="cabine-aside-item${compact ? ' is-compact' : ''}"><img src="${top.img}" alt="${esc(top.name)}"><div><small>Haut</small><strong>${esc(top.short)}</strong><span>Coupe ${esc(topFit === 'Près du corps' ? 'ajustée' : topFit.toLowerCase())}${mode === 'both' ? ` · ${esc(wearing.toLowerCase())}` : ''}</span></div></div>`);
+    parts.push(`<div class="cabine-aside-item${compact ? ' is-compact' : ''}"><img src="${top.img}" alt="${esc(top.name)}"><div><small>Haut</small><strong>${esc(top.short)}</strong><span>Coupe ${esc(topFit === 'Près du corps' ? 'ajustée' : topFit.toLowerCase())}${mode === 'both' ? ` · ${esc(wearing.toLowerCase())}` : ''} · ${esc(studioTopMaterial())}</span></div></div>`);
   }
   if (mode !== 'top') {
-    parts.push(`<div class="cabine-aside-item${compact ? ' is-compact' : ''}"><img src="${bot.img}" alt="${esc(bot.name)}"><div><small>Bas</small><strong>${esc(bot.short)}</strong><span>Coupe ${esc((studioState.pants.fit || 'Droite').toLowerCase())} · ${esc(studioState.pants.hem === 'Court (cheville)' ? 'ourlet court' : studioState.pants.hem === 'Classique (léger cassé)' ? 'léger cassé' : 'tombé net')}</span></div></div>`);
+    parts.push(`<div class="cabine-aside-item${compact ? ' is-compact' : ''}"><img src="${bot.img}" alt="${esc(bot.name)}"><div><small>Bas</small><strong>${esc(bot.short)}</strong><span>Coupe ${esc((studioState.pants.fit || 'Droite').toLowerCase())} · ${esc(studioState.pants.hem === 'Court (cheville)' ? 'ourlet court' : studioState.pants.hem === 'Classique (léger cassé)' ? 'léger cassé' : 'tombé net')} · ${esc(studioBottomMaterial())}</span></div></div>`);
   }
-  return `<div class="cabine-aside-garments">${parts.join('')}</div>`;
+  const comfortTags = c.comfort?.length
+    ? `<div class="cabine-comfort-tags" aria-label="Priorités de confort">${c.comfort.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+    : '';
+  return `<div class="cabine-aside-garments">${parts.join('')}</div>${comfortTags}`;
+}
+function refreshCabineGarmentsAside() {
+  const host = document.getElementById('cabine-garments-aside-summary');
+  if (host) host.innerHTML = cabineSelectedGarmentsHtml();
 }
 function cabineGarmentsPage() {
   const c = state.draft, mode = studioState.mode, top = selectedTop(), bot = selectedBottom();
   const showTop = mode === 'both' || mode === 'top';
   const showBottom = mode === 'both' || mode === 'bottom';
   const isTucked = normalizeStudioWearing(c.wearing) === 'Rentrée';
+  const topMat = studioTopMaterial();
+  const botMat = studioBottomMaterial();
+  const comfortList = mode === 'bottom' ? CHINO_COMFORT : COMFORT;
 
   return `${cabineSteps('cabine')}<div class="container">${intro('01 / Vestiaire d’essayage', 'Choisissez vos vêtements à essayer.', 'Sélectionnez un haut seul (3 polos maille), un bas seul (3 chinos), ou composez l’une des 9 combinaisons Haut + Bas avant de renseigner vos mensurations.')}<div class="config-layout"><div class="form-stack">
     <section class="cabine-step-card" aria-label="Type d’essayage">
@@ -1181,6 +1202,12 @@ function cabineGarmentsPage() {
       </div>
     </section>` : ''}
 
+    <section class="cabine-step-card cabine-fabric-card" aria-label="Matière et priorités de confort">
+      ${showTop ? `<fieldset><legend>${showBottom ? 'Votre matière · Haut (Polo)' : 'Votre matière'} <small>Options indicatives, selon les tissus de l’atelier</small></legend><div class="materials">${MATERIALS.map(([name, desc, texture]) => `<label class="material-option"><input type="radio" name="studio-top-material" data-studio-top-material value="${esc(name)}" ${topMat === name ? 'checked' : ''}><span>${texture ? `<i class="texture ${texture}" aria-hidden="true"></i>` : ''}${esc(name)}<small>${esc(desc)}</small></span></label>`).join('')}</div></fieldset>` : ''}
+      ${showBottom ? `<fieldset><legend>${showTop ? 'Votre matière · Bas (Chino)' : 'Votre matière'} <small>Options indicatives, selon les tissus de l’atelier</small></legend><div class="materials">${CHINO_MATERIALS.map(([name, desc, texture]) => `<label class="material-option"><input type="radio" name="studio-bottom-material" data-studio-bottom-material value="${esc(name)}" ${botMat === name ? 'checked' : ''}><span>${texture ? `<i class="texture ${texture}" aria-hidden="true"></i>` : ''}${esc(name)}<small>${esc(desc)}</small></span></label>`).join('')}</div></fieldset>` : ''}
+      <fieldset><legend>Vos priorités de confort <small>Plusieurs choix possibles</small></legend><div class="checks">${comfortList.map(x => checkbox(x, 'comfort', x, c.comfort.includes(x))).join('')}</div></fieldset>
+    </section>
+
     <div class="form-actions">
       ${link('← Retour à la collection', 'catalogue', true)}
       <button type="button" class="button cabine-launch-btn" data-action="studio-validate-garments">Valider mes vêtements & saisir mes mensurations <span class="arrow" aria-hidden="true">→</span></button>
@@ -1189,7 +1216,7 @@ function cabineGarmentsPage() {
   <aside class="preview-panel cabine-sticky-aside" aria-label="Récapitulatif de votre sélection">
     <span class="eyebrow">Votre tenue à essayer</span>
     <h2 class="preview-title">${mode === 'both' ? 'Ensemble Haut + Bas' : mode === 'top' ? 'Haut seul' : 'Bas seul'}</h2>
-    ${cabineSelectedGarmentsHtml()}
+    <div id="cabine-garments-aside-summary">${cabineSelectedGarmentsHtml()}</div>
     <hr>
     <p>Étape suivante : choisissez une silhouette rapide, ajustez globalement vos proportions ou affinez vos mesures en centimètres.</p>
     <button type="button" class="button full" data-action="studio-validate-garments">Passer aux mensurations <span class="arrow" aria-hidden="true">→</span></button>
@@ -2062,6 +2089,20 @@ function updateInput(e) {
     else { refreshCabineMeasuresHighlights(); syncPhotoStudio(); }
     return;
   }
+  if (typeof el.hasAttribute === 'function' && el.hasAttribute('data-studio-top-material')) {
+    studioState.topMaterial = el.value;
+    if (state.draft.productId !== 'chino') state.draft.material = el.value;
+    saveStudio(); save();
+    refreshCabineGarmentsAside();
+    return;
+  }
+  if (typeof el.hasAttribute === 'function' && el.hasAttribute('data-studio-bottom-material')) {
+    studioState.pants.material = el.value;
+    if (state.draft.productId === 'chino') state.draft.material = el.value;
+    saveStudio(); save();
+    refreshCabineGarmentsAside();
+    return;
+  }
   if (typeof el.hasAttribute === 'function' && el.hasAttribute('data-studio-asymmetric')) {
     state.draft.asymmetric = el.checked;
     save();
@@ -2087,7 +2128,9 @@ function updateInput(e) {
     }
   } else if (el.dataset.list) {
     const list = state.draft[el.dataset.list];
-    state.draft[el.dataset.list] = el.checked ? [...new Set([...list, el.value])] : list.filter(x => x !== el.value); save();
+    state.draft[el.dataset.list] = el.checked ? [...new Set([...list, el.value])] : list.filter(x => x !== el.value);
+    save();
+    if (route() === 'cabine') refreshCabineGarmentsAside();
   } else if (el.dataset.measure || el.dataset.measureDirect) {
     const id = el.dataset.measure || el.dataset.measureDirect;
     const rawVal = el.value;

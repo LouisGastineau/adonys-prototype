@@ -480,6 +480,10 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .cabine-aside-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .cabine-aside-item strong{display:block;font-size:13px;color:var(--wine);font-weight:600;line-height:1.3}
 .cabine-aside-item span{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.cabine-comfort-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cabine-comfort-tags span{font-size:10.5px;padding:4px 9px;background:#fff;border:1px solid var(--border-control);color:var(--wine);border-radius:2px}
+.cabine-fabric-card{gap:24px}
+.cabine-fabric-card .material-option>span{background:var(--paper)}
 .cabine-aside-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:11px;border-radius:2px;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:10px}
 .cabine-aside-badge.is-preset{border-color:var(--wine);background:#561c2412;color:var(--wine);font-weight:600}
 .cabine-aside-badge.is-preset::before{content:'✓';font-weight:700}
