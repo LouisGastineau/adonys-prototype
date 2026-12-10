@@ -3,6 +3,87 @@
 const KEY = 'adonys-local-v1';
 const MEASUREMENTS_KEY = 'adonys-measurements-v1';
 const ADVISOR_KEY = 'adonys-advisor-v1';
+const STUDIO_KEY = 'adonys-studio-v2';
+const STUDIO_TOPS = [
+  { id: 'polo-noir', name: 'Polo maille — Noir', short: 'Polo Noir', desc: 'Maille fine · col polo · 3 boutons · bords-côtes', img: 'assets/cabine/haut-polo-noir.jpg', color: '#1f2023' },
+  { id: 'polo-bordeaux', name: 'Polo maille — Bordeaux', short: 'Polo Bordeaux', desc: 'Teinte signature · maille fine · bords-côtes', img: 'assets/cabine/haut-polo-bordeaux.jpg', color: '#531d29' },
+  { id: 'polo-ecru', name: 'Polo maille — Écru', short: 'Polo Écru', desc: 'Maille ivoire · col tricoté · boutons clairs', img: 'assets/cabine/haut-polo-ecru.jpg', color: '#efe6d6' }
+];
+const STUDIO_BOTTOMS = [
+  { id: 'chino-noir', name: 'Chino fuselé — Noir', short: 'Chino Noir', desc: 'Sergé coton mat · poches biais · bouton écaille', img: 'assets/cabine/bas-chino-noir.jpg', color: '#222428' },
+  { id: 'chino-ecru', name: 'Chino à pinces — Écru', short: 'Chino Écru', desc: 'Twill clair · pinces avant · tombé lumineux', img: 'assets/cabine/bas-chino-ecru.jpg', color: '#e8dfcd' },
+  { id: 'chino-marine', name: 'Chino droit — Marine', short: 'Chino Marine', desc: 'Sergé ardoise · coupe droite · polyvalent', img: 'assets/cabine/bas-chino-marine.jpg', color: '#2b3c4d' }
+];
+const PANTS_FITS = ['Ajustée', 'Droite', 'Ample'];
+const PANTS_HEMS = ['Court (cheville)', 'Net sur chaussure', 'Classique (léger cassé)'];
+const STUDIO_DEFAULTS = {
+  stature: 178, neck: 39, shoulders: 45, chest: 98, waist: 84, abdomen: 88, hips: 98,
+  back: 45, front: 44, shirt: 70, arm: 63, biceps: 33, wrist: 17.5
+};
+const STUDIO_PRESETS = [
+  { id: 'balanced', label: 'Équilibrée (1m78)', asymmetric: false, measures: { stature: 178, neck: 39, shoulders: 45, chest: 98, waist: 84, abdomen: 88, hips: 98, back: 45, front: 44, arm: 63, biceps: 33, wrist: 17.5 }, lower: { inseam: 81, thigh: 57, calf: 37 } },
+  { id: 'athletic', label: 'Épaules marquées (1m82)', asymmetric: false, measures: { stature: 182, neck: 41, shoulders: 50, chest: 110, waist: 82, abdomen: 84, hips: 97, back: 46, front: 46, arm: 65, biceps: 39, wrist: 18 }, lower: { inseam: 84, thigh: 60, calf: 39 } },
+  { id: 'comfort', label: 'Aisance taille (1m76)', asymmetric: false, measures: { stature: 176, neck: 43, shoulders: 47, chest: 112, waist: 104, abdomen: 114, hips: 109, back: 45, front: 47, arm: 62, biceps: 37, wrist: 19 }, lower: { inseam: 79, thigh: 64, calf: 41 } },
+  { id: 'tall', label: 'Grande stature (1m95)', asymmetric: false, measures: { stature: 195, neck: 40, shoulders: 48, chest: 102, waist: 86, abdomen: 89, hips: 101, back: 50, front: 49, arm: 70, biceps: 34, wrist: 18.5 }, lower: { inseam: 91, thigh: 59, calf: 38 } },
+  { id: 'compact', label: 'Stature compacte (1m66)', asymmetric: false, measures: { stature: 166, neck: 37, shoulders: 42, chest: 92, waist: 79, abdomen: 82, hips: 92, back: 41, front: 41, arm: 58, biceps: 31, wrist: 16.5 }, lower: { inseam: 74, thigh: 54, calf: 35 } },
+  { id: 'asym', label: 'Asymétrie bras (G / D)', asymmetric: true, measures: { stature: 179, neck: 39, shoulders: 46, chest: 99, waist: 85, abdomen: 88, hips: 98, back: 45, front: 44, 'arm-left': 60, 'arm-right': 65, 'biceps-left': 32, 'biceps-right': 36, 'wrist-left': 18.5, 'wrist-right': 17 }, lower: { inseam: 81, thigh: 57, calf: 37 } }
+];
+const STUDIO_REFERENCE_PARAMS = {
+  stature: 178, shoulders: 45, neck: 39, chest: 98, waist: 84, abdomen: 88, hips: 98,
+  back: 45, inseam: 81, thigh: 57, calf: 37,
+  asymmetric: false, armLeft: 63, armRight: 63,
+  topFit: 'Droite', wearing: 'Hors du pantalon',
+  pantsFit: 'Droite', pantsHem: 'Net sur chaussure'
+};
+const STUDIO_AI = {
+  remoteUrl: 'https://adonys-conseiller-ia.adonys-mdsu.workers.dev/studio-generate'
+};
+const freshStudio = () => ({
+  step: 'setup',
+  renderMode: 'studio',
+  photoZoom: 'full',
+  mode: 'both',
+  tab: 'garde-robe',
+  topId: 'polo-bordeaux',
+  bottomId: 'chino-ecru',
+  showGuides: false,
+  autoRotate: false,
+  pants: { fit: 'Droite', hem: 'Net sur chaussure' },
+  lower: { inseam: '', thigh: '', calf: '' }
+});
+let studioState = freshStudio();
+let studioInstance = null;
+let studioModulePromise = null;
+let studioMountToken = 0;
+let studioModelInfo = { source: 'procedural', label: 'En attente de chargement…', roles: [], morphTargets: [] };
+const studioPhotoCache = new Map();
+const studioRefDataCache = new Map();
+let studioAiHealth = { checked: false, configured: false, provider: '', model: '' };
+let photoRenderState = {
+  busy: false,
+  isAiGenerated: false,
+  provider: '',
+  model: '',
+  renderedParams: null,
+  renderedSig: '',
+  renderedSrcKey: '',
+  imageSrc: '',
+  error: '',
+  needsConfig: false,
+  token: 0
+};
+try {
+  const savedStudio = JSON.parse(sessionStorage.getItem(STUDIO_KEY) || 'null');
+  if (savedStudio?.version === 1) {
+    const base = freshStudio();
+    studioState = {
+      ...base,
+      ...savedStudio,
+      pants: { ...base.pants, ...(savedStudio.pants || {}) },
+      lower: { ...base.lower, ...(savedStudio.lower || {}) }
+    };
+  }
+} catch {}
 const ASSISTANT = {
   // Renommez ici dès que vous aurez choisi les prénoms de vos assistants :
   name: 'Votre conseiller',
@@ -122,7 +203,7 @@ function shirt() {
   return '<img class="shirt-art" src="assets/chemise-photo.jpg" alt="Photo de référence : chemise écrue sur cintre">';
 }
 
-function preview() { const c = state.draft; return `<aside class="preview-panel" aria-label="Aperçu de votre chemise"><span class="eyebrow">Votre pièce, en cours</span>${shirt(c)}<h3>L’Essentielle</h3><div class="preview-tags">${esc(c.fit)} · ${esc(c.collar)}<br>${esc(colorName(c))} · ${esc(c.material)}<br>Manches ${esc(c.sleeves.toLowerCase())}</div><hr><div class="preview-price"><span>Votre chemise</span><span>${eur(PRICE)}</span></div><p>Prix de démonstration. Les options de ce prototype n’ajoutent aucun supplément.</p><p class="small">Visuel fixe de référence. Vos choix sont enregistrés dans le récapitulatif.</p><a class="advisor-inline-link" href="#conseiller">Demander l’avis de ${esc(ASSISTANT.name.toLowerCase())} →</a></aside>`; }
+function preview() { const c = state.draft; return `<aside class="preview-panel" aria-label="Aperçu de votre chemise"><span class="eyebrow">Votre pièce, en cours</span>${shirt(c)}<h3>L’Essentielle</h3><div class="preview-tags">${esc(c.fit)} · ${esc(c.collar)}<br>${esc(colorName(c))} · ${esc(c.material)}<br>Manches ${esc(c.sleeves.toLowerCase())}</div><hr><div class="preview-price"><span>Votre chemise</span><span>${eur(PRICE)}</span></div><p>Prix de démonstration. Les options de ce prototype n’ajoutent aucun supplément.</p><p class="small">Visuel fixe de référence. Vos choix sont enregistrés dans le récapitulatif.</p><a class="advisor-inline-link" href="#cabine">Simuler sur mon mannequin 3D →</a><a class="advisor-inline-link" href="#conseiller">Demander l’avis de ${esc(ASSISTANT.name.toLowerCase())} →</a></aside>`; }
 function steps(current) { return `<nav class="steps" aria-label="Étapes de personnalisation">${[['besoins', 'Vos besoins'], ['coupe', 'La coupe'], ['tissu', 'Le tissu'], ['mesures', 'Vos mesures'], ['recap', 'Votre pièce']].map(([to, label], i) => `<a href="#${to}" ${current === to ? 'aria-current="step"' : ''}><span>${i + 1}</span>${label}</a>`).join('')}</nav>`; }
 function config(current, kicker, title, description, body, previous, next, nextLabel) {
   return `${steps(current)}<div class="container">${intro(kicker, title, description)}<div class="config-layout"><div class="form-stack">${body}<div class="form-actions">${link('← Retour', previous, true)}${link(`${nextLabel} <span class="arrow" aria-hidden="true">→</span>`, next)}</div></div><div id="live-preview">${preview()}</div></div></div>`;
@@ -130,9 +211,9 @@ function config(current, kicker, title, description, body, previous, next, nextL
 function catalog() {
   const c = { ...fresh(), color: 'Blanc' };
   return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Une garde - robe<br><em>à votre mesure.</em></h1><p>Adonys, devenez le vôtre.</p>${link('Découvrir l’Essentielle <span class="arrow" aria-hidden="true">↗</span>', 'produit')}<div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/banque/ae0b20f60c4e757eb3c02254b237aee5.jpg" alt="Inspiration de silhouette : cardigan bordeaux, chemise blanche et pantalon sable"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
-  <section class="container section-space"><div class="section-heading"><div><span class="eyebrow">La première pièce</span><h2>Un vestiaire qui commence par vous.</h2></div><p>Pour ce prototype, découvrez notre premier modèle de chemise personnalisable.</p></div><div class="collection-grid"><article class="product-card"><a href="#produit" class="product-art" aria-label="Découvrir la chemise Essentielle">${shirt({ ...c, color: 'Bleu clair' })}</a><div class="product-info"><span class="eyebrow">Chemise sur mesure</span><h3>L’Essentielle</h3><p>Une base intemporelle.<br>Une coupe à faire vôtre.</p><div class="swatch-preview" aria-label="Plusieurs couleurs proposées">${COLORS.slice(0, 4).map(x => `<span style="background:${x[1]}"></span>`).join('')}</div><span>${eur(PRICE)} <small>prix fictif</small></span><a class="text-link" href="#produit">Découvrir le modèle →</a></div></article><div class="principles">${[['01', 'Un modèle, votre interprétation.', 'Col, manches, tissu et couleur : composez la chemise qui vous ressemble.'], ['02', 'Vos proportions, sans compromis.', 'Préparez vos mesures, y compris les différences entre le côté gauche et le côté droit.'], ['03', 'Un accompagnement si nécessaire.', 'Les points incertains sont identifiés avant de passer à la fabrication.']].map(([n, title, p]) => `<div class="principle"><span>${n}</span><div><h3>${title}</h3><p>${p}</p></div></div>`).join('')}</div></div></section><section class="style-stories container section-space"><div class="section-heading"><div><span class="eyebrow">Les inspirations de la maison</span><h2>Une allure à faire vôtre.</h2></div><p>Des associations de couleurs et de matières pour imaginer votre vestiaire. Visuels d’inspiration, hors catalogue.</p></div><div class="story-grid"><figure><img loading="lazy" src="assets/banque/2556462e0029f2405a320b053091c358.jpg" alt="Silhouette dans des tons bruns, chemise et cravate sous une veste"><figcaption>01 / Les tons de terre</figcaption></figure><figure><img loading="lazy" src="assets/banque/52ffc1807edcc178cf5148effaf99c4a.jpg" alt="Détail d’une chemise blanche avec un cardigan bordeaux et un pantalon gris"><figcaption>02 / Le bordeaux en signature</figcaption></figure><figure><img loading="lazy" src="assets/banque/f2e9d7932e76c00dbb83b0a0f375dc83.jpg" alt="Silhouette en maille écrue et pantalon brun"><figcaption>03 / Les nuances naturelles</figcaption></figure></div></section><section class="editorial-band"><div><span class="eyebrow">La maison Adonys</span><h2>Le style se fait sien.</h2></div><p>Ce n’est pas à vous de rentrer dans une taille. Choisissez un modèle : nous partons de vos proportions pour lui donner votre allure.</p></section><section class="advisor-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Salon privé · Maison Adonys</span><h2>Besoin d’un regard de styliste ?</h2><p>Associer un pantalon que vous avez déjà chez vous, choisir une coupe adaptée à vos proportions, comparer lin et coton ou découvrir nos engagements éthiques : échangez librement avec ${esc(ASSISTANT.name.toLowerCase())}.</p></div>${link(`Ouvrir ${esc(ASSISTANT.name.toLowerCase())} <span class="arrow" aria-hidden="true">→</span>`, 'conseiller')}</div></section>`;
+  <section class="container section-space"><div class="section-heading"><div><span class="eyebrow">La première pièce</span><h2>Un vestiaire qui commence par vous.</h2></div><p>Pour ce prototype, découvrez notre premier modèle de chemise personnalisable.</p></div><div class="collection-grid"><article class="product-card"><a href="#produit" class="product-art" aria-label="Découvrir la chemise Essentielle">${shirt({ ...c, color: 'Bleu clair' })}</a><div class="product-info"><span class="eyebrow">Chemise sur mesure</span><h3>L’Essentielle</h3><p>Une base intemporelle.<br>Une coupe à faire vôtre.</p><div class="swatch-preview" aria-label="Plusieurs couleurs proposées">${COLORS.slice(0, 4).map(x => `<span style="background:${x[1]}"></span>`).join('')}</div><span>${eur(PRICE)} <small>prix fictif</small></span><a class="text-link" href="#produit">Découvrir le modèle →</a></div></article><div class="principles">${[['01', 'Un modèle, votre interprétation.', 'Col, manches, tissu et couleur : composez la chemise qui vous ressemble.'], ['02', 'Vos proportions, sans compromis.', 'Préparez vos mesures, y compris les différences entre le côté gauche et le côté droit.'], ['03', 'Un accompagnement si nécessaire.', 'Les points incertains sont identifiés avant de passer à la fabrication.']].map(([n, title, p]) => `<div class="principle"><span>${n}</span><div><h3>${title}</h3><p>${p}</p></div></div>`).join('')}</div></div></section><section class="style-stories container section-space"><div class="section-heading"><div><span class="eyebrow">Les inspirations de la maison</span><h2>Une allure à faire vôtre.</h2></div><p>Des associations de couleurs et de matières pour imaginer votre vestiaire. Visuels d’inspiration, hors catalogue.</p></div><div class="story-grid"><figure><img loading="lazy" src="assets/banque/2556462e0029f2405a320b053091c358.jpg" alt="Silhouette dans des tons bruns, chemise et cravate sous une veste"><figcaption>01 / Les tons de terre</figcaption></figure><figure><img loading="lazy" src="assets/banque/52ffc1807edcc178cf5148effaf99c4a.jpg" alt="Détail d’une chemise blanche avec un cardigan bordeaux et un pantalon gris"><figcaption>02 / Le bordeaux en signature</figcaption></figure><figure><img loading="lazy" src="assets/banque/f2e9d7932e76c00dbb83b0a0f375dc83.jpg" alt="Silhouette en maille écrue et pantalon brun"><figcaption>03 / Les nuances naturelles</figcaption></figure></div></section><section class="editorial-band"><div><span class="eyebrow">La maison Adonys</span><h2>Le style se fait sien.</h2></div><p>Ce n’est pas à vous de rentrer dans une taille. Choisissez un modèle : nous partons de vos proportions pour lui donner votre allure.</p></section><section class="cabine-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Nouveau prototype · Essayage virtuel</span><h2>Essayez nos pièces en 3D sur vos mensurations.</h2><p>Saisissez vos dimensions puis composez votre silhouette parmi nos 3 polos maille, nos 3 chinos et leurs 9 combinaisons sur un mannequin d’atelier sans visage.</p></div>${link('Préparer mon essayage 3D <span class="arrow" aria-hidden="true">→</span>', 'cabine')}</div></section><section class="advisor-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Salon privé · Maison Adonys</span><h2>Besoin d’un regard de styliste ?</h2><p>Associer un pantalon que vous avez déjà chez vous, choisir une coupe adaptée à vos proportions, comparer lin et coton ou découvrir nos engagements éthiques : échangez librement avec ${esc(ASSISTANT.name.toLowerCase())}.</p></div>${link(`Ouvrir ${esc(ASSISTANT.name.toLowerCase())} <span class="arrow" aria-hidden="true">→</span>`, 'conseiller')}</div></section>`;
 }
-function product() { return `<div class="container">${crumb(['Chemises', 'L’Essentielle'])}<section class="product-detail"><div class="product-art">${shirt({ ...fresh(), color: 'Blanc' })}<span class="image-label">Photo de référence · modèle à confirmer</span></div><div class="detail-copy"><span class="eyebrow">La première pièce / 01</span><h1>L’Essentielle.</h1><div class="price">${eur(PRICE)} TTC <small>Prix fictif pour le prototype</small></div><p class="description">Une chemise à partir d’un modèle, façonnée selon vos proportions. Vous choisissez les détails ; votre silhouette donne la mesure.</p><div class="detail-tags"><span>Adaptée à vos mesures</span><span>7 couleurs indicatives</span><span>Accompagnement possible</span></div>${button('Personnaliser ma chemise <span class="arrow" aria-hidden="true">→</span>', 'start')}<a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · options sans supplément dans ce test.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>Coupe, col, longueur des manches, couleur et matière. Vous pouvez aussi préciser vos priorités de confort et vos difficultés avec les tailles standards.</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines doivent être vérifiées avant fabrication. Le délai réel et les conditions commerciales restent à définir. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Le catalogue, les prix et les illustrations servent à tester le parcours. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`; }
+function product() { return `<div class="container">${crumb(['Chemises', 'L’Essentielle'])}<section class="product-detail"><div class="product-art">${shirt({ ...fresh(), color: 'Blanc' })}<span class="image-label">Photo de référence · modèle à confirmer</span></div><div class="detail-copy"><span class="eyebrow">La première pièce / 01</span><h1>L’Essentielle.</h1><div class="price">${eur(PRICE)} TTC <small>Prix fictif pour le prototype</small></div><p class="description">Une chemise à partir d’un modèle, façonnée selon vos proportions. Vous choisissez les détails ; votre silhouette donne la mesure.</p><div class="detail-tags"><span>Adaptée à vos mesures</span><span>7 couleurs indicatives</span><span>Accompagnement possible</span></div>${button('Personnaliser ma chemise <span class="arrow" aria-hidden="true">→</span>', 'start')}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · options sans supplément dans ce test.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>Coupe, col, longueur des manches, couleur et matière. Vous pouvez aussi préciser vos priorités de confort et vos difficultés avec les tailles standards.</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines doivent être vérifiées avant fabrication. Le délai réel et les conditions commerciales restent à définir. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Le catalogue, les prix et les illustrations servent à tester le parcours. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`; }
 function needsPage() { const c = state.draft; return config('besoins', '01 / Vos besoins', 'On part de vous.', 'Qu’est-ce qui ne vous convient généralement pas dans les chemises que vous essayez ?', `<fieldset><legend>Vos difficultés habituelles <small>Plusieurs choix possibles</small></legend><div class="checks">${NEEDS.map(x => checkbox(x, 'needs', x, c.needs.includes(x))).join('')}</div></fieldset>${textarea('Qu’aimeriez-vous améliorer ?', 'needsNote', 'Ex. : plus d’aisance quand je tends les bras, une manche plus courte…')}<fieldset><legend>Des points à prévoir</legend><div class="form-stack">${checkbox('Différences entre le côté gauche et le côté droit', 'asymmetric', null, c.asymmetric)}${checkbox('Confort en position assise', 'seated', null, c.seated)}${checkbox('Facilité à enfiler ou à fermer la chemise', 'fastening', null, c.fastening)}</div></fieldset><div class="notice">Décrivez ce que vous ressentez. Vous n’avez pas besoin de nommer ou de classer votre morphologie.</div>`, 'produit', 'coupe', 'Choisir ma coupe'); }
 function fitPage() { return config('coupe', '02 / Coupe & détails', 'Une allure qui vous ressemble.', 'Ces choix définissent votre intention. Le patron et l’aisance restent à ajuster à vos mesures.', `${choices('Votre préférence de coupe', 'fit', ['Près du corps', 'Droite', 'Ample', 'À définir ensemble'])}${choices('Vous la portez plutôt…', 'wearing', ['Hors du pantalon', 'Rentrée', 'Les deux'])}<div class="form-pair">${select('Col souhaité', 'collar', ['Classique', 'Col officier', 'À définir ensemble'])}${select('Manches', 'sleeves', ['Longues', 'Courtes'])}</div><p class="subtle-note">L’illustration vous aide à vous projeter. Elle ne prédit pas le tombé exact du vêtement.</p>`, 'besoins', 'tissu', 'Choisir mon tissu'); }
 function fabricPage() { const c = state.draft; return config('tissu', '03 / Tissu & couleur', 'Le détail fait la différence.', 'Choisissez une couleur, une matière et ce qui compte pour votre confort.', `<fieldset><legend>Votre couleur</legend><div class="swatches">${COLORS.map(([name, hex]) => `<label class="color-option"><input type="radio" name="color" aria-label="${name}" data-bind="color" value="${name}" ${c.color === name ? 'checked' : ''}><span><i style="background:${hex}" aria-hidden="true"></i>${name}</span></label>`).join('')}</div><div class="other-colors">${choices('Ou laissez-vous le choix', 'color', ['Autre couleur', 'À définir avec l’atelier'])}</div><div id="custom-color-field" ${c.color !== 'Autre couleur' ? 'hidden' : ''}>${field('Quelle couleur avez-vous en tête ?', 'customColor', 'Ex. : vert sauge, bordeaux…')}</div></fieldset><fieldset><legend>Votre matière <small>Options indicatives, selon les tissus de l’atelier</small></legend><div class="materials">${MATERIALS.map(([name, desc, texture]) => `<label class="material-option"><input type="radio" name="material" data-bind="material" value="${name}" ${c.material === name ? 'checked' : ''}><span>${texture ? `<i class="texture ${texture}" aria-hidden="true"></i>` : ''}${name}<small>${desc}</small></span></label>`).join('')}</div></fieldset><fieldset><legend>Vos priorités de confort <small>Plusieurs choix possibles</small></legend><div class="checks">${COMFORT.map(x => checkbox(x, 'comfort', x, c.comfort.includes(x))).join('')}</div></fieldset>${textarea('Une précision ou une matière à éviter ?', 'fabricNote', 'Ex. : tissus rêches, étiquettes dans le cou…')}<p class="subtle-note">Teinte, toucher et propriétés à confirmer sur échantillon. Les textures affichées sont schématiques.</p>`, 'coupe', 'mesures', 'Préparer mes mesures'); }
@@ -464,10 +545,837 @@ async function sendAdvisorMessage(rawText) {
   }
 }
 
-const pages = { catalogue: catalog, produit: product, besoins: needsPage, coupe: fitPage, tissu: fabricPage, mesures: measuresPage, recap: recapPage, panier: cartPage, commande: checkoutPage, confirmation: confirmationPage, conseiller: advisorPage };
+function saveStudio() {
+  try { sessionStorage.setItem(STUDIO_KEY, JSON.stringify({ version: 1, ...studioState })); } catch {}
+}
+function selectedTop() { return STUDIO_TOPS.find(t => t.id === studioState.topId) || STUDIO_TOPS[1]; }
+function selectedBottom() { return STUDIO_BOTTOMS.find(b => b.id === studioState.bottomId) || STUDIO_BOTTOMS[1]; }
+function studioMeasureNumber(id) {
+  const m = state.draft.measures[id];
+  if (m && m.status === 'entered' && Number(m.value) > 0) return Number(m.value);
+  if (id === 'arm-left' || id === 'arm-right') return studioMeasureNumber('arm');
+  if (id === 'biceps-left' || id === 'biceps-right') return studioMeasureNumber('biceps');
+  if (id === 'wrist-left' || id === 'wrist-right') return studioMeasureNumber('wrist');
+  if (id === 'inseam') return Number(studioState.lower.inseam) || Math.round(studioMeasureNumber('stature') * 0.455);
+  if (id === 'thigh') return Number(studioState.lower.thigh) || Math.round(studioMeasureNumber('hips') * 0.585);
+  if (id === 'calf') return Number(studioState.lower.calf) || Math.round(studioMeasureNumber('thigh') * 0.65);
+  return STUDIO_DEFAULTS[id] || 0;
+}
+function cabineTipText() {
+  const c = state.draft, mode = studioState.mode, top = selectedTop(), bot = selectedBottom();
+  if (c.asymmetric && mode !== 'bottom') {
+    const al = studioMeasureNumber('arm-left'), ar = studioMeasureNumber('arm-right');
+    if (Math.abs(al - ar) >= 0.5) {
+      return `Asymétrie active : bras gauche ${al} cm / bras droit ${ar} cm — les deux manches s’ajustent indépendamment sur le mannequin.`;
+    }
+  }
+  if (mode === 'both' && top.id === 'polo-bordeaux' && bot.id === 'chino-ecru') {
+    return 'Accord signature Adonys : la profondeur du polo bordeaux associée à la lumière du chino écru à pinces structure la silhouette.';
+  }
+  if (mode === 'both' && top.id === 'polo-noir' && bot.id === 'chino-noir') {
+    return 'Allure monochrome : le contraste de matière entre la maille fine du polo et le sergé mat du chino évite un rendu trop uniforme.';
+  }
+  if (mode === 'both' && top.id === 'polo-ecru' && bot.id === 'chino-marine') {
+    return 'Classique intemporel : l’écru lumineux adoucit le bleu marine et met en valeur la ligne d’épaules.';
+  }
+  if (studioMeasureNumber('abdomen') - studioMeasureNumber('waist') >= 8 && mode !== 'bottom') {
+    return 'Confort abdominal : une coupe Droite avec un tombé net au-dessus du bord-côte lisse la silhouette sans serrer.';
+  }
+  if (mode === 'bottom') {
+    return `${bot.name} (${studioState.pants.fit.toLowerCase()}) : ajustez l’entrejambe, la cuisse et le cassé du bas de jambe en direct.`;
+  }
+  return 'Faites pivoter le mannequin à 360° ou changez instantanément de haut / bas parmi les 6 pièces préenregistrées.';
+}
+function studioNumberInput(id, label, min, max, step = 1, isLower = false) {
+  const val = studioMeasureNumber(id);
+  const entered = isLower
+    ? Boolean(studioState.lower[id])
+    : (state.draft.measures[id]?.status === 'entered' && Number(state.draft.measures[id]?.value) > 0);
+  const attr = isLower ? `data-studio-lower="${id}"` : `data-studio-measure="${id}"`;
+  return `<label class="cabine-num-field"><span>${esc(label)}${entered ? ' <i class="cabine-badge-dot" title="Saisie personnalisée">●</i>' : ''}</span><div class="cabine-num-wrap"><input id="num-${id}" type="number" min="${min}" max="${max}" step="${step}" inputmode="decimal" value="${val}" ${attr}><em>cm</em></div></label>`;
+}
+function studioSliderRow(id, label, min, max, step = 1, isLower = false) {
+  const val = studioMeasureNumber(id);
+  const entered = isLower
+    ? Boolean(studioState.lower[id])
+    : (state.draft.measures[id]?.status === 'entered' && Number(state.draft.measures[id]?.value) > 0);
+  const attr = isLower ? `data-studio-lower="${id}"` : `data-studio-measure="${id}"`;
+  return `<div class="cabine-slider-row"><div class="cabine-slider-head"><label for="sl-${id}">${esc(label)}${entered ? ' <span class="cabine-badge-dot" title="Mesure personnalisée">●</span>' : ''}</label><output id="out-${id}" for="sl-${id}">${val} cm</output></div><input id="sl-${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" ${attr}></div>`;
+}
+function cabineSetupStep() {
+  const c = state.draft, mode = studioState.mode, top = selectedTop(), bot = selectedBottom();
+  const showTop = mode === 'both' || mode === 'top';
+  const showBottom = mode === 'both' || mode === 'bottom';
+  const armInputs = c.asymmetric
+    ? `${studioNumberInput('arm-left', 'Bras · gauche', 48, 78, 0.5)}${studioNumberInput('arm-right', 'Bras · droit', 48, 78, 0.5)}${studioNumberInput('biceps-left', 'Tour bras · gauche', 22, 50, 0.5)}${studioNumberInput('biceps-right', 'Tour bras · droit', 22, 50, 0.5)}${studioNumberInput('wrist-left', 'Poignet · gauche', 13, 24, 0.5)}${studioNumberInput('wrist-right', 'Poignet · droit', 13, 24, 0.5)}`
+    : `${studioNumberInput('arm', 'Longueur de bras', 48, 78, 0.5)}${studioNumberInput('biceps', 'Tour de bras', 22, 50, 0.5)}${studioNumberInput('wrist', 'Tour de poignet', 13, 24, 0.5)}`;
+
+  const summaryParts = [];
+  if (showTop) summaryParts.push(`<div class="setup-mini-item"><img src="${top.img}" alt=""><div><small>Haut</small><strong>${esc(top.short)}</strong></div></div>`);
+  if (showBottom) summaryParts.push(`<div class="setup-mini-item"><img src="${bot.img}" alt=""><div><small>Bas</small><strong>${esc(bot.short)}</strong></div></div>`);
+
+  return `<div class="cabine-setup container">
+    <div class="cabine-setup-grid">
+      <section class="cabine-setup-card" aria-labelledby="setup-measures-title">
+        <div class="cabine-section-head">
+          <div><span class="eyebrow">Étape 01 · Vos proportions</span><h2 id="setup-measures-title">Saisissez vos mensurations</h2></div>
+          <button type="button" class="text-link" data-action="studio-reset-measures">Réinitialiser</button>
+        </div>
+        <p class="cabine-setup-lead">Ajustez vos dimensions réelles en centimètres (ou choisissez une silhouette de démonstration rapide). Les cotes saisies dans le configurateur sont reprises automatiquement.</p>
+        <div class="cabine-presets-block">
+          <span class="cabine-label">Silhouettes rapides (test)</span>
+          <div class="cabine-presets">${STUDIO_PRESETS.map(pr => `<button type="button" class="preset-chip" data-action="studio-preset" data-preset="${pr.id}">${esc(pr.label)}</button>`).join('')}</div>
+        </div>
+        <div class="cabine-measure-group">
+          <h3>Buste & stature</h3>
+          <div class="cabine-num-grid">
+            ${studioNumberInput('stature', 'Stature', 152, 208, 1)}
+            ${studioNumberInput('shoulders', 'Largeur d’épaules', 36, 58, 0.5)}
+            ${studioNumberInput('neck', 'Tour de cou', 33, 50, 0.5)}
+            ${studioNumberInput('chest', 'Tour de poitrine', 78, 138, 1)}
+            ${studioNumberInput('waist', 'Tour de taille', 66, 132, 1)}
+            ${studioNumberInput('abdomen', 'Tour de ventre', 68, 142, 1)}
+            ${studioNumberInput('hips', 'Tour de bassin', 82, 138, 1)}
+            ${studioNumberInput('back', 'Longueur dos', 36, 56, 0.5)}
+          </div>
+        </div>
+        <div class="cabine-measure-group">
+          <div class="cabine-section-head"><h3>Bras & poignets</h3><label class="check"><input type="checkbox" data-studio-asymmetric ${c.asymmetric ? 'checked' : ''}>Distinguer gauche / droite</label></div>
+          <div class="cabine-num-grid">${armInputs}</div>
+        </div>
+        <div class="cabine-measure-group">
+          <h3>Jambes (pantalon)</h3>
+          <div class="cabine-num-grid">
+            ${studioNumberInput('inseam', 'Entrejambe', 66, 98, 1, true)}
+            ${studioNumberInput('thigh', 'Tour de cuisse', 44, 78, 1, true)}
+            ${studioNumberInput('calf', 'Tour de mollet', 29, 50, 0.5, true)}
+          </div>
+        </div>
+        <div class="notice">Confidentialité : vos mensurations restent dans cet onglet (et en 3D local). En mode Studio Photo IA, seules vos dimensions anonymes en cm sont envoyées à la demande au clic sur « Régénérer l’image » — aucune donnée d’identité ni visage.</div>
+      </section>
+
+      <section class="cabine-setup-card" aria-labelledby="setup-garments-title">
+        <span class="eyebrow">Étape 02 · Vestiaire préenregistré</span>
+        <h2 id="setup-garments-title">Choisissez vos vêtements à essayer</h2>
+        <p class="cabine-setup-lead">Sélectionnez un haut seul (3 polos maille), un bas seul (3 chinos), ou composez l’une des <strong>9 combinaisons Haut + Bas</strong>.</p>
+        <div class="cabine-mode-bar setup-modes" role="group" aria-label="Type d’essayage">
+          <button type="button" data-action="studio-mode" data-mode="both" aria-pressed="${mode === 'both'}">Haut + Bas (9)</button>
+          <button type="button" data-action="studio-mode" data-mode="top" aria-pressed="${mode === 'top'}">Haut seul (3)</button>
+          <button type="button" data-action="studio-mode" data-mode="bottom" aria-pressed="${mode === 'bottom'}">Bas seul (3)</button>
+        </div>
+
+        ${showTop ? `<div class="garment-picker-block">
+          <div class="cabine-section-head"><h3>3 Hauts · Polos maille manches longues</h3><span class="small">${esc(top.short)}</span></div>
+          <div class="garment-grid">${STUDIO_TOPS.map(item => `<button type="button" class="garment-card" data-action="studio-select-top" data-id="${item.id}" aria-pressed="${studioState.topId === item.id}"><div class="garment-thumb"><img src="${item.img}" alt="${esc(item.name)}"></div><div class="garment-meta"><strong>${esc(item.short)}</strong><span>${esc(item.desc)}</span></div></button>`).join('')}</div>
+          <div class="cabine-pair" style="margin-top:12px">
+            <div class="cabine-group"><label class="cabine-label">Coupe du haut</label><div class="cabine-pills">${['Près du corps', 'Droite', 'Ample'].map(v => `<button type="button" class="pill-btn" data-action="studio-shirt" data-key="fit" data-value="${esc(v)}" aria-pressed="${c.fit === v || (v === 'Droite' && c.fit === 'À définir ensemble')}">${esc(v === 'Près du corps' ? 'Ajustée' : v)}</button>`).join('')}</div></div>
+            <div class="cabine-group"><label class="cabine-label">Port</label><div class="cabine-pills">${['Hors du pantalon', 'Rentrée'].map(v => `<button type="button" class="pill-btn" data-action="studio-shirt" data-key="wearing" data-value="${esc(v)}" aria-pressed="${c.wearing === v || (v === 'Hors du pantalon' && c.wearing === 'Les deux')}">${esc(v)}</button>`).join('')}</div></div>
+          </div>
+        </div>` : ''}
+
+        ${showBottom ? `<div class="garment-picker-block">
+          <div class="cabine-section-head"><h3>3 Bas · Pantalons Chinos</h3><span class="small">${esc(bot.short)}</span></div>
+          <div class="garment-grid">${STUDIO_BOTTOMS.map(item => `<button type="button" class="garment-card" data-action="studio-select-bottom" data-id="${item.id}" aria-pressed="${studioState.bottomId === item.id}"><div class="garment-thumb"><img src="${item.img}" alt="${esc(item.name)}"></div><div class="garment-meta"><strong>${esc(item.short)}</strong><span>${esc(item.desc)}</span></div></button>`).join('')}</div>
+          <div class="cabine-pair" style="margin-top:12px">
+            <div class="cabine-group"><label class="cabine-label">Coupe du bas</label><div class="cabine-pills">${PANTS_FITS.map(v => `<button type="button" class="pill-btn" data-action="studio-pants" data-key="fit" data-value="${esc(v)}" aria-pressed="${studioState.pants.fit === v}">${esc(v)}</button>`).join('')}</div></div>
+            <div class="cabine-group"><label class="cabine-label">Longueur / Cassé</label><div class="cabine-pills">${PANTS_HEMS.map(v => `<button type="button" class="pill-btn" data-action="studio-pants" data-key="hem" data-value="${esc(v)}" aria-pressed="${studioState.pants.hem === v}">${esc(v === 'Court (cheville)' ? 'Court' : v === 'Net sur chaussure' ? 'Net' : 'Classique')}</button>`).join('')}</div></div>
+          </div>
+        </div>` : ''}
+      </section>
+    </div>
+
+    <div class="cabine-launch-bar">
+      <div class="cabine-launch-top">
+        <div class="cabine-launch-summary">
+          <div class="setup-mini-list">${summaryParts.join('')}</div>
+          <div class="setup-metrics-pill" id="cabine-metrics-summary">${studioMeasureNumber('stature')} cm · Épaules ${studioMeasureNumber('shoulders')} cm · Poitrine ${studioMeasureNumber('chest')} cm · Taille ${studioMeasureNumber('waist')} cm</div>
+        </div>
+        <div class="cabine-engine-switch" role="group" aria-label="Mode de rendu">
+          <button type="button" data-action="studio-render-mode" data-render="studio" aria-pressed="${studioState.renderMode !== '3d'}"><strong>Studio Photo</strong><small>Option B · Photoréaliste</small></button>
+          <button type="button" data-action="studio-render-mode" data-render="3d" aria-pressed="${studioState.renderMode === '3d'}"><strong>Modèle 3D 360°</strong><small>Option A · Interactif / .glb</small></button>
+        </div>
+      </div>
+      <button type="button" class="button cabine-launch-btn" data-action="studio-launch">${studioState.renderMode === '3d' ? 'Lancer la simulation 3D' : 'Voir mon essayage Studio Photo'} <span class="arrow" aria-hidden="true">→</span></button>
+    </div>
+  </div>`;
+}
+function studioPhotoSrc(mode, topId, bottomId) {
+  if (mode === 'top') return `assets/cabine/studio/top-${topId}.jpg`;
+  if (mode === 'bottom') return `assets/cabine/studio/bottom-${bottomId}.jpg`;
+  return `assets/cabine/studio/combo-${topId}-${bottomId}.jpg`;
+}
+function normalizeStudioFit(fit) {
+  return ['Près du corps', 'Droite', 'Ample'].includes(fit) ? fit : 'Droite';
+}
+function normalizeStudioWearing(wearing) {
+  return wearing === 'Rentrée' ? 'Rentrée' : 'Hors du pantalon';
+}
+function currentPhotoParams() {
+  return {
+    stature: studioMeasureNumber('stature'),
+    shoulders: studioMeasureNumber('shoulders'),
+    neck: studioMeasureNumber('neck'),
+    chest: studioMeasureNumber('chest'),
+    waist: studioMeasureNumber('waist'),
+    abdomen: studioMeasureNumber('abdomen'),
+    hips: studioMeasureNumber('hips'),
+    back: studioMeasureNumber('back'),
+    inseam: studioMeasureNumber('inseam'),
+    thigh: studioMeasureNumber('thigh'),
+    calf: studioMeasureNumber('calf'),
+    asymmetric: Boolean(state.draft.asymmetric),
+    armLeft: studioMeasureNumber(state.draft.asymmetric ? 'arm-left' : 'arm'),
+    armRight: studioMeasureNumber(state.draft.asymmetric ? 'arm-right' : 'arm'),
+    topFit: normalizeStudioFit(state.draft.fit),
+    wearing: normalizeStudioWearing(state.draft.wearing),
+    pantsFit: studioState.pants.fit || 'Droite',
+    pantsHem: studioState.pants.hem || 'Net sur chaussure'
+  };
+}
+function relevantParamsForMode(p, mode = studioState.mode) {
+  if (mode === 'top') {
+    return {
+      stature: p.stature, shoulders: p.shoulders, neck: p.neck, chest: p.chest,
+      waist: p.waist, abdomen: p.abdomen, hips: p.hips, back: p.back,
+      asymmetric: p.asymmetric, armLeft: p.armLeft, armRight: p.armRight,
+      topFit: p.topFit
+    };
+  }
+  if (mode === 'bottom') {
+    return {
+      stature: p.stature, waist: p.waist, abdomen: p.abdomen, hips: p.hips,
+      inseam: p.inseam, thigh: p.thigh, calf: p.calf,
+      pantsFit: p.pantsFit, pantsHem: p.pantsHem
+    };
+  }
+  return p;
+}
+function photoParamsSig(p, mode = studioState.mode) {
+  return JSON.stringify(relevantParamsForMode(p, mode));
+}
+function currentRenderedParams() {
+  const srcKey = `${studioState.mode}|${studioState.topId}|${studioState.bottomId}`;
+  return (photoRenderState.renderedParams && photoRenderState.renderedSrcKey === srcKey)
+    ? photoRenderState.renderedParams
+    : STUDIO_REFERENCE_PARAMS;
+}
+function isPhotoStale() {
+  if (studioState.renderMode === '3d') return false;
+  return photoParamsSig(currentRenderedParams()) !== photoParamsSig(currentPhotoParams());
+}
+function photoStaleDiffs() {
+  const prev = currentRenderedParams();
+  const cur = currentPhotoParams();
+  const mode = studioState.mode;
+  const checks = [
+    ['stature', 'Stature', ' cm', true],
+    ['shoulders', 'Épaules', ' cm', mode !== 'bottom'],
+    ['chest', 'Poitrine', ' cm', mode !== 'bottom'],
+    ['waist', 'Taille', ' cm', true],
+    ['abdomen', 'Ventre', ' cm', true],
+    ['hips', 'Bassin', ' cm', true],
+    ['back', 'Dos', ' cm', mode !== 'bottom'],
+    ['inseam', 'Entrejambe', ' cm', mode !== 'top'],
+    ['thigh', 'Cuisse', ' cm', mode !== 'top'],
+    ['calf', 'Mollet', ' cm', mode !== 'top'],
+    ['armLeft', 'Bras G', ' cm', mode !== 'bottom'],
+    ['armRight', 'Bras D', ' cm', mode !== 'bottom'],
+    ['topFit', 'Coupe haut', '', mode !== 'bottom'],
+    ['wearing', 'Port', '', mode === 'both'],
+    ['pantsFit', 'Coupe bas', '', mode !== 'top'],
+    ['pantsHem', 'Ourlet', '', mode !== 'top']
+  ];
+  const diffs = [];
+  for (const [k, label, unit, active] of checks) {
+    if (!active) continue;
+    if (prev[k] !== cur[k]) diffs.push(`${label} ${prev[k]} → ${cur[k]}${unit}`);
+  }
+  return diffs;
+}
+function studioPhotoStaleBannerHtml() {
+  const stale = isPhotoStale();
+  if (!stale) return '';
+  const diffs = photoStaleDiffs();
+  const detail = diffs.length
+    ? `${diffs.slice(0, 3).join(' · ')}${diffs.length > 3 ? ` (+${diffs.length - 3})` : ''}`
+    : 'Vos mensurations diffèrent de l’image affichée.';
+  const originLabel = photoRenderState.isAiGenerated
+    ? 'le mannequin généré précédemment ne correspond plus à ces mesures'
+    : `l’image affichée est le mannequin de référence (${STUDIO_REFERENCE_PARAMS.stature} cm)`;
+  return `<div class="photo-stale-banner" role="status">
+    <div class="photo-stale-copy">
+      <strong>Image non à jour par rapport à vos mensurations</strong>
+      <span>${esc(detail)} — ${esc(originLabel)}.</span>
+    </div>
+    <button type="button" class="button photo-regen-btn" data-action="studio-regenerate-photo" ${photoRenderState.busy ? 'disabled' : ''}>${photoRenderState.busy ? 'Génération IA…' : 'Régénérer l’image (IA) ↻'}</button>
+  </div>`;
+}
+function studioPhotoErrorHtml() {
+  if (!photoRenderState.error && !photoRenderState.needsConfig) return '';
+  if (photoRenderState.needsConfig) {
+    return `<div class="photo-api-notice" role="alert">
+      <div class="photo-api-notice-copy">
+        <strong>Activation de l’API image requise pour générer un nouveau mannequin</strong>
+        <span>Déployez le Cloudflare Worker (<code>wrangler deploy</code>, FLUX.2 gratuit sans clé API) ou renseignez <code>CF_ACCOUNT_ID</code> / <code>CF_API_TOKEN</code> dans votre <code>.env</code> local.</span>
+      </div>
+      <button type="button" class="button secondary photo-regen-btn" data-action="studio-render-mode" data-render="3d">Tester en 3D (Option A)</button>
+    </div>`;
+  }
+  return `<div class="photo-api-notice is-error" role="alert">
+    <div class="photo-api-notice-copy">
+      <strong>Impossible de générer la nouvelle image</strong>
+      <span>${esc(photoRenderState.error)}</span>
+    </div>
+    <button type="button" class="button secondary photo-regen-btn" data-action="studio-regenerate-photo" ${photoRenderState.busy ? 'disabled' : ''}>Réessayer</button>
+  </div>`;
+}
+function studioPhotoGuidesHtml() {
+  const mode = studioState.mode;
+  const p = currentRenderedParams();
+  const armLabel = p.asymmetric ? `Bras G ${p.armLeft} / D ${p.armRight} cm` : `Bras ${p.armLeft} cm`;
+  return `<div class="photo-guides-layer" id="photo-guides-layer" ${studioState.showGuides ? '' : 'hidden'}>
+    <div class="photo-guide-pin" style="--y:21%"><span>Épaules · ${p.shoulders} cm</span><i></i></div>
+    <div class="photo-guide-pin right" style="--y:30%"><i></i><span>Poitrine · ${p.chest} cm</span></div>
+    <div class="photo-guide-pin" style="--y:40%"><span>Taille · ${p.waist} cm</span><i></i></div>
+    <div class="photo-guide-pin right" style="--y:46%"><i></i><span>${armLabel}</span></div>
+    <div class="photo-guide-pin" style="--y:51%"><span>Bassin · ${p.hips} cm</span><i></i></div>
+    ${mode !== 'top' ? `<div class="photo-guide-pin right" style="--y:69%"><i></i><span>Entrejambe · ${p.inseam} cm</span></div>` : ''}
+    <div class="photo-ruler" aria-hidden="true"><span>${p.stature} cm</span></div>
+  </div>`;
+}
+function refreshPhotoStaleUI() {
+  const stale = isPhotoStale();
+  const bannerHost = document.getElementById('studio-stale-host');
+  if (bannerHost) bannerHost.innerHTML = studioPhotoStaleBannerHtml();
+  const errorHost = document.getElementById('studio-error-host');
+  if (errorHost) errorHost.innerHTML = studioPhotoErrorHtml();
+  const stageWrap = document.getElementById('cabine-photo-stage');
+  if (stageWrap) stageWrap.classList.toggle('is-stale', stale);
+  const statusPill = document.getElementById('studio-photo-status-pill');
+  if (statusPill) {
+    statusPill.className = `photo-sync-pill ${photoRenderState.busy ? 'is-busy' : stale ? 'is-stale' : 'is-fresh'}`;
+    statusPill.textContent = photoRenderState.busy
+      ? 'Génération IA en cours…'
+      : stale
+        ? 'Image non à jour'
+        : photoRenderState.isAiGenerated
+          ? 'Rendu IA à jour'
+          : 'Gabarit de référence (178 cm)';
+  }
+  const overlay = document.getElementById('studio-photo-busy');
+  if (overlay) overlay.hidden = !photoRenderState.busy;
+  const panelBtnWrap = document.getElementById('panel-regen-wrap');
+  if (panelBtnWrap) {
+    panelBtnWrap.hidden = !stale;
+    const btn = panelBtnWrap.querySelector('button');
+    if (btn) {
+      btn.disabled = photoRenderState.busy;
+      btn.textContent = photoRenderState.busy ? 'Génération IA en cours…' : 'Régénérer un nouveau mannequin (IA) ↻';
+    }
+  }
+  const tabMesures = main.querySelector('[data-action="studio-tab"][data-tab="mensurations"]');
+  if (tabMesures) tabMesures.classList.toggle('has-stale-dot', stale);
+  const figure = document.getElementById('studio-photo-figure');
+  if (figure) figure.dataset.zoom = studioState.photoZoom || 'full';
+  const guidesHost = document.getElementById('studio-photo-guides-host');
+  if (guidesHost) guidesHost.innerHTML = studioPhotoGuidesHtml();
+  const fitPill = document.getElementById('studio-photo-fit-pill');
+  if (fitPill) {
+    const mode = studioState.mode;
+    const rp = currentRenderedParams();
+    const parts = [];
+    if (mode !== 'bottom') parts.push(`${selectedTop().short} · coupe ${rp.topFit === 'Près du corps' ? 'ajustée' : rp.topFit.toLowerCase()}`);
+    if (mode !== 'top') parts.push(`${selectedBottom().short} · coupe ${rp.pantsFit.toLowerCase()}`);
+    const tag = photoRenderState.isAiGenerated ? `gabarit ${rp.stature} cm · IA` : `référence ${rp.stature} cm`;
+    fitPill.textContent = `${parts.join(' + ')} · ${tag}`;
+  }
+}
+function resolveStudioEndpoints() {
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const list = [];
+  if (isLocal) {
+    list.push({ generateUrl: '/api/studio-generate', healthUrl: '/api/studio-health', isLocal: true });
+  }
+  if (STUDIO_AI.remoteUrl) {
+    const clean = STUDIO_AI.remoteUrl.replace(/\/+$/, '');
+    list.push({
+      generateUrl: clean,
+      healthUrl: clean.replace(/\/studio-generate$/, '/studio-health'),
+      isLocal: false
+    });
+  }
+  return list;
+}
+async function checkStudioAiHealth() {
+  if (studioAiHealth.checked) return;
+  studioAiHealth.checked = true;
+  const endpoints = resolveStudioEndpoints();
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep.healthUrl, { method: 'GET' });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.configured) {
+        studioAiHealth = { checked: true, configured: true, provider: data.provider || 'API IA', model: data.model || '' };
+        refreshCabineHud();
+        return;
+      }
+    } catch {}
+  }
+  refreshCabineHud();
+}
+async function loadGarmentReferenceBase64(assetPath, maxEdge = 512) {
+  if (studioRefDataCache.has(assetPath)) return studioRefDataCache.get(assetPath);
+  const img = await new Promise((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('LOAD_REF_FAILED'));
+    el.src = assetPath;
+  });
+  const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+  const w = Math.max(1, Math.round((img.naturalWidth || 512) * scale));
+  const h = Math.max(1, Math.round((img.naturalHeight || 512) * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  const b64 = dataUrl.split(',')[1] || '';
+  studioRefDataCache.set(assetPath, b64);
+  return b64;
+}
+async function buildRemoteReferenceImages(mode, topId, bottomId) {
+  const list = [];
+  if (mode !== 'bottom') {
+    const top = STUDIO_TOPS.find(t => t.id === topId) || STUDIO_TOPS[0];
+    const data = await loadGarmentReferenceBase64(top.img, 512);
+    if (data) list.push({ role: 'top', mimeType: 'image/jpeg', data });
+  }
+  if (mode !== 'top') {
+    const bot = STUDIO_BOTTOMS.find(b => b.id === bottomId) || STUDIO_BOTTOMS[0];
+    const data = await loadGarmentReferenceBase64(bot.img, 512);
+    if (data) list.push({ role: 'bottom', mimeType: 'image/jpeg', data });
+  }
+  return list;
+}
+function cacheStudioPhoto(cacheKey, entry) {
+  if (studioPhotoCache.size >= 12) {
+    const oldest = studioPhotoCache.keys().next().value;
+    if (oldest) studioPhotoCache.delete(oldest);
+  }
+  studioPhotoCache.set(cacheKey, entry);
+}
+async function generateStudioPhotoAi() {
+  if (photoRenderState.busy) return;
+  const mode = studioState.mode, topId = studioState.topId, bottomId = studioState.bottomId;
+  const srcKey = `${mode}|${topId}|${bottomId}`;
+  const targetParams = currentPhotoParams();
+  const targetSig = photoParamsSig(targetParams, mode);
+  const cacheKey = `${srcKey}|${targetSig}`;
+
+  if (studioPhotoCache.has(cacheKey)) {
+    const hit = studioPhotoCache.get(cacheKey);
+    photoRenderState.renderedParams = targetParams;
+    photoRenderState.renderedSig = targetSig;
+    photoRenderState.renderedSrcKey = srcKey;
+    photoRenderState.imageSrc = hit.image;
+    photoRenderState.isAiGenerated = true;
+    photoRenderState.provider = hit.provider;
+    photoRenderState.model = hit.model;
+    photoRenderState.error = '';
+    photoRenderState.needsConfig = false;
+    const img = document.getElementById('studio-photo-img');
+    if (img) img.src = hit.image;
+    refreshPhotoStaleUI();
+    refreshCabineHud();
+    return;
+  }
+
+  const token = ++photoRenderState.token;
+  photoRenderState.busy = true;
+  photoRenderState.error = '';
+  photoRenderState.needsConfig = false;
+  refreshPhotoStaleUI();
+
+  const endpoints = resolveStudioEndpoints();
+  let lastError = 'Impossible de joindre l’API de génération d’image.';
+  let allUnconfigured = endpoints.length > 0;
+  let remoteRefs = null;
+
+  try {
+    for (const ep of endpoints) {
+      if (!remoteRefs) remoteRefs = await buildRemoteReferenceImages(mode, topId, bottomId);
+      const payload = { mode, topId, bottomId, params: targetParams, referenceImages: remoteRefs };
+      let res;
+      try {
+        res = await fetch(ep.generateUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        allUnconfigured = false;
+        continue;
+      }
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.image) {
+        if (token !== photoRenderState.token || route() !== 'cabine' || studioState.step !== 'viewer' || studioState.renderMode === '3d') return;
+        cacheStudioPhoto(cacheKey, { image: data.image, provider: data.provider || 'API IA', model: data.model || '' });
+        photoRenderState.renderedParams = targetParams;
+        photoRenderState.renderedSig = targetSig;
+        photoRenderState.renderedSrcKey = srcKey;
+        photoRenderState.imageSrc = data.image;
+        photoRenderState.isAiGenerated = true;
+        photoRenderState.provider = data.provider || 'API IA';
+        photoRenderState.model = data.model || '';
+        photoRenderState.error = '';
+        photoRenderState.needsConfig = false;
+        studioAiHealth = { checked: true, configured: true, provider: photoRenderState.provider, model: photoRenderState.model };
+        const img = document.getElementById('studio-photo-img');
+        if (img) img.src = data.image;
+        announce('Nouvelle image Studio Photo générée à vos mensurations.');
+        return;
+      }
+      if (res.status === 503 && data?.code === 'API_NOT_CONFIGURED') {
+        lastError = data.error || lastError;
+        continue;
+      }
+      allUnconfigured = false;
+      lastError = data?.error || `Erreur serveur (${res.status}).`;
+      if (res.status === 401 || res.status === 429 || res.status === 400) break;
+    }
+
+    if (token === photoRenderState.token) {
+      photoRenderState.needsConfig = allUnconfigured;
+      photoRenderState.error = allUnconfigured ? '' : lastError;
+    }
+  } catch {
+    if (token === photoRenderState.token) {
+      photoRenderState.needsConfig = false;
+      photoRenderState.error = 'Erreur réseau lors de la génération d’image.';
+    }
+  } finally {
+    if (token === photoRenderState.token) {
+      photoRenderState.busy = false;
+      refreshPhotoStaleUI();
+      refreshCabineHud();
+    }
+  }
+}
+function updatePhotoStudioStage({ garmentChanged = false } = {}) {
+  const mode = studioState.mode, topId = studioState.topId, bottomId = studioState.bottomId;
+  const srcKey = `${mode}|${topId}|${bottomId}`;
+  const curParams = currentPhotoParams();
+  const curSig = photoParamsSig(curParams, mode);
+  const cacheKey = `${srcKey}|${curSig}`;
+  const img = document.getElementById('studio-photo-img');
+
+  if (studioPhotoCache.has(cacheKey)) {
+    const hit = studioPhotoCache.get(cacheKey);
+    photoRenderState.renderedParams = curParams;
+    photoRenderState.renderedSig = curSig;
+    photoRenderState.renderedSrcKey = srcKey;
+    photoRenderState.imageSrc = hit.image;
+    photoRenderState.isAiGenerated = true;
+    photoRenderState.provider = hit.provider;
+    photoRenderState.model = hit.model;
+    photoRenderState.error = '';
+    photoRenderState.needsConfig = false;
+    if (img) img.src = hit.image;
+    refreshPhotoStaleUI();
+    refreshCabineHud();
+    return;
+  }
+
+  if (garmentChanged || !photoRenderState.renderedSrcKey || photoRenderState.renderedSrcKey !== srcKey) {
+    const baseSrc = studioPhotoSrc(mode, topId, bottomId);
+    photoRenderState.renderedParams = { ...STUDIO_REFERENCE_PARAMS };
+    photoRenderState.renderedSig = photoParamsSig(STUDIO_REFERENCE_PARAMS, mode);
+    photoRenderState.renderedSrcKey = srcKey;
+    photoRenderState.imageSrc = baseSrc;
+    photoRenderState.isAiGenerated = false;
+    photoRenderState.provider = '';
+    photoRenderState.model = '';
+    photoRenderState.error = '';
+    photoRenderState.needsConfig = false;
+    if (img) img.src = baseSrc;
+  }
+
+  refreshPhotoStaleUI();
+  refreshCabineHud();
+}
+function cabineGlbTabHtml() {
+  const isGlb = studioModelInfo.source === 'glb';
+  const morphList = studioModelInfo.morphTargets?.length
+    ? `<div class="aside-tags">${studioModelInfo.morphTargets.map(k => `<span>${esc(k)}</span>`).join('')}</div>`
+    : '<p class="small">Aucun Morph Target (Shape Key) détecté sur le modèle actif — adaptation proportionnelle automatique.</p>';
+  return `<div class="cabine-section">
+    <span class="eyebrow">Architecture 3D · Option A (.glb)</span>
+    <div class="glb-status-card ${isGlb ? 'is-glb' : ''}">
+      <strong>${isGlb ? 'Modèle .glb haute définition actif' : 'Mannequin de secours intégré'}</strong>
+      <p>${esc(studioModelInfo.label)}</p>
+    </div>
+    <p class="small">Déposez votre export Blender / CLO3D dans <code>cabine3d/models/adonys-mannequin.glb</code> pour qu’il se charge automatiquement sur GitHub Pages, ou testez-le immédiatement ci-dessous sans modifier le projet.</p>
+    <label class="button secondary full glb-upload-btn">
+      Tester un fichier .glb local…
+      <input type="file" id="glb-file-input" accept=".glb,.gltf" hidden>
+    </label>
+    ${isGlb ? '<button type="button" class="text-link" data-action="studio-clear-glb">Revenir au mannequin intégré</button>' : ''}
+  </div>
+  <div class="cabine-section">
+    <span class="eyebrow">Shape Keys (Morph Targets) détectées</span>
+    ${morphList}
+    <p class="small">Consultez <code>cabine3d/GUIDE-BLENDER-GLB.md</code> dans le dépôt pour la liste complète des noms de maillages et Shape Keys attendus.</p>
+  </div>`;
+}
+function cabinePanelContent() {
+  const c = state.draft, p = studioState.pants, mode = studioState.mode;
+  const showTop = mode === 'both' || mode === 'top';
+  const showBottom = mode === 'both' || mode === 'bottom';
+
+  if (studioState.tab === 'modele') return cabineGlbTabHtml();
+
+  if (studioState.tab === 'mensurations') {
+    const armSliders = c.asymmetric
+      ? `${studioSliderRow('arm-left', 'Longueur bras · gauche', 48, 78, 0.5)}${studioSliderRow('arm-right', 'Longueur bras · droit', 48, 78, 0.5)}${studioSliderRow('biceps-left', 'Tour de bras · gauche', 22, 50, 0.5)}${studioSliderRow('biceps-right', 'Tour de bras · droit', 22, 50, 0.5)}${studioSliderRow('wrist-left', 'Tour de poignet · gauche', 13, 24, 0.5)}${studioSliderRow('wrist-right', 'Tour de poignet · droit', 13, 24, 0.5)}`
+      : `${studioSliderRow('arm', 'Longueur de bras', 48, 78, 0.5)}${studioSliderRow('biceps', 'Tour de bras (biceps)', 22, 50, 0.5)}${studioSliderRow('wrist', 'Tour de poignet', 13, 24, 0.5)}`;
+
+    return `<div class="panel-regen-wrap" id="panel-regen-wrap" ${isPhotoStale() ? '' : 'hidden'}>
+      <p>L’image Studio Photo affichée ne correspond plus à ces mensurations.</p>
+      <button type="button" class="button full" data-action="studio-regenerate-photo" ${photoRenderState.busy ? 'disabled' : ''}>${photoRenderState.busy ? 'Génération IA en cours…' : 'Régénérer un nouveau mannequin (IA) ↻'}</button>
+    </div>
+    <div class="cabine-section">
+      <div class="cabine-section-head"><span class="eyebrow">Silhouettes rapides</span><button type="button" class="text-link" data-action="studio-reset-measures">Réinitialiser</button></div>
+      <div class="cabine-presets">${STUDIO_PRESETS.map(pr => `<button type="button" class="preset-chip" data-action="studio-preset" data-preset="${pr.id}">${esc(pr.label)}</button>`).join('')}</div>
+    </div>
+    <div class="cabine-section">
+      <span class="eyebrow">Buste & proportions</span>
+      ${studioSliderRow('stature', 'Stature', 152, 208, 1)}
+      ${studioSliderRow('shoulders', 'Largeur d’épaules', 36, 58, 0.5)}
+      ${studioSliderRow('neck', 'Tour de cou', 33, 50, 0.5)}
+      ${studioSliderRow('chest', 'Tour de poitrine', 78, 138, 1)}
+      ${studioSliderRow('waist', 'Tour de taille', 66, 132, 1)}
+      ${studioSliderRow('abdomen', 'Tour de ventre', 68, 142, 1)}
+      ${studioSliderRow('hips', 'Tour de bassin', 82, 138, 1)}
+      ${studioSliderRow('back', 'Longueur dos', 36, 56, 0.5)}
+    </div>
+    <div class="cabine-section">
+      <span class="eyebrow">Bras & poignets</span>
+      <label class="check" style="margin-bottom:8px"><input type="checkbox" data-studio-asymmetric ${c.asymmetric ? 'checked' : ''}>Distinguer côté gauche et côté droit</label>
+      ${armSliders}
+    </div>
+    <div class="cabine-section">
+      <span class="eyebrow">Jambes</span>
+      ${studioSliderRow('inseam', 'Entrejambe', 66, 98, 1, true)}
+      ${studioSliderRow('thigh', 'Tour de cuisse', 44, 78, 1, true)}
+      ${studioSliderRow('calf', 'Tour de mollet', 29, 50, 0.5, true)}
+    </div>`;
+  }
+
+  const topBlock = showTop ? `<div class="cabine-section">
+    <div class="cabine-section-head"><span class="eyebrow">Haut · 3 Polos maille</span><span class="small">${esc(selectedTop().short)}</span></div>
+    <div class="garment-grid compact">${STUDIO_TOPS.map(item => `<button type="button" class="garment-card compact" data-action="studio-select-top" data-id="${item.id}" aria-pressed="${studioState.topId === item.id}"><div class="garment-thumb"><img src="${item.img}" alt="${esc(item.name)}"></div><strong>${esc(item.short.replace('Polo ', ''))}</strong></button>`).join('')}</div>
+    <div class="cabine-group"><label class="cabine-label">Coupe</label><div class="cabine-pills">${['Près du corps', 'Droite', 'Ample'].map(v => `<button type="button" class="pill-btn" data-action="studio-shirt" data-key="fit" data-value="${esc(v)}" aria-pressed="${c.fit === v || (v === 'Droite' && c.fit === 'À définir ensemble')}">${esc(v === 'Près du corps' ? 'Ajustée' : v)}</button>`).join('')}</div></div>
+    <div class="cabine-group"><label class="cabine-label">Port</label><div class="cabine-pills">${['Hors du pantalon', 'Rentrée'].map(v => `<button type="button" class="pill-btn" data-action="studio-shirt" data-key="wearing" data-value="${esc(v)}" aria-pressed="${c.wearing === v || (v === 'Hors du pantalon' && c.wearing === 'Les deux')}">${esc(v)}</button>`).join('')}</div></div>
+  </div>` : '';
+
+  const bottomBlock = showBottom ? `<div class="cabine-section">
+    <div class="cabine-section-head"><span class="eyebrow">Bas · 3 Chinos</span><span class="small">${esc(selectedBottom().short)}</span></div>
+    <div class="garment-grid compact">${STUDIO_BOTTOMS.map(item => `<button type="button" class="garment-card compact" data-action="studio-select-bottom" data-id="${item.id}" aria-pressed="${studioState.bottomId === item.id}"><div class="garment-thumb"><img src="${item.img}" alt="${esc(item.name)}"></div><strong>${esc(item.short.replace('Chino ', ''))}</strong></button>`).join('')}</div>
+    <div class="cabine-group"><label class="cabine-label">Coupe</label><div class="cabine-pills">${PANTS_FITS.map(v => `<button type="button" class="pill-btn" data-action="studio-pants" data-key="fit" data-value="${esc(v)}" aria-pressed="${p.fit === v}">${esc(v)}</button>`).join('')}</div></div>
+    <div class="cabine-group"><label class="cabine-label">Longueur / Cassé</label><div class="cabine-pills">${PANTS_HEMS.map(v => `<button type="button" class="pill-btn" data-action="studio-pants" data-key="hem" data-value="${esc(v)}" aria-pressed="${p.hem === v}">${esc(v === 'Court (cheville)' ? 'Court' : v === 'Net sur chaussure' ? 'Net' : 'Classique')}</button>`).join('')}</div></div>
+  </div>` : '';
+
+  return `${topBlock}${bottomBlock}`;
+}
+function cabineViewerStep() {
+  const mode = studioState.mode;
+  const is3D = studioState.renderMode === '3d';
+  const zoom = studioState.photoZoom || 'full';
+  const stale = isPhotoStale();
+  const srcKey = `${mode}|${studioState.topId}|${studioState.bottomId}`;
+  const photoSrc = (photoRenderState.imageSrc && photoRenderState.renderedSrcKey === srcKey)
+    ? photoRenderState.imageSrc
+    : studioPhotoSrc(mode, studioState.topId, studioState.bottomId);
+  const rp = currentRenderedParams();
+  const fitParts = [];
+  if (mode !== 'bottom') fitParts.push(`${selectedTop().short} · coupe ${rp.topFit === 'Près du corps' ? 'ajustée' : rp.topFit.toLowerCase()}`);
+  if (mode !== 'top') fitParts.push(`${selectedBottom().short} · coupe ${rp.pantsFit.toLowerCase()}`);
+
+  const stageBody = is3D
+    ? `<div class="cabine-canvas-wrap" id="cabine-canvas-host">
+        <div class="cabine-loading">Préparation du mannequin 3D à vos mensurations…</div>
+      </div>
+      <div class="cabine-camera-bar" role="group" aria-label="Angles de vue">
+        <button type="button" data-action="studio-view" data-view="front">Face</button>
+        <button type="button" data-action="studio-view" data-view="three-quarter">3/4</button>
+        <button type="button" data-action="studio-view" data-view="side">Profil</button>
+        <button type="button" data-action="studio-view" data-view="back">Dos</button>
+        <button type="button" data-action="studio-view" data-view="top">Zoom Haut</button>
+        <button type="button" data-action="studio-view" data-view="bottom">Zoom Bas</button>
+      </div>`
+    : `<div id="studio-stale-host">${studioPhotoStaleBannerHtml()}</div>
+      <div id="studio-error-host">${studioPhotoErrorHtml()}</div>
+      <div class="cabine-photo-stage${stale ? ' is-stale' : ''}" id="cabine-photo-stage">
+        <span class="photo-sync-pill ${photoRenderState.busy ? 'is-busy' : stale ? 'is-stale' : 'is-fresh'}" id="studio-photo-status-pill">${photoRenderState.busy ? 'Génération IA en cours…' : stale ? 'Image non à jour' : photoRenderState.isAiGenerated ? 'Rendu IA à jour' : 'Gabarit de référence (178 cm)'}</span>
+        <div class="studio-photo-frame" id="studio-photo-figure" data-zoom="${esc(zoom)}">
+          <img id="studio-photo-img" src="${photoSrc}" alt="Essayage studio ADONYS : ${esc(fitParts.join(' et '))}">
+          <div id="studio-photo-guides-host">${studioPhotoGuidesHtml()}</div>
+        </div>
+        <div class="photo-busy-overlay" id="studio-photo-busy" ${photoRenderState.busy ? '' : 'hidden'}>
+          <div class="photo-busy-card"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>Génération IA d’un nouveau mannequin…</strong><span>Création d’une nouvelle photo studio adaptée à vos mensurations exactes (5 à 15 s)</span></div>
+        </div>
+        <div class="studio-photo-caption" id="studio-photo-fit-pill">${esc(fitParts.join(' + '))} · ${photoRenderState.isAiGenerated ? `gabarit ${rp.stature} cm · IA` : `référence ${rp.stature} cm`}</div>
+      </div>
+      <div class="cabine-camera-bar" role="group" aria-label="Cadrage studio">
+        <button type="button" data-action="studio-photo-zoom" data-zoom="full" aria-pressed="${zoom === 'full'}">Silhouette complète</button>
+        <button type="button" data-action="studio-photo-zoom" data-zoom="top" aria-pressed="${zoom === 'top'}">Zoom Haut (Maille & Col)</button>
+        <button type="button" data-action="studio-photo-zoom" data-zoom="bottom" aria-pressed="${zoom === 'bottom'}">Zoom Bas (Chino & Tombé)</button>
+      </div>`;
+
+  return `<div class="cabine-stage">
+    <div class="cabine-compare-bar">
+      <span class="eyebrow">Mode de visualisation</span>
+      <div class="cabine-engine-pills" role="group" aria-label="Choisir entre Studio Photo et Modèle 3D">
+        <button type="button" data-action="studio-render-mode" data-render="studio" aria-pressed="${!is3D}">Option B · Studio Photo (Photoréaliste)</button>
+        <button type="button" data-action="studio-render-mode" data-render="3d" aria-pressed="${is3D}">Option A · Modèle 3D 360° (.glb)</button>
+      </div>
+    </div>
+    <div class="cabine-layout">
+    <section class="cabine-viewport-card" aria-label="${is3D ? 'Simulation 3D interactive' : 'Rendu Studio Photo photoréaliste'}">
+      <div class="cabine-toolbar">
+        <button type="button" class="tool-toggle" data-action="studio-back-setup">← Mesures & choix</button>
+        <div class="cabine-mode-bar" role="group" aria-label="Pièces affichées">
+          <button type="button" data-action="studio-mode" data-mode="both" aria-pressed="${mode === 'both'}">Haut + Bas</button>
+          <button type="button" data-action="studio-mode" data-mode="top" aria-pressed="${mode === 'top'}">Haut seul</button>
+          <button type="button" data-action="studio-mode" data-mode="bottom" aria-pressed="${mode === 'bottom'}">Bas seul</button>
+        </div>
+        <div class="cabine-toggles">
+          <button type="button" class="tool-toggle" data-action="studio-guides" aria-pressed="${studioState.showGuides}">Repères mesures</button>
+          ${is3D ? `<button type="button" class="tool-toggle" data-action="studio-rotate" aria-pressed="${studioState.autoRotate}">360°</button>` : ''}
+        </div>
+      </div>
+      ${stageBody}
+      <div class="cabine-footnote">
+        <span id="cabine-model-badge">${is3D ? 'Glisser pour tourner · Prêt pour modèle .glb (onglet Modèle .glb)' : 'Rendu Studio Photo · cliquez sur « Régénérer » après modification des mesures'}</span>
+        <span id="cabine-metrics-summary">${studioMeasureNumber('stature')} cm · Épaules ${studioMeasureNumber('shoulders')} cm · Poitrine ${studioMeasureNumber('chest')} cm · Taille ${studioMeasureNumber('waist')} cm</span>
+      </div>
+    </section>
+    <aside class="cabine-panel" aria-label="Réglages de l’essayage">
+      <div class="cabine-tabs ${is3D ? 'three' : ''}" role="tablist">
+        <button type="button" role="tab" data-action="studio-tab" data-tab="garde-robe" aria-selected="${studioState.tab === 'garde-robe'}">Garde-robe</button>
+        <button type="button" role="tab" data-action="studio-tab" data-tab="mensurations" aria-selected="${studioState.tab === 'mensurations'}" class="${stale ? 'has-stale-dot' : ''}">Mesures</button>
+        ${is3D ? `<button type="button" role="tab" data-action="studio-tab" data-tab="modele" aria-selected="${studioState.tab === 'modele'}">Modèle .glb</button>` : ''}
+      </div>
+      <div class="cabine-panel-body" id="cabine-panel-body">${cabinePanelContent()}</div>
+      <div class="cabine-tip" id="cabine-tip">${esc(cabineTipText())}</div>
+      <div class="cabine-panel-footer">
+        <a class="button full" href="#recap">Voir le récapitulatif de ma chemise →</a>
+        <div class="cabine-footer-links">
+          <a class="text-link" href="#mesures">Saisie guidée des mesures</a>
+          <a class="text-link" href="#conseiller">Demander l’avis du conseiller</a>
+        </div>
+      </div>
+    </aside>
+  </div></div>`;
+}
+function cabinePage() {
+  const isViewer = studioState.step === 'viewer';
+  return `<section class="cabine-hero"><div class="cabine-hero-inner"><div><span class="eyebrow">Atelier numérique · Cabine virtuelle</span><h1>${isViewer ? 'Votre essayage sur mesure.' : 'Préparez votre essayage.'}</h1></div><p class="cabine-hero-sub">${isViewer ? 'Basculez librement entre le rendu Studio Photo photoréaliste (Option B) et le mannequin 3D 360° compatible .glb (Option A).' : 'Renseignez d’abord vos dimensions, choisissez parmi nos 3 polos maille et 3 chinos, puis lancez le rendu Studio Photo ou 3D 360°.'}</p></div></section>
+  <nav class="steps cabine-steps" aria-label="Étapes de la Cabine">
+    <button type="button" data-action="studio-back-setup" ${!isViewer ? 'aria-current="step"' : ''}><span>1</span>Mesures & garde-robe</button>
+    <button type="button" data-action="studio-launch" ${isViewer ? 'aria-current="step"' : ''}><span>2</span>Essayage (Studio Photo / 3D)</button>
+  </nav>
+  ${isViewer ? cabineViewerStep() : cabineSetupStep()}`;
+}
+function refreshCabineHud() {
+  const tip = document.getElementById('cabine-tip');
+  if (tip) tip.textContent = cabineTipText();
+  const sum = document.getElementById('cabine-metrics-summary');
+  if (sum) sum.textContent = `${studioMeasureNumber('stature')} cm · Épaules ${studioMeasureNumber('shoulders')} cm · Poitrine ${studioMeasureNumber('chest')} cm · Taille ${studioMeasureNumber('waist')} cm`;
+  const badge = document.getElementById('cabine-model-badge');
+  if (badge) {
+    if (studioState.renderMode === '3d') {
+      badge.textContent = studioModelInfo.source === 'glb'
+        ? `Modèle .glb actif : ${studioModelInfo.label} (${studioModelInfo.morphTargets.length} Shape Keys)`
+        : 'Glisser pour tourner · Prêt pour modèle .glb (onglet Modèle .glb)';
+    } else {
+      badge.textContent = photoRenderState.isAiGenerated && photoRenderState.provider
+        ? `Généré à la demande par ${photoRenderState.provider}${photoRenderState.model ? ` (${photoRenderState.model})` : ''}`
+        : studioAiHealth.configured
+          ? `Studio Photo IA prêt : ${studioAiHealth.provider} · génère un nouveau mannequin à vos mensurations`
+          : 'Studio Photo IA à la demande (Cloudflare Workers AI · FLUX.2) · aucune déformation d’image';
+    }
+  }
+  for (const autoId of ['inseam', 'thigh', 'calf']) {
+    if (!studioState.lower[autoId]) {
+      const val = studioMeasureNumber(autoId);
+      const out = document.getElementById('out-' + autoId);
+      const sl = document.getElementById('sl-' + autoId);
+      const num = document.getElementById('num-' + autoId);
+      if (out) out.textContent = `${val} cm`;
+      if (sl) sl.value = String(val);
+      if (num) num.value = String(val);
+    }
+  }
+}
+function refreshCabinePanel() {
+  const host = document.getElementById('cabine-panel-body');
+  if (host) host.innerHTML = cabinePanelContent();
+  refreshCabineHud();
+}
+function syncStudio3D(opts = {}) {
+  if (studioState.renderMode === '3d' && studioInstance) {
+    studioInstance.update({ draft: state.draft, studio: studioState });
+  } else if (studioState.renderMode !== '3d') {
+    updatePhotoStudioStage(opts);
+  }
+  refreshCabineHud();
+}
+function destroyStudio3D() {
+  studioMountToken++;
+  if (studioInstance) {
+    studioInstance.destroy();
+    studioInstance = null;
+  }
+}
+async function mountStudioView() {
+  const host = document.getElementById('cabine-canvas-host');
+  if (!host) return;
+  const token = ++studioMountToken;
+  try {
+    if (!studioModulePromise) studioModulePromise = import('./cabine3d/studio.js');
+    const mod = await studioModulePromise;
+    if (token !== studioMountToken || route() !== 'cabine' || studioState.step !== 'viewer') return;
+    if (studioInstance) { studioInstance.destroy(); studioInstance = null; }
+    studioInstance = mod.mountCabine3D(host, { draft: state.draft, studio: studioState }, {
+      onStatus: info => {
+        studioModelInfo = info;
+        refreshCabineHud();
+        if (studioState.tab === 'modele') refreshCabinePanel();
+      }
+    });
+    if (!studioInstance) {
+      host.innerHTML = '<div class="cabine-loading">WebGL n’est pas disponible sur ce navigateur. Vous pouvez continuer le parcours de personnalisation normalement.</div>';
+    } else if (studioState.autoRotate) {
+      studioInstance.setAutoRotate(true);
+    }
+  } catch {
+    if (token === studioMountToken && host) {
+      host.innerHTML = '<div class="cabine-loading">Impossible de charger l’atelier 3D dans cet environnement.</div>';
+    }
+  }
+}
+
+const pages = { catalogue: catalog, produit: product, besoins: needsPage, coupe: fitPage, tissu: fabricPage, mesures: measuresPage, recap: recapPage, panier: cartPage, commande: checkoutPage, confirmation: confirmationPage, conseiller: advisorPage, cabine: cabinePage };
 function render(focus = false) {
   const requested = route();
   const current = pages[requested] ? requested : 'catalogue';
+  if (current === 'cabine' && location.hash.includes('etape=3d')) { studioState.step = 'viewer'; studioState.renderMode = '3d'; }
+  if (current === 'cabine' && location.hash.includes('etape=studio')) { studioState.step = 'viewer'; studioState.renderMode = 'studio'; }
+  if (current !== 'cabine' || studioState.step !== 'viewer' || studioState.renderMode !== '3d') destroyStudio3D();
   main.innerHTML = (pages[current] || catalog)();
   const advisorCallToAction = main.querySelector('.advisor-cta-inner .button[href="#conseiller"]');
   if (advisorCallToAction?.firstChild) advisorCallToAction.firstChild.textContent = 'Poser une question ';
@@ -496,9 +1404,22 @@ function render(focus = false) {
   main.querySelector('.collection-grid')?.closest('section')?.setAttribute('id', 'collection');
   main.querySelector('.style-stories')?.setAttribute('id', 'la-maison');
   main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in');
-  document.title = `adonys — ${{ catalogue: 'Devenez le vôtre.', produit: 'L’Essentielle', besoins: 'Vos besoins', coupe: 'Votre coupe', tissu: 'Tissu & couleur', mesures: 'Vos mesures', recap: 'Votre chemise', panier: 'Votre panier', commande: 'Votre commande', confirmation: 'Confirmation de test', conseiller: ASSISTANT.name }[current] || 'La collection'}`;
+  document.title = `adonys — ${{ catalogue: 'Devenez le vôtre.', produit: 'L’Essentielle', besoins: 'Vos besoins', coupe: 'Votre coupe', tissu: 'Tissu & couleur', mesures: 'Vos mesures', recap: 'Votre chemise', panier: 'Votre panier', commande: 'Votre commande', confirmation: 'Confirmation de test', conseiller: ASSISTANT.name, cabine: 'Cabine 3D' }[current] || 'La collection'}`;
   const nav = document.getElementById('nav-catalogue');
   if (['catalogue', 'produit'].includes(current)) nav.setAttribute('aria-current', 'page'); else nav.removeAttribute('aria-current');
+  const navCabine = document.getElementById('nav-cabine');
+  const navCabineMobile = document.getElementById('nav-cabine-mobile');
+  if (current === 'cabine') {
+    navCabine?.setAttribute('aria-current', 'page');
+    navCabineMobile?.setAttribute('aria-current', 'page');
+    if (studioState.step === 'viewer') {
+      if (studioState.renderMode === '3d') mountStudioView();
+      else { updatePhotoStudioStage(); checkStudioAiHealth(); }
+    }
+  } else {
+    navCabine?.removeAttribute('aria-current');
+    navCabineMobile?.removeAttribute('aria-current');
+  }
   const navAdvisor = document.getElementById('nav-conseiller');
   const navAdvisorMobile = document.getElementById('nav-conseiller-mobile');
   if (current === 'conseiller') {
@@ -520,6 +1441,30 @@ function updateMeasureCount() { const s = measureStats(state.draft); const text 
 function updateInput(e) {
   const el = e.target;
   if (el.closest('#checkout-form') && el.name) { customerDraft[el.name] = el.type === 'checkbox' ? el.checked : el.value; return; }
+  if (el.dataset?.studioMeasure) {
+    const id = el.dataset.studioMeasure;
+    state.draft.measures[id] = { value: el.value, status: 'entered' };
+    const out = document.getElementById('out-' + id);
+    if (out) out.textContent = `${el.value} cm`;
+    if (state.draft.keepMeasurements) rememberMeasurements();
+    save(); syncStudio3D();
+    return;
+  }
+  if (el.dataset?.studioLower) {
+    const id = el.dataset.studioLower;
+    studioState.lower[id] = el.value;
+    const out = document.getElementById('out-' + id);
+    if (out) out.textContent = `${el.value} cm`;
+    saveStudio(); syncStudio3D();
+    return;
+  }
+  if (typeof el.hasAttribute === 'function' && el.hasAttribute('data-studio-asymmetric')) {
+    state.draft.asymmetric = el.checked;
+    save();
+    if (studioState.step === 'setup') render(false);
+    else { refreshCabinePanel(); syncStudio3D(); }
+    return;
+  }
   if (el.dataset.bind) {
     state.draft[el.dataset.bind] = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.bind === 'color') { const field = document.getElementById('custom-color-field'); if (field) field.hidden = el.value !== 'Autre couleur'; }
@@ -559,14 +1504,161 @@ function updateInput(e) {
 }
 document.addEventListener('input', updateInput);
 // Select controls are handled on change to support native select behavior consistently.
-document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') updateInput(e); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'glb-file-input' && e.target.files?.[0] && studioInstance) {
+    const file = e.target.files[0];
+    try {
+      await studioInstance.loadGlbFromFile(file);
+      announce(`Modèle 3D ${file.name} chargé.`);
+    } catch {
+      showModal('<h2>Fichier 3D illisible</h2><p>Impossible de lire ce fichier. Vérifiez qu’il s’agit bien d’un export <strong>glTF 2.0 binaire (.glb)</strong> sans compression Draco.</p>');
+    }
+    e.target.value = '';
+    return;
+  }
+  if (e.target.tagName === 'SELECT') updateInput(e);
+});
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]'); if (!el) return;
   const action = el.dataset.action;
   if (action === 'about') showModal('<span class="eyebrow">L’atelier des possibles</span><h2>Bienvenue chez adonys.</h2><p>Ce prototype local permet d’essayer un parcours de boutique de chemises sur mesure, du catalogue à la commande.</p><p>Les prix sont fictifs. Il n’y a ni paiement, ni e-mail, ni envoi de mesures à un serveur. Le panier et la configuration restent dans la session de cet onglet.</p><p>Le logo et les couleurs proviennent de votre charte. Les polices Monea Alegante et Century Gothic sont intégrées au site et chargées localement.</p>');
   if (action === 'close-modal') dialog.close();
   if (action === 'reset') showModal('<h2>Repartir de zéro ?</h2><p>Le panier et la configuration de cet onglet seront effacés.</p><div class="modal-actions">' + button('Effacer la session', 'confirm-reset') + '</div>');
-  if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; order = null; customerDraft = {}; measureGroup = 0; rememberMeasurements(); advisorState.messages = []; advisorState.error = ''; saveAdvisor(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
+  if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; studioState = freshStudio(); studioPhotoCache.clear(); photoRenderState = { busy: false, isAiGenerated: false, provider: '', model: '', renderedParams: null, renderedSig: '', renderedSrcKey: '', imageSrc: '', error: '', needsConfig: false, token: photoRenderState.token + 1 }; order = null; customerDraft = {}; measureGroup = 0; rememberMeasurements(); advisorState.messages = []; advisorState.error = ''; saveAdvisor(); saveStudio(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
+  if (action === 'studio-render-mode') {
+    const nextRender = el.dataset.render === '3d' ? '3d' : 'studio';
+    studioState.renderMode = nextRender;
+    if (nextRender !== '3d' && studioState.tab === 'modele') studioState.tab = 'garde-robe';
+    saveStudio();
+    render(false);
+    announce(nextRender === '3d' ? 'Mode 3D interactif (Option A) activé.' : 'Mode Studio Photo photoréaliste (Option B) activé.');
+  }
+  if (action === 'studio-photo-zoom') {
+    const nextZoom = el.dataset.zoom || 'full';
+    studioState.photoZoom = nextZoom;
+    saveStudio();
+    main.querySelectorAll('[data-action="studio-photo-zoom"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === nextZoom)));
+    updatePhotoStudioStage();
+  }
+  if (action === 'studio-regenerate-photo') {
+    generateStudioPhotoAi();
+  }
+  if (action === 'studio-launch') {
+    studioState.step = 'viewer';
+    photoRenderState.error = '';
+    photoRenderState.needsConfig = false;
+    saveStudio();
+    render(true);
+    announce(studioState.renderMode === '3d' ? 'Simulation 3D générée.' : 'Cabine Studio Photo ouverte.');
+  }
+  if (action === 'studio-back-setup') {
+    studioState.step = 'setup';
+    saveStudio();
+    render(true);
+  }
+  if (action === 'studio-select-top') {
+    const id = el.dataset.id;
+    if (id) {
+      studioState.topId = id;
+      saveStudio();
+      if (studioState.step === 'setup') render(false);
+      else { refreshCabinePanel(); syncStudio3D({ garmentChanged: true }); }
+    }
+  }
+  if (action === 'studio-select-bottom') {
+    const id = el.dataset.id;
+    if (id) {
+      studioState.bottomId = id;
+      saveStudio();
+      if (studioState.step === 'setup') render(false);
+      else { refreshCabinePanel(); syncStudio3D({ garmentChanged: true }); }
+    }
+  }
+  if (action === 'studio-clear-glb') {
+    studioInstance?.clearCustomGlb();
+    announce('Retour au mannequin intégré.');
+  }
+  if (action === 'studio-mode') {
+    const nextMode = el.dataset.mode || 'both';
+    studioState.mode = nextMode;
+    saveStudio();
+    if (studioState.step === 'setup') {
+      render(false);
+    } else {
+      main.querySelectorAll('[data-action="studio-mode"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === nextMode)));
+      refreshCabinePanel(); syncStudio3D({ garmentChanged: true });
+      if (studioInstance) studioInstance.setView(nextMode === 'top' ? 'top' : nextMode === 'bottom' ? 'bottom' : 'three-quarter');
+    }
+    announce(`Affichage : ${nextMode === 'top' ? 'haut seul' : nextMode === 'bottom' ? 'bas seul' : 'haut et bas'}.`);
+  }
+  if (action === 'studio-tab') {
+    const nextTab = el.dataset.tab || 'garde-robe';
+    studioState.tab = nextTab;
+    saveStudio();
+    main.querySelectorAll('[data-action="studio-tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === nextTab)));
+    refreshCabinePanel();
+  }
+  if (action === 'studio-guides') {
+    studioState.showGuides = !studioState.showGuides;
+    el.setAttribute('aria-pressed', String(studioState.showGuides));
+    saveStudio(); syncStudio3D();
+  }
+  if (action === 'studio-rotate') {
+    studioState.autoRotate = !studioState.autoRotate;
+    el.setAttribute('aria-pressed', String(studioState.autoRotate));
+    saveStudio();
+    studioInstance?.setAutoRotate(studioState.autoRotate);
+  }
+  if (action === 'studio-view') {
+    studioState.autoRotate = false;
+    const rotBtn = main.querySelector('[data-action="studio-rotate"]');
+    if (rotBtn) rotBtn.setAttribute('aria-pressed', 'false');
+    studioInstance?.setView(el.dataset.view || 'three-quarter');
+  }
+  if (action === 'studio-shirt') {
+    const k = el.dataset.key, v = el.dataset.value;
+    if (k && v) {
+      state.draft[k] = v;
+      save();
+      if (studioState.step === 'setup') render(false);
+      else { refreshCabinePanel(); syncStudio3D(); }
+    }
+  }
+  if (action === 'studio-pants') {
+    const k = el.dataset.key, v = el.dataset.value;
+    if (k && v) {
+      studioState.pants[k] = v;
+      saveStudio();
+      if (studioState.step === 'setup') render(false);
+      else { refreshCabinePanel(); syncStudio3D(); }
+    }
+  }
+  if (action === 'studio-preset') {
+    const preset = STUDIO_PRESETS.find(p => p.id === el.dataset.preset);
+    if (preset) {
+      state.draft.asymmetric = Boolean(preset.asymmetric);
+      state.draft.measures = {};
+      for (const [k, v] of Object.entries(preset.measures)) {
+        state.draft.measures[k] = { value: String(v), status: 'entered' };
+      }
+      studioState.lower = { inseam: String(preset.lower.inseam), thigh: String(preset.lower.thigh), calf: String(preset.lower.calf) };
+      if (state.draft.keepMeasurements) rememberMeasurements();
+      save(); saveStudio();
+      if (studioState.step === 'setup') render(false);
+      else { refreshCabinePanel(); syncStudio3D(); }
+      announce(`Silhouette de démonstration appliquée : ${preset.label}.`);
+    }
+  }
+  if (action === 'studio-reset-measures') {
+    state.draft.measures = {};
+    state.draft.asymmetric = false;
+    studioState.lower = { inseam: '', thigh: '', calf: '' };
+    if (state.draft.keepMeasurements) rememberMeasurements();
+    save(); saveStudio();
+    if (studioState.step === 'setup') render(false);
+    else { refreshCabinePanel(); syncStudio3D(); }
+    announce('Mensurations réinitialisées aux valeurs par défaut.');
+  }
   if (action === 'advisor-clear') { advisorState.messages = []; advisorState.error = ''; advisorState.speaking = false; saveAdvisor(); refreshAdvisorFeed(); announce('Nouvelle conversation prête.'); }
   if (action === 'advisor-prompt') { sendAdvisorMessage(el.dataset.prompt || ''); }
   if (action === 'advisor-persona') {

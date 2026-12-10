@@ -2,6 +2,10 @@ name = "adonys-conseiller-ia"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[ai]
+binding = "AI"
+
 [vars]
 GEMINI_MODEL = "gemini-2.5-flash"
+CF_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 ALLOWED_ORIGINS = "https://louisgastineau.github.io,http://localhost:5173,http://127.0.0.1:5173"

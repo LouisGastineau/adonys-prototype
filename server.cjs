@@ -4,19 +4,25 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { askGeminiBrain, DEFAULT_MODEL } = require('./assistant/brain.cjs');
+const { getStudioProviderStatus, generateStudioImage } = require('./assistant/studio-generator.cjs');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
-const files = new Set(['/assets/chemise-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4', '/assets/assistant/conseiller.png', '/assets/assistant/conseillere.png']);
+const files = new Set(['/assets/chemise-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/cabine3d/studio.js', '/cabine3d/three.module.min.js', '/cabine3d/GLTFLoader.js', '/cabine3d/BufferGeometryUtils.js', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4', '/assets/assistant/conseiller.png', '/assets/assistant/conseillere.png']);
 const MAX_BODY_BYTES = 24 * 1024;
+const MAX_STUDIO_BODY_BYTES = 1200 * 1024;
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_MAX_REQUESTS = 40;
+const STUDIO_RATE_WINDOW_MS = 10 * 60 * 1000;
+const STUDIO_RATE_MAX_REQUESTS = 15;
 const ipBuckets = new Map();
+const studioIpBuckets = new Map();
 
-// Charge un éventuel fichier .env local sans écraser les variables déjà définies
-function loadLocalEnv() {
+// Lit le fichier .env local (rechargé à chaud pour la Cabine Studio IA sans redémarrer)
+function parseLocalEnvFile() {
   const envPath = path.join(root, '.env');
-  if (!fs.existsSync(envPath)) return;
+  const parsed = {};
+  if (!fs.existsSync(envPath)) return parsed;
   for (const rawLine of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
@@ -27,10 +33,16 @@ function loadLocalEnv() {
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1);
     }
-    if (!(key in process.env)) process.env[key] = val;
+    if (val) parsed[key] = val;
   }
+  return parsed;
 }
-loadLocalEnv();
+function getRuntimeEnv() {
+  return { ...parseLocalEnvFile(), ...Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== undefined && v !== '')) };
+}
+for (const [k, v] of Object.entries(parseLocalEnvFile())) {
+  if (!(k in process.env)) process.env[k] = v;
+}
 
 function loadKnowledgeModules() {
   const dir = path.join(root, 'assistant', 'knowledge');
@@ -42,15 +54,15 @@ function loadKnowledgeModules() {
   return map;
 }
 
-function isRateLimited(ip) {
+function isRateLimited(ip, buckets = ipBuckets, windowMs = RATE_WINDOW_MS, maxReq = RATE_MAX_REQUESTS) {
   const now = Date.now();
-  const list = (ipBuckets.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
-  if (list.length >= RATE_MAX_REQUESTS) {
-    ipBuckets.set(ip, list);
+  const list = (buckets.get(ip) || []).filter(t => now - t < windowMs);
+  if (list.length >= maxReq) {
+    buckets.set(ip, list);
     return true;
   }
   list.push(now);
-  ipBuckets.set(ip, list);
+  buckets.set(ip, list);
   return false;
 }
 
@@ -64,13 +76,13 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     let total = 0;
     const chunks = [];
     req.on('data', chunk => {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBytes) {
         reject(Object.assign(new Error('TOO_LARGE'), { status: 413 }));
         req.destroy();
         return;
@@ -94,6 +106,18 @@ for (const name of fs.readdirSync(path.join(root, 'assets', 'banque'))) {
 for (const name of fs.readdirSync(path.join(root, 'assets', 'fonts'))) {
   if (/^[a-z-]+\.(ttf|otf)$/.test(name)) files.add('/assets/fonts/' + name);
 }
+const cabineAssetsDir = path.join(root, 'assets', 'cabine');
+if (fs.existsSync(cabineAssetsDir)) {
+  for (const name of fs.readdirSync(cabineAssetsDir)) {
+    if (/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(name)) files.add('/assets/cabine/' + name);
+  }
+}
+const cabineStudioDir = path.join(root, 'assets', 'cabine', 'studio');
+if (fs.existsSync(cabineStudioDir)) {
+  for (const name of fs.readdirSync(cabineStudioDir)) {
+    if (/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(name)) files.add('/assets/cabine/studio/' + name);
+  }
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -101,6 +125,9 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
   '.mp4': 'video/mp4',
   '.ttf': 'font/ttf',
   '.otf': 'font/otf'
@@ -161,12 +188,57 @@ http.createServer(async (req, res) => {
     }
   }
 
+  // Endpoint de statut du moteur Studio Photo IA (Option B — Cloudflare Workers AI)
+  if (url === '/api/studio-health' && req.method === 'GET') {
+    const status = getStudioProviderStatus(getRuntimeEnv());
+    return sendJson(res, 200, { ok: true, ...status });
+  }
+
+  // Endpoint de génération d'image Studio Photo IA à la demande aux mensurations
+  if (url === '/api/studio-generate' && req.method === 'POST') {
+    const ip = req.socket?.remoteAddress || '127.0.0.1';
+    if (isRateLimited(ip, studioIpBuckets, STUDIO_RATE_WINDOW_MS, STUDIO_RATE_MAX_REQUESTS)) {
+      return sendJson(res, 429, { error: 'Trop de générations d’images en quelques minutes. Patientez un instant.' });
+    }
+    let body;
+    try {
+      body = await readJsonBody(req, MAX_STUDIO_BODY_BYTES);
+    } catch (err) {
+      return sendJson(res, err.status || 400, { error: err.status === 413 ? 'Requête trop volumineuse.' : 'Format JSON invalide.' });
+    }
+    try {
+      const result = await generateStudioImage({ rootDir: root, payload: body, env: getRuntimeEnv() });
+      return sendJson(res, 200, result);
+    } catch (err) {
+      if (err.code === 'API_NOT_CONFIGURED') {
+        return sendJson(res, 503, {
+          code: 'API_NOT_CONFIGURED',
+          error: 'Cloudflare Workers AI non configuré en local (.env).'
+        });
+      }
+      console.error('[Studio IA]', err.message, err.detail || '');
+      if (err.code === 'INVALID_API_KEY' || err.status === 401) {
+        return sendJson(res, 401, {
+          error: 'Identifiants Cloudflare invalides (vérifiez CF_ACCOUNT_ID, CF_API_TOKEN et la permission « Workers AI » dans .env).'
+        });
+      }
+      if (err.status === 400) return sendJson(res, 400, { error: 'Paramètres de mensurations invalides.' });
+      if (err.status === 429) {
+        return sendJson(res, 429, {
+          error: 'Quota gratuit Cloudflare Workers AI (10 000 Neurons/jour) atteint pour aujourd’hui. Réinitialisation à minuit UTC.'
+        });
+      }
+      return sendJson(res, 502, { error: 'La génération d’image IA a échoué pour le moment.' });
+    }
+  }
+
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(405);
     return res.end();
   }
   if (url === '/') url = '/index.html';
-  if (!files.has(url)) {
+  const isGlbModel = /^\/cabine3d\/models\/[a-zA-Z0-9._-]+\.(glb|gltf)$/.test(url);
+  if (!files.has(url) && !isGlbModel) {
     res.writeHead(404);
     return res.end('Introuvable');
   }
