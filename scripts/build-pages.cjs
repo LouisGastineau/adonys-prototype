@@ -7,7 +7,7 @@ if (path.dirname(output) !== root) throw new Error('Invalid output directory');
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 const scanPages = ['index.html', 'styles.css', 'app.js', 'cabine3d/studio.js'];
-const vendorFiles = ['cabine3d/three.module.min.js', 'cabine3d/GLTFLoader.js', 'cabine3d/BufferGeometryUtils.js', 'cabine3d/THREE-LICENSE.txt'];
+const vendorFiles = ['favicon.ico', 'cabine3d/three.module.min.js', 'cabine3d/GLTFLoader.js', 'cabine3d/BufferGeometryUtils.js', 'cabine3d/THREE-LICENSE.txt'];
 const pages = [...scanPages, ...vendorFiles];
 const assets = new Set(['assets/PHOTO-CREDIT.txt', 'assets/banque/Video Project 1.mp4']);
 const modelsDir = path.join(root, 'cabine3d', 'models');
