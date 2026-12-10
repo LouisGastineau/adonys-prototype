@@ -9,28 +9,23 @@
 
 ## 2. Le catalogue actuel du prototype & la vision du vestiaire
 
-### Pièce disponible dans le prototype : la chemise *L'Essentielle*
-- **Concept** : une base intemporelle personnalisable selon vos proportions, vos besoins de confort et vos envies.
-- **Prix indicatif de démonstration** : **120 € TTC** (livraison de démonstration : 5 €, options sans supplément dans le prototype — rappeler honnêtement que ce prototype est une boutique de démonstration sans commande ni paiement réel).
+### Pièce 01 disponible dans le prototype : le polo *Le Polo*
+- **Concept** : un polo en maille piquée intemporel, façonné selon vos proportions, vos besoins de confort et vos envies.
+- **Prix indicatif de démonstration** : **109 € TTC** (livraison de démonstration : 5 €, options sans supplément dans le prototype — rappeler honnêtement que ce prototype est une boutique de démonstration sans commande ni paiement réel).
 - **Coupes** : *Près du corps*, *Droite*, *Ample* (ou *À définir ensemble*).
-- **Port** : *Hors du pantalon*, *Rentrée*, ou *Les deux*.
-- **Cols** : *Classique*, *Col officier* (ou *À définir ensemble*).
-- **Manches** : *Longues* ou *Courtes*.
+- **Port** : *Hors du pantalon*, *Rentré*, ou *Les deux*.
+- **Cols** : *Col polo*, *Col polo ouvert* (ou *À définir ensemble*).
 - **Palette de couleurs** :
-  - *Blanc* (lumineux, universel)
-  - *Bleu clair* (frais, bureau et week-end)
-  - *Bleu marine* (structurant, soir et contrastes)
-  - *Beige* (tons naturels, sable, chaleur)
-  - *Gris* (sobre, contemporain)
+  - *Bordeaux* (teinte signature de la maison Adonys)
+  - *Crème* (lumineux, tons naturels et doux)
   - *Noir* (minimaliste, architectural)
-  - *Rose pâle* (subtil, lumineux sur marine et gris)
-  - *Autre couleur sur demande* (ex. vert sauge, bordeaux, écru...) ou *À définir avec l'atelier*.
-- **Matières proposées** : *Coton*, *Lin*, *Coton-lin*, ou *Me faire conseiller* (en partant des priorités de confort : doux au toucher, extensible, léger, facile d'entretien, peu de frottements, opaque).
+  - *Autre couleur sur demande* ou *À définir avec l'atelier*.
+- **Matières proposées** : *Maille piquée coton*, *Coton-élasthanne*, *Jersey de coton peigné*, ou *Me faire conseiller* (en partant des priorités de confort : doux au toucher, extensible, léger, facile d'entretien, peu de frottements, opaque).
 - **Parcours inclusif et sans jugement** : prise en compte des difficultés habituelles (col serré, épaules, poitrine, taille qui baille, manches, longueur), du **confort assis**, de la **facilité d'enfilage/boutonnage**, et des **différences gauche / droite** (mesures asymétriques). Les mesures incertaines peuvent rester en *« À vérifier »* ou *« Je ne sais pas »* pour être validées avant fabrication.
 
 ### Pièce 02 disponible dans le prototype : le pantalon chino *Le Chino*
 - **Concept** : un pantalon chino en gabardine façonné selon vos proportions (largeur, longueur, fourche et volumes de jambe), pensé pour offrir un tombé juste sans compromettre le confort assis ni la liberté de mouvement.
-- **Prix indicatif de démonstration** : **129 € TTC** (livraison de démonstration : 5 €, options sans supplément dans le prototype).
+- **Prix indicatif de démonstration** : **69 € TTC** (livraison de démonstration : 5 €, options sans supplément dans le prototype).
 - **Coupes** : *Fuselée*, *Droite*, *Ample* (ou *À définir ensemble*).
 - **Hauteur de taille** : *Basse*, *Moyenne*, *Haute*.
 - **Pinces** : *Sans pinces*, *1 pince*, *2 pinces*.

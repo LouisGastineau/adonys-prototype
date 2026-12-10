@@ -98,12 +98,26 @@ const ASSISTANT = {
 const ADVISOR_STARTERS = [
   'J’ai un pantalon bleu marine : comment l’associer ?',
   'Épaules larges ou taille fine : quelle coupe choisir ?',
-  'Quelle coupe et quelle couleur de chino pour aller avec une chemise blanche ?',
+  'Quelle coupe et quelle couleur de chino pour aller avec un polo crème ?',
   'Comment adapter une pièce pour le confort assis ou une asymétrie ?'
 ];
-const PRICE = 120;
+const PRICE = 109;
 const SHIPPING = 5;
-const COLORS = [['Blanc', '#f7f5ef'], ['Bleu clair', '#b8d5ec'], ['Bleu marine', '#26364d'], ['Beige', '#ddc8a4'], ['Gris', '#a9aaac'], ['Noir', '#292929'], ['Rose pâle', '#e8c1cb'], ['Bordeaux', '#561c24']];
+const COLORS = [['Bordeaux', '#561c24'], ['Crème', '#f2ead9'], ['Noir', '#1f1f21']];
+const POLO_GALLERY = {
+  'Bordeaux': [
+    { label: 'Vue principale', src: 'assets/banque/polo%20bordeau/polo%206.jpg', alt: 'Polo sur mesure Le Polo coloris bordeaux, vue principale' },
+    { label: 'Détail col', src: 'assets/banque/polo%20bordeau/polo%207.jpg', alt: 'Détail du col, patte de boutonnage et étiquette Adonys du Polo bordeaux' }
+  ],
+  'Crème': [
+    { label: 'Vue principale', src: 'assets/banque/polo%20creme/polo%202.jpg', alt: 'Polo sur mesure Le Polo coloris crème, vue principale' },
+    { label: 'Détail col', src: 'assets/banque/polo%20creme/polo%201.jpg', alt: 'Détail du col, patte de boutonnage et étiquette Adonys du Polo crème' }
+  ],
+  'Noir': [
+    { label: 'Vue principale', src: 'assets/banque/polo%20noir/polo%204.jpg', alt: 'Polo sur mesure Le Polo coloris noir, vue principale' },
+    { label: 'Détail col', src: 'assets/banque/polo%20noir/polo%203.jpg', alt: 'Détail du col, patte de boutonnage et étiquette Adonys du Polo noir' }
+  ]
+};
 const CHINO_COLORS = [['Crème', '#dfd4be'], ['Bleu marine', '#1b2438'], ['Noir', '#1f1f21']];
 const CHINO_GALLERY = {
   'Crème': [
@@ -122,15 +136,15 @@ const CHINO_GALLERY = {
     { label: 'Détail', src: 'assets/banque/chino%20noir/8.jpg', alt: 'Détail de la taille, poche et étiquette Adonys du Chino noir' }
   ]
 };
-const MATERIALS = [['Coton', 'Un toucher à comparer sur échantillon.', 'cotton'], ['Lin', 'Un aspect texturé à découvrir au toucher.', 'linen'], ['Coton-lin', 'Une composition à préciser avec l’atelier.', 'blend'], ['Me faire conseiller', 'Partons de vos besoins de confort.', '']];
+const MATERIALS = [['Maille piquée coton', 'Respirante et structurée, tenue impeccable.', 'cotton'], ['Coton-élasthanne', 'Souple et douce pour bouger librement.', 'blend'], ['Jersey de coton peigné', 'Un toucher lisse et léger, seconde peau.', 'linen'], ['Me faire conseiller', 'Partons de vos besoins de confort.', '']];
 const CHINO_MATERIALS = [['Gabardine de coton', 'Une tenue nette et structurée, trois saisons.', 'cotton'], ['Twill coton-élasthanne', 'Un soupçon d’élasticité pour bouger librement.', 'blend'], ['Coton-lin', 'Une toile légère et respirante aux beaux jours.', 'linen'], ['Me faire conseiller', 'Partons de vos besoins de confort.', '']];
-const NEEDS = ['Col trop serré', 'Épaules mal ajustées', 'Poitrine trop serrée', 'Tissu qui baille à la taille', 'Manches trop longues ou courtes', 'Longueur de chemise inadaptée'];
+const NEEDS = ['Col trop serré', 'Épaules mal ajustées', 'Poitrine trop serrée', 'Tissu qui baille à la taille', 'Manches trop longues ou courtes', 'Longueur de polo inadaptée'];
 const CHINO_NEEDS = ['Taille qui serre ou qui baille', 'Cuisses trop étroites', 'Longueur de jambe inadaptée', 'Entrejambe qui tire en marchant', 'Genoux ou mollets trop serrés', 'Hauteur de taille inconfortable'];
 const COMFORT = ['Doux au toucher', 'Extensible', 'Léger', 'Facile d’entretien', 'Peu de frottements', 'Opaque'];
 const CHINO_COMFORT = ['Doux au toucher', 'Extensible', 'Respirant', 'Tenue impeccable', 'Peu de frottements', 'Infroissable'];
 const GROUPS = [
   [['neck', 'Tour de cou', 'Autour de la base du cou, sans serrer.'], ['chest', 'Tour de poitrine', 'Autour de la partie la plus forte de la poitrine ; gardez le ruban horizontal.'], ['waist', 'Tour de taille', 'Au creux naturel de la taille, sans rentrer le ventre.'], ['abdomen', 'Tour de ventre', 'Autour de la partie la plus forte du ventre.'], ['hips', 'Tour de bassin', 'Autour de la partie la plus forte du bassin.']],
-  [['stature', 'Stature', 'Votre hauteur totale, sans chaussures.'], ['shoulders', 'Largeur d’épaules', 'Entre les extrémités des épaules, dans le dos ; faites-vous aider.'], ['back', 'Longueur dos jusqu’à la taille', 'De la base du cou dans le dos jusqu’à la taille naturelle.'], ['front', 'Longueur devant jusqu’à la taille', 'Du point haut de l’épaule, à la base du cou, jusqu’à la taille, en passant sur la poitrine.'], ['shirt', 'Longueur souhaitée de chemise', 'De la base du cou dans le dos jusqu’au bas souhaité. À confirmer selon la façon de la porter.']],
+  [['stature', 'Stature', 'Votre hauteur totale, sans chaussures.'], ['shoulders', 'Largeur d’épaules', 'Entre les extrémités des épaules, dans le dos ; faites-vous aider.'], ['back', 'Longueur dos jusqu’à la taille', 'De la base du cou dans le dos jusqu’à la taille naturelle.'], ['front', 'Longueur devant jusqu’à la taille', 'Du point haut de l’épaule, à la base du cou, jusqu’à la taille, en passant sur la poitrine.'], ['shirt', 'Longueur souhaitée de polo', 'De la base du cou dans le dos jusqu’au bas souhaité. À confirmer selon la façon de le porter.']],
   [['arm', 'Longueur de bras', 'De l’extrémité de l’épaule au poignet, bras légèrement fléchi.'], ['biceps', 'Tour de bras', 'Autour de la partie la plus forte du haut du bras, sans serrer.'], ['wrist', 'Tour de poignet', 'Autour du poignet, sans ajouter vous-même d’aisance.']]
 ];
 const CHINO_GROUPS = [
@@ -148,37 +162,38 @@ const MEASURE_RANGES = {
 };
 const GROUP_NAMES = ['Tours du corps', 'Épaules et longueurs', 'Bras et poignets'];
 const PRODUCTS = {
-  chemise: {
-    id: 'chemise',
+  polo: {
+    id: 'polo',
     route: 'produit',
     eyebrow: 'La première pièce / 01',
-    category: 'Chemise sur mesure',
-    breadcrumb: 'Chemises',
-    name: 'L’Essentielle',
-    possessive: 'Votre Essentielle',
-    articleLabel: 'chemise',
-    editLabel: 'Modifier ma chemise',
-    startCta: 'Personnaliser ma chemise',
-    verifyCta: 'Vérifier ma chemise →',
+    category: 'Polo sur mesure',
+    breadcrumb: 'Polos',
+    name: 'Le Polo',
+    possessive: 'Votre Polo',
+    articleLabel: 'polo',
+    editLabel: 'Modifier mon polo',
+    startCta: 'Personnaliser mon polo',
+    verifyCta: 'Vérifier mon polo →',
     price: PRICE,
-    image: 'assets/chemise-photo.jpg',
-    imageAlt: 'Chemise sur mesure L’Essentielle en popeline écrue',
-    tagline: 'Une base intemporelle.<br>Une coupe à faire vôtre.',
-    description: 'Une chemise à partir d’un modèle, façonnée selon vos proportions. Vous choisissez les détails ; votre silhouette donne la mesure.',
-    tags: ['Adaptée à vos mesures', '8 couleurs indicatives', 'Accompagnement possible'],
-    customDetails: 'Coupe, col, longueur des manches, couleur et matière. Vous pouvez aussi préciser vos priorités de confort, la posture assise et vos difficultés avec les tailles standards.',
-    needsQuestion: 'Qu’est-ce qui ne vous convient généralement pas dans les chemises que vous essayez ?',
+    image: 'assets/banque/polo%20bordeau/polo%206.jpg',
+    imageAlt: 'Polo sur mesure Le Polo coloris bordeaux',
+    gallery: POLO_GALLERY,
+    tagline: 'Une maille intemporelle.<br>Une coupe à faire vôtre.',
+    description: 'Un polo en maille piquée, façonné selon vos proportions. Coupe, col, couleur et matière s’adaptent à votre silhouette.',
+    tags: ['Adapté à vos mesures', '3 couleurs proposées', 'Accompagnement possible'],
+    customDetails: 'Coupe, port, col polo, couleur et matière, avec prise en compte du confort assis et des asymétries.',
+    needsQuestion: 'Qu’est-ce qui ne vous convient généralement pas dans les polos que vous essayez ?',
     needs: NEEDS,
     needsPlaceholder: 'Ex. : plus d’aisance quand je tends les bras, une manche plus courte…',
-    fasteningLabel: 'Facilité à enfiler ou à fermer la chemise',
+    fasteningLabel: 'Facilité à enfiler ou à fermer le polo',
     colors: COLORS,
     materials: MATERIALS,
     comfort: COMFORT,
-    fabricPlaceholder: 'Ex. : tissus rêches, étiquettes dans le cou…',
+    fabricPlaceholder: 'Ex. : mailles rêches, étiquettes dans le cou…',
     groupNames: GROUP_NAMES,
     asymmetricGroupLabel: 'groupe 3 (Bras et poignets)',
-    measureNote: 'Centimètres · mesures du corps, sauf longueur souhaitée de chemise.',
-    defaults: { fit: 'Droite', wearing: 'Hors du pantalon', collar: 'Classique', sleeves: 'Longues', color: 'Bleu clair', material: 'Coton' }
+    measureNote: 'Centimètres · mesures du corps, sauf longueur souhaitée de polo.',
+    defaults: { fit: 'Droite', wearing: 'Hors du pantalon', collar: 'Col polo', sleeves: 'Longues', color: 'Bordeaux', material: 'Maille piquée coton' }
   },
   chino: {
     id: 'chino',
@@ -192,7 +207,7 @@ const PRODUCTS = {
     editLabel: 'Modifier mon chino',
     startCta: 'Personnaliser mon chino',
     verifyCta: 'Vérifier mon chino →',
-    price: 129,
+    price: 69,
     image: 'assets/banque/chino%20creme/4.jpg',
     imageAlt: 'Pantalon chino sur mesure Le Chino coloris crème',
     gallery: CHINO_GALLERY,
@@ -210,12 +225,12 @@ const PRODUCTS = {
     fabricPlaceholder: 'Ex. : toiles trop rigides, coutures épaisses à la taille…',
     groupNames: ['Taille et bassin', 'Longueurs et fourche', 'Volumes de jambe'],
     asymmetricGroupLabel: 'groupe 3 (Volumes de jambe)',
-    measureNote: 'Centimètres · vos mesures de taille, bassin et stature sont partagées automatiquement avec la chemise.',
+    measureNote: 'Centimètres · vos mesures de taille, bassin et stature sont partagées automatiquement avec le polo.',
     defaults: { fit: 'Droite', rise: 'Moyenne', pleats: 'Sans pinces', hem: 'Ourlet simple', color: 'Crème', material: 'Gabardine de coton' }
   }
 };
-const PRODUCT_LIST = [PRODUCTS.chemise, PRODUCTS.chino];
-const productOf = c => PRODUCTS[c?.productId] || PRODUCTS.chemise;
+const PRODUCT_LIST = [PRODUCTS.polo, PRODUCTS.chino];
+const productOf = c => PRODUCTS[c?.productId] || PRODUCTS.polo;
 const formatCollar = collar => /^col\b/i.test(String(collar || '')) ? String(collar).toLowerCase() : `col ${String(collar || '').toLowerCase()}`;
 function rangeProgress(value, min, max) {
   return Math.max(0, Math.min(100, (Number(value) - Number(min)) / (Number(max) - Number(min)) * 100));
@@ -236,11 +251,11 @@ function rememberMeasurements() {
     else localStorage.removeItem(MEASUREMENTS_KEY);
   } catch { announce('Impossible de conserver ou d’effacer les mesures dans ce navigateur.'); }
 }
-const fresh = (productId = 'chemise') => {
-  const prod = PRODUCTS[productId] || PRODUCTS.chemise;
+const fresh = (productId = 'polo') => {
+  const prod = PRODUCTS[productId] || PRODUCTS.polo;
   return { productId: prod.id, needs: [], needsNote: '', asymmetric: false, seated: false, fastening: false, fit: prod.defaults.fit, wearing: prod.defaults.wearing || '', collar: prod.defaults.collar || '', sleeves: prod.defaults.sleeves || '', rise: prod.defaults.rise || '', pleats: prod.defaults.pleats || '', hem: prod.defaults.hem || '', color: prod.defaults.color, customColor: '', material: prod.defaults.material, comfort: [], fabricNote: '', measures: {}, shareMeasurements: false, keepMeasurements: false, help: false };
 };
-const freshWithRemembered = (productId = 'chemise') => {
+const freshWithRemembered = (productId = 'polo') => {
   const next = fresh(productId);
   const remembered = loadRememberedMeasurements();
   if (remembered) {
@@ -254,7 +269,7 @@ let order = null;
 let customerDraft = {};
 let measureGroup = 0;
 let lastConfigRoute = '';
-let productViewState = { chinoColor: 'Crème' };
+let productViewState = { polo: 'Bordeaux', chino: 'Crème' };
 let lightboxState = { open: false, items: [], index: 0, title: '' };
 let storageWorks = true;
 let advisorState = {
@@ -279,12 +294,17 @@ const activePersona = () => ASSISTANT.personas[advisorState.persona] || ASSISTAN
 try {
   const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
   if (saved?.version === 1 && Array.isArray(saved.cart)) {
-    const savedId = saved.draft?.productId === 'chino' ? 'chino' : 'chemise';
-    const normalizeColor = cfg => {
+    const savedId = saved.draft?.productId === 'chino' ? 'chino' : 'polo';
+    const normalizeConfig = cfg => {
       if (cfg.productId === 'chino' && (cfg.color === 'Beige sable' || cfg.color === 'Écru')) return { ...cfg, color: 'Crème' };
+      if (cfg.productId === 'polo') {
+        const next = { ...cfg, sleeves: 'Longues' };
+        if (!POLO_GALLERY[next.color] && next.color !== 'Autre couleur' && next.color !== 'À définir avec l’atelier') next.color = 'Bordeaux';
+        return next;
+      }
       return cfg;
     };
-    state = { draft: normalizeColor({ ...fresh(savedId), ...saved.draft, productId: savedId }), cart: saved.cart.filter(x => x && typeof x.id === 'string' && x.config?.measures).map(x => ({ ...x, config: normalizeColor({ ...fresh(x.config.productId), ...x.config, productId: x.config.productId === 'chino' ? 'chino' : 'chemise' }) })), editingId: saved.editingId || null };
+    state = { draft: normalizeConfig({ ...fresh(savedId), ...saved.draft, productId: savedId }), cart: saved.cart.filter(x => x && typeof x.id === 'string' && x.config?.measures).map(x => ({ ...x, config: normalizeConfig({ ...fresh(x.config.productId), ...x.config, productId: x.config.productId === 'chino' ? 'chino' : 'polo' }) })), editingId: saved.editingId || null };
     for (const key of ['needs', 'comfort']) if (!Array.isArray(state.draft[key])) state.draft[key] = [];
     if (!state.draft.measures || typeof state.draft.measures !== 'object') state.draft.measures = {};
     if (!state.cart.some(x => x.id === state.editingId)) state.editingId = null;
@@ -369,7 +389,7 @@ function adaptiveContextNotice(c, step) {
   const notes = [];
   if (c.seated) {
     notes.push(step === 'coupe'
-      ? (c.productId === 'chino' ? 'Confort assis activé : aisance supplémentaire prévue à la taille, aux cuisses et à la fourche.' : 'Confort assis activé : aisance prévue au ventre et bas de chemise pensé pour ne pas tirer.')
+      ? (c.productId === 'chino' ? 'Confort assis activé : aisance supplémentaire prévue à la taille, aux cuisses et à la fourche.' : 'Confort assis activé : aisance prévue au ventre et bas de polo pensé pour ne pas tirer.')
       : 'Confort assis activé : privilégiez une matière souple ou légèrement extensible.');
   }
   if (c.fastening) {
@@ -387,7 +407,7 @@ function previewSummaryHtml(c) {
   if (prod.id === 'chino') {
     return `${esc(c.fit)} · taille ${esc(String(c.rise).toLowerCase())}<br>${swatch}${esc(colorName(c))} · ${esc(c.material)}<br>${esc(c.pleats)} · ${esc(c.hem)}`;
   }
-  return `${esc(c.fit)} · ${esc(c.collar)}<br>${swatch}${esc(colorName(c))} · ${esc(c.material)}<br>Manches ${esc(String(c.sleeves).toLowerCase())}`;
+  return `${esc(c.fit)} · ${esc(c.collar)}<br>${swatch}${esc(colorName(c))} · ${esc(c.material)}<br>${esc(c.wearing)}`;
 }
 function preview() {
   const c = state.draft, prod = productOf(c);
@@ -410,22 +430,22 @@ function catalog() {
       : '';
     return `<article class="editorial-card"><div class="editorial-card-media"><a href="#${prod.route}" class="editorial-card-link" aria-label="Découvrir ${esc(prod.name)} (${esc(prod.category)})">${shirt({ productId: prod.id }, true)}</a>${idx === 0 ? '<span class="editorial-card-badge">Signature</span>' : ''}<button type="button" class="editorial-card-plus" data-action="start" data-product="${prod.id}" aria-label="${esc(prod.startCta)}"><span aria-hidden="true">+</span></button></div><a href="#${prod.route}" class="editorial-card-meta"><span class="editorial-card-top"><h3>${esc(prod.name)}</h3><span class="editorial-card-price">${eur(prod.price)}</span></span><span class="editorial-card-sub">${esc(prod.category)}</span>${swatches}</a></article>`;
   }).join('');
-  return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Une garde-robe<br><em>à votre mesure.</em></h1><p>Adonys, devenez le vôtre.</p><div class="hero-actions">${link('Découvrir l’Essentielle <span class="arrow" aria-hidden="true">↗</span>', 'produit')}<a class="hero-secondary-link" href="#produit-chino">Découvrir Le Chino →</a></div><div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/inspirations/inspiration-01-col-officier.jpg" alt="Inspiration de silhouette : chemise col officier bleu clair et pantalon ample anthracite"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
+  return `<section class="hero"><div class="hero-copy"><span class="eyebrow">Le vestiaire Adonys</span><h1>Une garde-robe<br><em>à votre mesure.</em></h1><p>Adonys, devenez le vôtre.</p><div class="hero-actions">${link('Découvrir notre collection <span class="arrow" aria-hidden="true">→</span>', 'collection')}<a class="hero-secondary-link" href="#cabine">Essayer les vêtements dans la cabine <span class="arrow" aria-hidden="true">→</span></a></div><div class="hero-note">Collection 01 / Le sur-mesure</div></div><div class="hero-art"><img class="campaign-photo" src="assets/inspirations/inspiration-01-col-officier.jpg" alt="Inspiration de silhouette : chemise col officier bleu clair et pantalon ample anthracite"><div class="art-caption"><span>Éditorial / 01</span><span>Inspiration de style</span></div></div></section>
   <section id="collection" tabindex="-1" class="container section-space"><div class="section-heading collection-heading"><div><span class="eyebrow collection-eyebrow">Collection 01</span><h2>Les essentiels</h2></div><p class="collection-count"><strong>${countLabel}</strong> pièces à découvrir</p></div><div class="collection-catalog editorial-catalog">${productCards}</div><div class="principles principles-row">${[['01', 'Un modèle, votre interprétation.', 'Coupe, détails, tissu et couleur : composez la pièce qui vous ressemble.'], ['02', 'Vos proportions, sans compromis.', 'Préparez vos mesures, y compris les différences gauche/droite et le confort en position assise.'], ['03', 'Un accompagnement si nécessaire.', 'Les points incertains sont identifiés avant fabrication, avec notre conseiller personnel à portée de main.']].map(([n, title, p]) => `<div class="principle"><span aria-hidden="true">${n}</span><div><h3>${title}</h3><p>${p}</p></div></div>`).join('')}</div></section><section class="style-stories container section-space"><div class="section-heading"><div><span class="eyebrow">Les inspirations de la maison</span><h2>Une allure pour chaque silhouette.</h2></div><p>Des silhouettes plurielles, des volumes libres et des associations de couleurs pour imaginer votre vestiaire. Visuels d’inspiration, hors catalogue.</p></div><div class="story-grid story-grid-7"><figure><img loading="lazy" src="assets/banque/2556462e0029f2405a320b053091c358.jpg" alt="Silhouette dans des tons bruns, chemise et cravate sous une veste"><figcaption>01 / Les tons de terre</figcaption></figure><figure><img loading="lazy" style="object-position:center 15%" src="assets/inspirations/inspiration-01-col-officier.jpg" alt="Homme senior en chemise col officier bleu clair et pantalon ample gris anthracite"><figcaption>02 / Le col officier fluide</figcaption></figure><figure><img loading="lazy" style="object-position:center 12%" src="assets/inspirations/inspiration-02-fauteuil-sable.webp" alt="Homme en fauteuil roulant portant un costume rayé beige sable"><figcaption>03 / L’allure sable</figcaption></figure><figure><img loading="lazy" src="assets/banque/52ffc1807edcc178cf5148effaf99c4a.jpg" alt="Détail d’une chemise blanche avec un cardigan bordeaux et un pantalon gris"><figcaption>04 / Le bordeaux en signature</figcaption></figure><figure><img loading="lazy" style="object-position:center 10%" src="assets/inspirations/inspiration-04-blouson-sable.jpg" alt="Homme portant un blouson beige sable, une chemise blanche et un pantalon ample à carreaux"><figcaption>05 / Le tombé architectural</figcaption></figure><figure><img loading="lazy" src="assets/banque/f2e9d7932e76c00dbb83b0a0f375dc83.jpg" alt="Silhouette en maille écrue et pantalon brun"><figcaption>06 / Les nuances naturelles</figcaption></figure><figure><img loading="lazy" style="object-position:center 22%" src="assets/inspirations/inspiration-05-fauteuil-noir.webp" alt="Homme en fauteuil roulant en costume sombre, chemise noire et bottines olive"><figcaption>07 / La ligne contemporaine</figcaption></figure></div></section><section id="la-maison" tabindex="-1" class="editorial-band"><img class="editorial-mark" src="assets/banque/LOGO%20ADONIS%20-%20bordeaux/Logo%20Adonis-24.png" alt=""><div><span class="eyebrow">La maison Adonys</span><h2>Le style se fait sien.</h2></div><p>Ce n’est pas à vous de rentrer dans une taille. Choisissez un modèle : nous partons de vos proportions pour lui donner votre allure.</p></section><section class="cabine-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Nouveau prototype · Essayage virtuel</span><h2>Essayez nos pièces en 3D sur vos mensurations.</h2><p>Saisissez vos dimensions puis composez votre silhouette parmi nos 3 polos maille, nos 3 chinos et leurs 9 combinaisons sur un mannequin d’atelier sans visage.</p></div>${link('Préparer mon essayage 3D <span class="arrow" aria-hidden="true">→</span>', 'cabine')}</div></section><section class="advisor-cta-banner"><div class="advisor-cta-inner"><div><span class="eyebrow">Salon privé · Maison Adonys</span><h2>Besoin d’un regard de styliste ?</h2><p>Associer un pantalon que vous avez déjà chez vous, choisir une coupe adaptée à vos proportions, comparer lin, coton et gabardine ou découvrir nos engagements éthiques : échangez librement avec ${esc(ASSISTANT.name.toLowerCase())}.</p></div>${link('Poser une question <span class="arrow" aria-hidden="true">→</span>', 'conseiller')}</div></section>`;
 }
-function product(productId = 'chemise') {
-  const prod = PRODUCTS[productId] || PRODUCTS.chemise;
-  const other = prod.id === 'chemise' ? PRODUCTS.chino : PRODUCTS.chemise;
+function product(productId = 'polo') {
+  const prod = PRODUCTS[productId] || PRODUCTS.polo;
+  const other = prod.id === 'polo' ? PRODUCTS.chino : PRODUCTS.polo;
   const hasGallery = Boolean(prod.gallery);
   const activeColor = hasGallery
-    ? (prod.gallery[productViewState.chinoColor] ? productViewState.chinoColor : prod.defaults.color)
+    ? (prod.gallery[productViewState[prod.id]] ? productViewState[prod.id] : prod.defaults.color)
     : prod.defaults.color;
   const views = hasGallery ? (prod.gallery[activeColor] || []) : [];
   const mediaHtml = hasGallery
     ? `<div class="product-art product-art--grid" role="group" aria-label="Photos du ${esc(prod.name)} (${esc(activeColor)})">${views.map((v, idx) => `<button type="button" class="product-grid-tile" data-action="product-zoom" data-product="${prod.id}" data-index="${idx}" aria-label="Agrandir en plein écran : ${esc(v.label)} — ${esc(activeColor)}"><img class="shirt-art" src="${v.src}" alt="${esc(v.alt)}"></button>`).join('')}</div>`
     : `<div class="product-art"><button type="button" class="product-grid-tile product-grid-tile--single" data-action="product-zoom" data-product="${prod.id}" data-index="0" aria-label="Agrandir en plein écran : ${esc(prod.name)}">${shirt({ productId: prod.id })}</button></div>`;
   const colorPickerHtml = hasGallery
-    ? `<div class="product-color-picker"><span class="product-color-label">Couleurs proposées : <strong>${esc(activeColor)}</strong></span><div class="product-color-list" role="group" aria-label="Choisir une couleur pour ${esc(prod.name)}">${prod.colors.map(([name, hex]) => `<button type="button" class="product-color-chip" data-action="product-color" data-color="${esc(name)}" aria-pressed="${activeColor === name}"><i style="background:${hex}" aria-hidden="true"></i><span>${esc(name)}</span></button>`).join('')}</div></div>`
+    ? `<div class="product-color-picker"><span class="product-color-label">Couleurs proposées : <strong>${esc(activeColor)}</strong></span><div class="product-color-list" role="group" aria-label="Choisir une couleur pour ${esc(prod.name)}">${prod.colors.map(([name, hex]) => `<button type="button" class="product-color-chip" data-action="product-color" data-product="${prod.id}" data-color="${esc(name)}" aria-pressed="${activeColor === name}"><i style="background:${hex}" aria-hidden="true"></i><span>${esc(name)}</span></button>`).join('')}</div></div>`
     : '';
   const startAttrs = hasGallery ? `data-product="${prod.id}" data-color="${esc(activeColor)}"` : `data-product="${prod.id}"`;
   return `<div class="container">${crumb([prod.breadcrumb, prod.name])}<section class="product-detail">${mediaHtml}<div class="detail-copy"><span class="eyebrow">${esc(prod.eyebrow)}</span><h1>${esc(prod.name)}.</h1><div class="price">${eur(prod.price)} TTC <small>Prix indicatif de démonstration</small></div><p class="description">${esc(prod.description)}</p>${colorPickerHtml}<div class="detail-tags">${prod.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${button(`${esc(prod.startCta)} <span class="arrow" aria-hidden="true">→</span>`, 'start', startAttrs)}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · découvrez aussi <a class="text-link" href="#${other.route}">${esc(other.name)}</a>.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>${esc(prod.customDetails)}</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines sont vérifiées avant fabrication. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Ce prototype illustre l’expérience envisagée par la maison Adonys. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`;
@@ -465,7 +485,7 @@ function fitPage() {
   const c = state.draft, prod = productOf(c);
   const controls = prod.id === 'chino'
     ? `${choices('Votre préférence de coupe', 'fit', ['Fuselée', 'Droite', 'Ample', 'À définir ensemble'])}${choices('Hauteur de taille souhaitée', 'rise', ['Basse', 'Moyenne', 'Haute'])}<div class="form-pair">${select('Pinces devant', 'pleats', ['Sans pinces', '1 pince', '2 pinces'])}${select('Finition du bas de jambe', 'hem', ['Ourlet simple', 'Revers', 'À définir ensemble'])}</div>`
-    : `${choices('Votre préférence de coupe', 'fit', ['Près du corps', 'Droite', 'Ample', 'À définir ensemble'])}${choices('Vous la portez plutôt…', 'wearing', ['Hors du pantalon', 'Rentrée', 'Les deux'])}<div class="form-pair">${select('Col souhaité', 'collar', ['Classique', 'Col officier', 'À définir ensemble'])}${select('Manches', 'sleeves', ['Longues', 'Courtes'])}</div>`;
+    : `${choices('Votre préférence de coupe', 'fit', ['Près du corps', 'Droite', 'Ample', 'À définir ensemble'])}${choices('Vous le portez plutôt…', 'wearing', ['Hors du pantalon', 'Rentré', 'Les deux'])}${select('Col souhaité', 'collar', ['Col polo', 'Col polo ouvert', 'À définir ensemble'])}`;
   return config('coupe', '02 / Coupe & détails', 'Une allure qui vous ressemble.', 'Ces choix définissent votre intention. Le patron et l’aisance restent à ajuster à vos mesures.', `${controls}${adaptiveContextNotice(c, 'coupe')}<p class="subtle-note">Le panneau d’aperçu résume vos choix en direct ; la photo reste indicative avant le patronage atelier.</p>`, 'besoins', 'tissu', 'Choisir mon tissu');
 }
 function fabricPage() {
@@ -479,7 +499,7 @@ function groupsFor(config) {
     const legs = CHINO_GROUPS[2];
     return [CHINO_GROUPS[0], CHINO_GROUPS[1], config.asymmetric ? legs.flatMap(([id, name, guide]) => [[id + '-left', name + ' · gauche', guide], [id + '-right', name + ' · droit', guide]]) : legs];
   }
-  const arms = config.sleeves === 'Courtes' ? [GROUPS[2][1]] : GROUPS[2];
+  const arms = GROUPS[2];
   return [GROUPS[0], GROUPS[1], config.asymmetric ? arms.flatMap(([id, name, guide]) => [[id + '-left', name + ' · gauche', guide], [id + '-right', name + ' · droit', guide]]) : arms];
 }
 function measureValue(c, id) { return c.measures[id] || { value: '', status: 'pending' }; }
@@ -495,8 +515,8 @@ function measuresPage() {
     return `<div class="measure-row"><div><h3 id="label-${id}">${name}</h3><p id="guide-${id}">${guide}</p></div><div class="measure-control"><div class="measure-direct"><input id="direct-${id}" type="number" min="1" max="350" step="0.1" inputmode="decimal" data-measure-direct="${id}" value="${entered ? esc(m.value) : ''}" placeholder="—" aria-label="${esc(name)} en centimètres" aria-describedby="guide-${id} err-${id}"><span aria-hidden="true">cm</span></div><span id="err-${id}" class="measure-error" role="alert" hidden>Valeur attendue entre 1 et 350 cm.</span><input id="measure-${id}" class="${entered ? '' : 'is-unset'}" type="range" style="--range-progress:${entered ? rangeProgress(value, Math.min(min, value), Math.max(max, value)) : 0}%" min="${Math.min(min, value)}" max="${Math.max(max, value)}" step="0.5" data-measure="${id}" value="${value}" aria-valuetext="${entered ? esc(m.value) + ' cm' : 'À compléter'}" aria-labelledby="label-${id}" aria-describedby="guide-${id}"><div class="measure-scale" aria-hidden="true"><span data-measure-min="${id}">${Math.min(min, value)} cm</span><span data-measure-max="${id}">${Math.max(max, value)} cm</span></div></div></div>`;
   }).join('');
   const asideSpecific = prod.id === 'chino'
-    ? 'Taille, bassin et stature sont communs avec la chemise : renseignez-les une fois, ils suivent vos pièces.'
-    : (c.sleeves === 'Courtes' ? 'Manches courtes : le tour de bras est demandé. La longueur finie sera définie avec l’atelier.' : 'Manches longues : longueur des bras, tours de bras et de poignets.');
+    ? 'Taille, bassin et stature sont communs avec le polo : renseignez-les une fois, ils suivent vos pièces.'
+    : 'Bras et poignets : longueur des bras, tours de bras et de poignets.';
   return `${steps('mesures')}<div class="container">${editingBanner()}${intro('04 / Un repère à la fois', 'Préparons vos mesures.', 'Un mètre souple et, si possible, une personne pour vous aider. Vous pouvez laisser un point en attente.')}<div class="config-layout"><div><div class="measure-progress"><span id="measure-progress-text">${stats.filled} / ${stats.all.length} mesures renseignées</span><span>Groupe ${measureGroup + 1} sur ${groups.length}</span></div><div class="meter" aria-hidden="true"><span id="measure-meter" style="width:${stats.filled / stats.all.length * 100}%"></span></div><div class="measure-tabs" role="group" aria-label="Groupes de mesures">${prod.groupNames.map((n, i) => `<button type="button" data-action="measure-group" data-index="${i}" aria-pressed="${i === measureGroup}">${i + 1}. ${n}${c.asymmetric && i === 2 ? ' (G/D)' : ''}</button>`).join('')}</div><div class="check-inline">${checkbox('Distinguer le côté gauche et le côté droit', 'asymmetric', null, c.asymmetric, 'asymmetric-hint')}<p id="asymmetric-hint" class="small subtle-note">Active les mesures séparées gauche / droite dans le ${esc(prod.asymmetricGroupLabel)}.</p></div><h2 class="measure-group-title">${prod.groupNames[measureGroup]}</h2>${rows}<fieldset class="measurement-consent"><legend>Vos mesures, vos choix</legend>${checkbox('Partager mes mesures avec notre IA pour recevoir des conseils', 'shareMeasurements', null, c.shareMeasurements, 'consent-share-desc')}<p id="consent-share-desc">Les valeurs seront transmises lorsque vous envoyez un message au conseiller. Décocher arrête les prochains partages, sans effacer les échanges déjà envoyés.</p>${checkbox('Conserver mes mesures pour plus tard sur ce navigateur uniquement', 'keepMeasurements', null, c.keepMeasurements, 'consent-keep-desc')}<p id="consent-keep-desc">Enregistrement sur ce navigateur uniquement. Décocher supprime la sauvegarde ; sans sauvegarde, les mesures disparaissent au rechargement. Les mesures saisies librement dans le chat sont envoyées avec votre message.</p></fieldset><p class="subtle-note">${esc(prod.measureNote)}<br>Guide préparatoire à valider avec l’atelier avant une utilisation réelle.</p><div class="form-actions">${button('← Retour', 'measure-back', '', true)}${button(measureGroup < groups.length - 1 ? 'Groupe suivant →' : prod.verifyCta, 'measure-next')}</div></div><aside class="preview-panel"><span class="eyebrow">À votre rythme</span><h2 class="preview-title">Une mesure incertaine ?</h2><p>Laissez le champ vide si vous ne connaissez pas encore la mesure. Vous pouvez demander un accompagnement.</p>${button(c.help ? '✓ Accompagnement souhaité' : 'Me faire accompagner', 'help', '', true)}<p>L’équipe confirme ces points avant fabrication. Aucun rendez-vous n’est réservé ici.</p><hr><p>${asideSpecific}</p></aside></div></div>`;
 }
 function configText(c) {
@@ -504,7 +524,7 @@ function configText(c) {
   if (prod.id === 'chino') {
     return `${c.fit} · taille ${String(c.rise).toLowerCase()} · ${String(c.pleats).toLowerCase()}\n${colorName(c)} · ${c.material}\n${c.hem}`;
   }
-  return `${c.fit} · ${formatCollar(c.collar)} · manches ${String(c.sleeves).toLowerCase()}\n${colorName(c)} · ${c.material}\n${c.wearing}`;
+  return `${c.fit} · ${formatCollar(c.collar)}\n${colorName(c)} · ${c.material}\n${c.wearing}`;
 }
 function needsText(c) { return [...c.needs, c.asymmetric && 'Différences gauche / droite', c.seated && 'Confort en position assise', c.fastening && 'Facilité à enfiler ou fermer', c.needsNote].filter(Boolean).join('\n') || 'Aucun besoin particulier renseigné.'; }
 function recapPage() {
@@ -774,11 +794,11 @@ function advisorPage() {
   const hasChat = advisorState.messages.length > 0 || advisorState.busy;
   const detailsLine = prod.id === 'chino'
     ? `Taille ${esc(String(c.rise).toLowerCase())} · ${esc(c.pleats)} · ${esc(c.hem)}`
-    : `${esc(formatCollar(c.collar))} · manches ${esc(String(c.sleeves).toLowerCase())}`;
+    : `${esc(formatCollar(c.collar))} · ${esc(c.wearing)}`;
   const resumeRoute = lastConfigRoute || 'recap';
   const contextBlock = started
     ? `<div class="advisor-context-pill"><strong>${esc(prod.name)}</strong><br>${esc(c.fit)} · ${esc(colorName(c))} · ${esc(c.material)}<br>${detailsLine}</div><a class="text-link" href="#${resumeRoute}">${lastConfigRoute ? 'Reprendre ma personnalisation →' : 'Voir ma pièce →'}</a>`
-    : `<p>Aucune pièce en cours.</p><div class="advisor-quick-links"><a class="text-link" href="#produit">Découvrir L’Essentielle →</a><a class="text-link" href="#produit-chino">Découvrir Le Chino →</a></div>`;
+    : `<p>Aucune pièce en cours.</p><div class="advisor-quick-links"><a class="text-link" href="#produit">Découvrir Le Polo →</a><a class="text-link" href="#produit-chino">Découvrir Le Chino →</a></div>`;
   const privacyNote = c.shareMeasurements
     ? `Partage actif : ${stats.filled} mesure${stats.filled > 1 ? 's' : ''} transmise${stats.filled > 1 ? 's' : ''} au prochain message.`
     : 'Style uniquement · vos mesures ne sont pas partagées.';
@@ -1588,7 +1608,7 @@ function cabineViewerStep() {
       <div class="cabine-panel-body" id="cabine-panel-body">${cabinePanelContent()}</div>
       <div class="cabine-tip" id="cabine-tip">${esc(cabineTipText())}</div>
       <div class="cabine-panel-footer">
-        <a class="button full" href="#recap">Voir le récapitulatif de ma chemise →</a>
+        <a class="button full" href="#recap">Voir le récapitulatif de ma pièce →</a>
         <div class="cabine-footer-links">
           <a class="text-link" href="#mesures">Saisie guidée des mesures</a>
           <a class="text-link" href="#conseiller">Demander l’avis du conseiller</a>
@@ -1685,7 +1705,7 @@ async function mountStudioView() {
   }
 }
 
-const pages = { catalogue: catalog, produit: () => product('chemise'), 'produit-chino': () => product('chino'), besoins: needsPage, coupe: fitPage, tissu: fabricPage, mesures: measuresPage, recap: recapPage, panier: cartPage, commande: checkoutPage, confirmation: confirmationPage, conseiller: advisorPage, cabine: cabinePage };
+const pages = { catalogue: catalog, produit: () => product('polo'), 'produit-chino': () => product('chino'), besoins: needsPage, coupe: fitPage, tissu: fabricPage, mesures: measuresPage, recap: recapPage, panier: cartPage, commande: checkoutPage, confirmation: confirmationPage, conseiller: advisorPage, cabine: cabinePage };
 function render(focus = false) {
   const requested = route();
   const current = pages[requested] ? requested : 'catalogue';
@@ -1719,7 +1739,7 @@ function render(focus = false) {
   }
   main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in');
   const prod = productOf(state.draft);
-  document.title = `adonys — ${{ catalogue: 'Devenez le vôtre.', produit: 'L’Essentielle', 'produit-chino': 'Le Chino', besoins: 'Vos besoins', coupe: 'Votre coupe', tissu: 'Tissu & couleur', mesures: 'Vos mesures', recap: prod.possessive, panier: 'Votre panier', commande: 'Votre commande', confirmation: 'Confirmation de test', conseiller: ASSISTANT.name, cabine: 'Cabine 3D' }[current] || 'La collection'}`;
+  document.title = `adonys — ${{ catalogue: 'Devenez le vôtre.', produit: 'Le Polo', 'produit-chino': 'Le Chino', besoins: 'Vos besoins', coupe: 'Votre coupe', tissu: 'Tissu & couleur', mesures: 'Vos mesures', recap: prod.possessive, panier: 'Votre panier', commande: 'Votre commande', confirmation: 'Confirmation de test', conseiller: ASSISTANT.name, cabine: 'Cabine 3D' }[current] || 'La collection'}`;
   const nav = document.getElementById('nav-catalogue');
   const navMaison = document.getElementById('nav-maison');
   if (requested === 'la-maison') {
@@ -1908,7 +1928,7 @@ document.addEventListener('click', e => {
       }
     }
   }
-  if (action === 'about') showModal('<span class="eyebrow">L’atelier des possibles</span><h2 id="modal-title">Bienvenue chez adonys.</h2><p>Ce prototype permet d’essayer le parcours envisagé par la maison Adonys : chemise L’Essentielle, pantalon Le Chino, prise de mesures inclusive et conseiller personnel.</p><p>Les prix sont indicatifs. Il n’y a ni paiement, ni commande réelle. Vos mesures ne sont envoyées au conseiller IA que si vous cochez explicitement l’option de partage dans l’étape Mesures.</p><p>Le logo, les couleurs et les polices (Monea Alegante et Century Gothic) reflètent la charte de la maison.</p>');
+  if (action === 'about') showModal('<span class="eyebrow">L’atelier des possibles</span><h2 id="modal-title">Bienvenue chez adonys.</h2><p>Ce prototype permet d’essayer le parcours envisagé par la maison Adonys : polo Le Polo, pantalon Le Chino, prise de mesures inclusive et conseiller personnel.</p><p>Les prix sont indicatifs. Il n’y a ni paiement, ni commande réelle. Vos mesures ne sont envoyées au conseiller IA que si vous cochez explicitement l’option de partage dans l’étape Mesures.</p><p>Le logo, les couleurs et les polices (Monea Alegante et Century Gothic) reflètent la charte de la maison.</p>');
   if (action === 'close-modal') dialog.close();
   if (action === 'reset') showModal('<h2 id="modal-title">Repartir de zéro ?</h2><p>Le panier et la configuration de cet onglet seront effacés.</p><div class="modal-actions">' + button('Effacer la session', 'confirm-reset') + '</div>');
   if (action === 'confirm-reset') { state = { draft: fresh(), cart: [], editingId: null }; studioState = freshStudio(); studioPhotoCache.clear(); photoRenderState = { busy: false, isAiGenerated: false, provider: '', model: '', renderedParams: null, renderedSig: '', renderedSrcKey: '', imageSrc: '', error: '', needsConfig: false, token: photoRenderState.token + 1 }; order = null; customerDraft = {}; measureGroup = 0; lastConfigRoute = ''; rememberMeasurements(); advisorState.messages = []; advisorState.error = ''; saveAdvisor(); saveStudio(); save(); dialog.close(); go('catalogue'); announce('Session effacée.'); }
@@ -2059,19 +2079,21 @@ document.addEventListener('click', e => {
     }
   }
   if (action === 'product-color') {
+    const targetProduct = el.dataset.product === 'chino' ? 'chino' : 'polo';
     const nextColor = el.dataset.color;
-    if (nextColor && CHINO_GALLERY[nextColor]) {
-      productViewState.chinoColor = nextColor;
+    const prod = PRODUCTS[targetProduct];
+    if (nextColor && prod?.gallery?.[nextColor]) {
+      productViewState[targetProduct] = nextColor;
       render(false);
-      main.querySelector(`[data-action="product-color"][data-color="${nextColor}"]`)?.focus({ preventScroll: true });
+      main.querySelector(`[data-action="product-color"][data-product="${targetProduct}"][data-color="${nextColor}"]`)?.focus({ preventScroll: true });
       announce(`Coloris ${nextColor} affiché.`);
     }
   }
   if (action === 'product-zoom') {
-    const prod = PRODUCTS[el.dataset.product] || PRODUCTS.chemise;
+    const prod = PRODUCTS[el.dataset.product] || PRODUCTS.polo;
     const idx = Math.max(0, Number(el.dataset.index) || 0);
     if (prod.gallery) {
-      const color = prod.gallery[productViewState.chinoColor] ? productViewState.chinoColor : prod.defaults.color;
+      const color = prod.gallery[productViewState[prod.id]] ? productViewState[prod.id] : prod.defaults.color;
       const items = prod.gallery[color] || [];
       lightboxState = { open: true, items, index: items[idx] ? idx : 0, title: color };
     } else {
@@ -2093,7 +2115,7 @@ document.addEventListener('click', e => {
     }
   }
   if (action === 'start') {
-    const targetProduct = el.dataset.product === 'chino' ? 'chino' : 'chemise';
+    const targetProduct = el.dataset.product === 'chino' ? 'chino' : 'polo';
     const pickedColor = el.dataset.color || '';
     if (state.editingId || state.draft.productId !== targetProduct) {
       const carryMeasures = clone(state.draft.measures);
@@ -2135,7 +2157,7 @@ document.addEventListener('click', e => {
     const item = { id: id || uid(), config: clone(state.draft) };
     const index = state.cart.findIndex(x => x.id === id);
     if (index >= 0) state.cart[index] = item; else state.cart.push(item);
-    state.editingId = null; state.draft = freshWithRemembered('chemise'); lastConfigRoute = ''; save(); go('panier');
+    state.editingId = null; state.draft = freshWithRemembered('polo'); lastConfigRoute = ''; save(); go('panier');
     announce(index >= 0 ? `Votre ${prod.articleLabel} a été mise à jour.` : `${prod.name} a été ajouté au panier.`);
   }
   if (action === 'edit-cart') { const item = state.cart.find(x => x.id === el.dataset.id); if (item) { state.draft = clone(item.config); state.editingId = item.id; save(); go('recap'); } }
@@ -2189,7 +2211,7 @@ document.addEventListener('submit', e => {
   if (!state.cart.length || !e.target.reportValidity()) return;
   const data = Object.fromEntries(new FormData(e.target));
   order = { id: 'DEMO-' + Date.now().toString().slice(-6), items: clone(state.cart), customer: data, total: cartSubtotal() + SHIPPING };
-  state.cart = []; state.editingId = null; state.draft = freshWithRemembered('chemise'); customerDraft = {}; lastConfigRoute = ''; save(); go('confirmation');
+  state.cart = []; state.editingId = null; state.draft = freshWithRemembered('polo'); customerDraft = {}; lastConfigRoute = ''; save(); go('confirmation');
 });
 dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
 window.addEventListener('hashchange', () => {
