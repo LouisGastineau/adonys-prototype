@@ -338,25 +338,25 @@ function sanitizeStudioPayload(raw) {
   const topId = Object.prototype.hasOwnProperty.call(GARMENT_TOPS, raw.topId) ? raw.topId : 'polo-bordeaux';
   const bottomId = Object.prototype.hasOwnProperty.call(GARMENT_BOTTOMS, raw.bottomId) ? raw.bottomId : 'chino-ecru';
   const p = raw.params && typeof raw.params === 'object' ? raw.params : {};
-  const stature = clampNum(p.stature, 152, 208, 178);
-  const hips = clampNum(p.hips, 82, 138, 98);
-  const thigh = clampNum(p.thigh, 44, 78, Math.round(hips * 0.585));
+  const stature = clampNum(p.stature, 120, 230, 178);
+  const hips = clampNum(p.hips, 60, 220, 98);
+  const thigh = clampNum(p.thigh, 35, 110, Math.round(hips * 0.585));
 
   const params = {
     stature,
-    shoulders: clampNum(p.shoulders, 36, 58, 45),
-    neck: clampNum(p.neck, 33, 50, 39),
-    chest: clampNum(p.chest, 78, 138, 98),
-    waist: clampNum(p.waist, 66, 132, 84),
-    abdomen: clampNum(p.abdomen, 68, 142, 88),
+    shoulders: clampNum(p.shoulders, 30, 70, 45),
+    neck: clampNum(p.neck, 28, 65, 39),
+    chest: clampNum(p.chest, 60, 200, 98),
+    waist: clampNum(p.waist, 50, 200, 84),
+    abdomen: clampNum(p.abdomen, 50, 220, 88),
     hips,
-    back: clampNum(p.back, 36, 56, 45),
-    inseam: clampNum(p.inseam, 66, 98, Math.round(stature * 0.455)),
+    back: clampNum(p.back, 30, 70, 45),
+    inseam: clampNum(p.inseam, 55, 110, Math.round(stature * 0.455)),
     thigh,
-    calf: clampNum(p.calf, 29, 50, Math.round(thigh * 0.65)),
+    calf: clampNum(p.calf, 24, 70, Math.round(thigh * 0.65)),
     asymmetric: Boolean(p.asymmetric),
-    armLeft: clampNum(p.armLeft, 48, 78, 63),
-    armRight: clampNum(p.armRight, 48, 78, 63),
+    armLeft: clampNum(p.armLeft, 40, 90, 63),
+    armRight: clampNum(p.armRight, 40, 90, 63),
     topFit: ['Près du corps', 'Droite', 'Ample'].includes(p.topFit) ? p.topFit : 'Droite',
     wearing: ['Hors du pantalon', 'Rentrée'].includes(p.wearing) ? p.wearing : 'Hors du pantalon',
     pantsFit: ['Ajustée', 'Droite', 'Ample'].includes(p.pantsFit) ? p.pantsFit : 'Droite',
@@ -383,41 +383,47 @@ function sanitizeStudioPayload(raw) {
 function describeProportions(p) {
   const cues = [];
   if (p.stature >= 192) {
-    cues.push(`Reshape the mannequin to a noticeably TALL, elongated ${p.stature} cm stature with a longer torso, noticeably longer legs (inseam ${p.inseam} cm), and longer arms, filling more vertical height in the frame.`);
+    cues.push(`Elongate the inanimate fiberglass store mannequin's standing height noticeably to a very tall ${p.stature} cm retail display dummy with a longer torso, long slender mannequin legs (inseam ${p.inseam} cm), and longer arms filling more vertical height in the studio frame.`);
   } else if (p.stature >= 184) {
-    cues.push(`Reshape the mannequin to a tall ${p.stature} cm stature with elongated legs (inseam ${p.inseam} cm) and slightly longer torso.`);
+    cues.push(`Elongate the inanimate store mannequin slightly to a tall ${p.stature} cm retail display dummy with longer legs (inseam ${p.inseam} cm).`);
+  } else if (p.stature <= 160) {
+    cues.push(`Shorten the inanimate fiberglass store mannequin's vertical standing height noticeably to a very compact, shorter ${p.stature} cm retail display dummy with compact mannequin legs and torso proportionate to ${p.stature} cm, and clearly more empty warm-beige studio wall above the blank white egg-shaped mannequin head.`);
   } else if (p.stature <= 168) {
-    cues.push(`Reshape the mannequin to a noticeably petite, compact ${p.stature} cm stature with a compact torso, lower overall height (inseam ${p.inseam} cm), and clearly more empty studio wall visible above the mannequin's head.`);
+    cues.push(`Shorten the inanimate fiberglass store mannequin's vertical height to a compact ${p.stature} cm retail display dummy with compact mannequin legs proportionate to ${p.stature} cm and extra empty studio wall visible above the blank white egg-shaped mannequin head.`);
   } else if (p.stature <= 173) {
-    cues.push(`Reshape the mannequin to a slightly compact ${p.stature} cm stature (inseam ${p.inseam} cm).`);
+    cues.push(`Make the inanimate store mannequin slightly more compact (${p.stature} cm, inseam ${p.inseam} cm).`);
   } else {
-    cues.push(`Keep a medium ${p.stature} cm standing height (inseam ${p.inseam} cm).`);
+    cues.push(`Keep a medium ${p.stature} cm standing mannequin height (inseam ${p.inseam} cm).`);
   }
 
   const drop = p.chest - p.waist;
   const bellyProminence = p.abdomen - p.waist;
-  if (p.abdomen >= 100 || p.waist >= 95 || (p.abdomen >= 94 && bellyProminence >= 7)) {
-    const degree = p.abdomen >= 112
-      ? 'markedly heavyset, stocky plus-size build with a prominently wide, rounded belly, thick broad waist, fuller heavy chest, wider hips, and thicker heavier thighs'
-      : 'visibly fuller, heavier rounded midsection with a soft belly, wider waist, broader chest, and fuller thighs';
-    cues.push(`Transform the mannequin's body from slim to a ${degree} (chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thigh ${p.thigh} cm): the polo knit stretches smoothly and naturally over the fuller chest and rounded stomach, and the trousers are noticeably wider across the waist, seat, and thighs.`);
+  const maxMid = Math.max(p.waist, p.abdomen);
+
+  if (maxMid >= 118 || p.chest >= 128) {
+    cues.push(`Significantly widen and enlarge the inanimate fiberglass store mannequin's torso shell into a very wide, deeply rounded, broad-chested and full-bellied retail display dummy (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thigh ${p.thigh} cm): broaden the mannequin shoulders and chest substantially, sculpt a prominently wide rounded mannequin belly pressing smoothly against the knit polo, and make the chino waistband, seat, and trouser thighs much wider — while keeping the oval head, neck, and hands 100% smooth matte blank off-white fiberglass plaster exactly as in input image 0.`);
+  } else if (p.abdomen >= 100 || p.waist >= 95 || (p.abdomen >= 94 && bellyProminence >= 7)) {
+    const degree = p.abdomen >= 110
+      ? 'markedly broader, wider rounded-belly retail display mannequin shell with wide waist, fuller chest, wider hips, and thicker mannequin legs'
+      : 'visibly fuller, wider rounded-midsection retail display mannequin shell with a soft rounded mannequin belly, broader waist, and fuller legs';
+    cues.push(`Widen the inanimate fiberglass store mannequin from slim into a ${degree} (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thigh ${p.thigh} cm): the polo knit stretches smoothly across the fuller mannequin chest and rounded mannequin midsection, and the chino trousers are visibly wider across the waist and thighs — while keeping the blank egg-shaped head, neck, and hands strictly smooth matte off-white fiberglass plaster exactly as in input image 0.`);
   } else if (p.shoulders >= 48 && drop >= 20) {
-    cues.push(`Transform the mannequin's body into a distinctly BROAD-SHOULDERED, muscular athletic V-taper build (very wide shoulders ${p.shoulders} cm, broad expanded chest ${p.chest} cm tapering sharply into a narrow slim ${p.waist} cm waist, athletic muscular arms and thighs ${p.thigh} cm).`);
+    cues.push(`Resculpt the inanimate fiberglass display mannequin into a distinctly broad-shouldered V-taper retail dummy (very wide shoulders ${p.shoulders} cm, broad deep chest ${p.chest} cm tapering sharply into a narrow ${p.waist} cm mannequin waist, broader upper sleeves and thighs ${p.thigh} cm).`);
   } else if (p.chest >= 110 && p.shoulders >= 47) {
-    cues.push(`Transform the mannequin's body into a broad, sturdy, thick-chested solid physique (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
+    cues.push(`Resculpt the inanimate fiberglass display mannequin into a broad, thick-chested solid retail dummy (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
   } else if (p.chest <= 93 && p.waist <= 80 && p.shoulders <= 43.5) {
-    cues.push(`Transform the mannequin's body into a visibly SLENDER, lean, narrow-shouldered frame (narrow shoulders ${p.shoulders} cm, flat slim chest ${p.chest} cm, narrow waist ${p.waist} cm, slim lean thighs ${p.thigh} cm).`);
+    cues.push(`Slim down the inanimate fiberglass display mannequin into a visibly slender, narrow-shouldered retail dummy (narrow shoulders ${p.shoulders} cm, flat slim chest ${p.chest} cm, narrow ${p.waist} cm waist, lean narrow legs ${p.thigh} cm).`);
   } else {
-    cues.push(`Sculpt balanced proportions (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
+    cues.push(`Sculpt balanced mannequin proportions (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
   }
 
-  if (p.shoulders >= 50 && !(p.shoulders >= 48 && drop >= 20)) cues.push(`Make the shoulders visibly very wide and broad (${p.shoulders} cm).`);
-  else if (p.shoulders <= 41) cues.push(`Make the shoulders visibly narrow and compact (${p.shoulders} cm).`);
+  if (p.shoulders >= 50 && !(p.shoulders >= 48 && drop >= 20) && !(maxMid >= 118 || p.chest >= 128)) cues.push(`Make the mannequin shoulders visibly very wide and broad (${p.shoulders} cm).`);
+  else if (p.shoulders <= 41) cues.push(`Make the mannequin shoulders visibly narrow and compact (${p.shoulders} cm).`);
 
   if (p.asymmetric && Math.abs(p.armLeft - p.armRight) >= 2) {
     const shorter = p.armLeft < p.armRight ? 'left arm (viewer right)' : 'right arm (viewer left)';
     const longer = p.armLeft < p.armRight ? 'right arm (viewer left)' : 'left arm (viewer right)';
-    cues.push(`Show subtle realistic arm-length asymmetry: mannequin's ${shorter} is slightly shorter (${Math.min(p.armLeft, p.armRight)} cm) than the ${longer} (${Math.max(p.armLeft, p.armRight)} cm), with each knitted sleeve ending cleanly at its respective wrist.`);
+    cues.push(`Show subtle realistic arm-length asymmetry on the dummy: mannequin's ${shorter} is slightly shorter (${Math.min(p.armLeft, p.armRight)} cm) than the ${longer} (${Math.max(p.armLeft, p.armRight)} cm), with each knitted sleeve ending cleanly at its respective ivory plastic wrist.`);
   }
   return cues.join(' ');
 }
@@ -434,8 +440,8 @@ function buildStudioPrompt(req) {
   const wearingDesc = mode === 'both'
     ? (p.wearing === 'Rentrée'
       ? 'The polo hem is neatly tucked inside the trouser waistband so the waistband and front pleats/closure are cleanly visible.'
-      : 'The polo is worn untucked with its ribbed bottom hem sitting smoothly over the top of the trouser waistband.')
-    : 'The polo is worn untucked with its ribbed bottom hem sitting smoothly at the hips.';
+      : 'The polo is worn untucked with its continuous, unbroken ribbed bottom hem sitting smoothly all the way across the top of the trouser waistband.')
+    : 'The polo is worn untucked with its continuous ribbed bottom hem sitting smoothly at the hips.';
 
   const pantsFitDesc = p.pantsFit === 'Ajustée'
     ? 'slim tapered leg closely following thigh and calf'
@@ -450,17 +456,17 @@ function buildStudioPrompt(req) {
       : 'clean no-break trouser hem meeting the top of the loafers neatly';
 
   const outfitBlock = mode === 'both'
-    ? `GARMENTS WORN PROPERLY ON THE MANNEQUIN (exact same colors and fabrics as input image 0): Wearing the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) paired with the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}). Both knitted sleeves completely cover the full length of both arms continuously from shoulder to wrist, and the trousers cover both legs continuously from waist to loafers.`
+    ? `GARMENTS WORN PROPERLY ON THE STORE MANNEQUIN (exact same colors, knit weave, and cotton twill from input image 0): Wearing the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) paired with the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}). Keep the knitted polo bottom ribbed band completely smooth and unbroken across the waist, keep both knitted sleeves covering the full mannequin arms continuously to the ivory plastic wrists, and keep the trousers worn cleanly down both legs to the dark brown suede loafers.`
     : mode === 'top'
-      ? `GARMENT WORN PROPERLY ON THE MANNEQUIN (exact same color and fabric as input image 0): Wearing ONLY the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) on top with full uninterrupted knitted sleeves covering both arms from shoulder to wrist, keeping the neutral alabaster mannequin lower body from image 0.`
-      : `GARMENT WORN PROPERLY ON THE MANNEQUIN (exact same color and fabric as input image 0): Bare sculptural matte alabaster mannequin upper torso and arms as in image 0, wearing ONLY the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}) worn cleanly from the waist down both legs.`;
+      ? `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and knit weave as input image 0): Wearing ONLY the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) on top with full uninterrupted knitted sleeves covering both mannequin arms to the ivory plastic wrists, keeping the smooth off-white matte alabaster mannequin lower form from input image 0.`
+      : `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and cotton twill as input image 0): Bare smooth matte off-white fiberglass mannequin upper torso and arms identical to input image 0, wearing ONLY the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}) worn cleanly from the waist down both mannequin legs.`;
 
   return [
-    'Edit input image 0 to produce a standardized Parisian luxury fashion lookbook studio photograph (3:4 vertical portrait).',
-    'STRICT VISUAL STANDARDIZATION: Keep the EXACT same aesthetic as input image 0 — a single full-length standing faceless boutique mannequin in smooth matte warm-alabaster plaster with a complete featureless egg-shaped head, relaxed natural arms hanging cleanly at the sides, sculpted hands, brown suede loafers, same seamless warm beige-sandstone studio cyclorama backdrop, and same soft diffused editorial lighting.',
-    `BODY PROPORTION RESCULPTING (essential — visibly update the mannequin silhouette to these exact client measurements): ${describeProportions(p)}`,
+    'Edit input image 0 while strictly preserving the exact inanimate matte off-white fiberglass retail store display mannequin from input image 0 (vertical 3:4 studio product photograph).',
+    'LOCKED INANIMATE MANNEQUIN IDENTITY (non-negotiable): Keep the EXACT same inanimate fiberglass boutique display dummy as in input image 0 — identical smooth completely blank featureless matte off-white oval egg-shaped fiberglass mannequin head (solid blank plaster-white surface from chin to crown), identical smooth matte ivory mannequin neck, identical rigid pale-ivory matte plastic mannequin hands hanging at the sides, identical dark brown suede loafers, identical seamless warm beige-sandstone studio cyclorama backdrop, and identical soft diffused side-front studio lighting.',
+    `MANNEQUIN SHELL PROPORTION RESCULPTING (visibly reshape only the inanimate dummy's torso, waist, belly, shoulder width, leg width, and height to these target measurements): ${describeProportions(p)}`,
     outfitBlock,
-    'ABSOLUTE RULES: Every garment is worn naturally and continuously on the mannequin body with realistic fabric drape and creases; keep uninterrupted full-length knitted sleeves covering the forearms down to the wrists; keep the full mannequin head-to-shoe inside the frame; zero folded or extra floating garments, no human face, no text, no watermark.'
+    'STRICT VISUAL CONSISTENCY: The subject MUST remain the exact same inanimate matte off-white blank-headed fiberglass retail store display mannequin from input image 0 (same solid blank ivory egg head, ivory fiberglass neck, and pale plastic mannequin hands); full dummy visible from top of blank oval head to loafers inside the frame; garments worn cleanly and continuously; zero floating items, zero text, zero watermarks.'
   ].join('\n\n');
 }
 
