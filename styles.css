@@ -426,75 +426,70 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
   .mobile-advisor-link{font-size:11px;letter-spacing:.05em;padding:6px 9px;min-height:44px}
 }
 
-/* Bannière Cabine 3D sur la page d'accueil */
+/* Bannière Cabine virtuelle sur la page d'accueil */
 .cabine-cta-banner{background:var(--paper);border-top:1px solid var(--line);padding:46px 5vw}
 .cabine-cta-banner .advisor-cta-inner h2{font-family:var(--serif)}
 
-/* Page Cabine 3D — Atelier numérique ADONYS */
-.cabine-hero{background:var(--wine);color:var(--paper);padding:22px 3.5vw}
-.cabine-hero-inner{max-width:1580px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.cabine-hero .eyebrow{color:var(--sand)}
-.cabine-hero h1{color:var(--paper);font-family:var(--serif);font-size:clamp(28px,2.9vw,42px);margin-top:4px;line-height:1.08}
-.cabine-hero-sub{color:#e6d9cb;font-size:12px;max-width:460px;line-height:1.55}
-
-.cabine-stage{max-width:1580px;width:100%;margin:0 auto;padding:22px 3.5vw 48px}
-.cabine-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
-
-.cabine-viewport-card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;box-shadow:0 16px 44px #561c240a;min-width:0}
-.cabine-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
-.cabine-mode-bar{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:2px;overflow:hidden}
-.cabine-mode-bar button{border:0;background:transparent;padding:9px 15px;font-size:11.5px;letter-spacing:.04em;color:var(--ink);transition:background .15s,color .15s;min-height:38px}
-.cabine-mode-bar button+button{border-left:1px solid var(--line)}
-.cabine-mode-bar button[aria-pressed=true]{background:var(--wine);color:var(--paper);font-weight:600}
-
-.cabine-toggles{display:flex;gap:8px;flex-wrap:wrap}
-.tool-toggle{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-size:11px;letter-spacing:.03em;border-radius:2px;min-height:38px;transition:background .15s,border-color .15s,color .15s}
-.tool-toggle:hover{border-color:var(--wine)}
-.tool-toggle[aria-pressed=true]{background:var(--cream);border-color:var(--wine);color:var(--wine);font-weight:600}
-
-.cabine-canvas-wrap{position:relative;width:100%;height:clamp(460px,64vh,690px);background:radial-gradient(circle at 50% 34%,#fcfaf6 0%,#efe6da 62%,#e2d4c2 100%);overflow:hidden}
-.cabine-canvas-wrap canvas{display:block;width:100%!important;height:100%!important}
-.cabine-loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:13px;color:var(--wine)}
-
-.cabine-camera-bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
-.cabine-camera-bar button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;font-size:11px;border-radius:2px;min-height:34px;transition:background .15s,border-color .15s,color .15s}
-.cabine-camera-bar button:hover{border-color:var(--wine);background:var(--cream);color:var(--wine)}
-
-.cabine-footnote{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:11px;color:var(--muted)}
-#cabine-metrics-summary{color:var(--wine);font-weight:600}
-
-/* Panneau latéral de réglages 3D */
-.cabine-panel{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:calc(clamp(460px,64vh,690px) + 150px);min-width:0}
-.cabine-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:var(--paper)}
-.cabine-tabs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cabine-tabs button{border:0;background:transparent;padding:13px 8px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;min-height:46px}
-.cabine-tabs button[aria-selected=true]{color:var(--wine);border-bottom-color:var(--wine);background:#fff;font-weight:600}
-
-/* Barre d'étapes Cabine 3D (Étape 1 : Préparation → Étape 2 : Simulation 3D) */
-.cabine-steps{max-width:1580px;padding:18px 3.5vw 0;gap:18px}
-.cabine-steps button{background:none;border:0;border-bottom:2px solid transparent;padding:0 16px 14px 0;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:9px}
-.cabine-steps button[aria-current=step]{color:var(--wine);border-bottom-color:var(--wine);font-weight:600}
-.cabine-steps button span{font-size:10px;background:var(--cream);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;color:var(--wine)}
-
-/* Étape 1 : Saisie des mensurations + choix des 6 vêtements préenregistrés */
-.cabine-setup{max-width:1580px;padding:28px 3.5vw 56px;display:grid;gap:24px}
-.cabine-setup-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:26px;align-items:start}
-.cabine-setup-card{border:1px solid var(--line);background:#fff;padding:26px;display:grid;gap:18px;min-width:0}
-.cabine-setup-card h2{font-family:var(--serif);color:var(--wine);font-size:clamp(24px,2.2vw,32px);margin-top:4px}
-.cabine-setup-card h3{font-size:13px;font-weight:600;color:var(--wine);letter-spacing:.03em}
+/* Parcours Cabine en 3 pages (Choix vêtements → Mensurations → Studio Photo) */
+.cabine-step-card,.cabine-quick-card{border:1px solid var(--line);background:#fff;padding:24px 26px;display:grid;gap:16px;min-width:0}
+.cabine-step-card h2,.cabine-quick-card h2{font-family:var(--serif);color:var(--wine);font-size:clamp(22px,2vw,28px);margin-top:4px;line-height:1.12}
 .cabine-setup-lead{font-size:12.5px;line-height:1.6}
-.cabine-presets-block{display:grid;gap:8px;padding:14px;background:var(--paper);border:1px solid var(--line)}
-.cabine-measure-group{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
-.cabine-num-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
-.cabine-num-field{display:grid;gap:5px;font-size:11.5px;color:var(--ink)}
-.cabine-num-wrap{display:flex;align-items:center;border:1px solid var(--line);background:var(--paper);border-radius:2px;overflow:hidden}
-.cabine-num-wrap:focus-within{border-color:var(--wine);background:#fff}
-.cabine-num-wrap input{border:0;background:transparent;width:100%;min-width:0;padding:10px 10px;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
-.cabine-num-wrap input:focus{outline:none}
-.cabine-num-wrap em{font-style:normal;font-size:11px;color:var(--muted);padding:0 10px 0 4px}
+.cabine-quick-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.silhouette-active-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--muted);white-space:nowrap}
+.silhouette-active-pill.is-active{border-color:var(--wine);background:#561c2412;color:var(--wine);font-weight:600}
+.silhouette-active-pill.is-active::before{content:'✓';font-weight:700}
 
-.setup-modes{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.garment-picker-block{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+/* Silhouettes rapides clairement mises en avant et surlignées au choix */
+.silhouette-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.silhouette-card{position:relative;border:1.5px solid var(--line);background:var(--paper);padding:14px 15px;border-radius:3px;text-align:left;display:grid;gap:7px;align-content:start;transition:border-color .15s,background .15s,box-shadow .15s,transform .12s;min-height:92px}
+.silhouette-card:hover{border-color:var(--wine);background:#fff;transform:translateY(-1px)}
+.silhouette-card[aria-pressed=true]{border:2px solid var(--wine);background:#f7ece6;box-shadow:0 8px 20px rgb(86 28 36 / 13%);padding-right:34px}
+.silhouette-card[aria-pressed=true]::after{content:'✓';position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--wine);color:var(--paper);font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgb(86 28 36 / 24%)}
+.silhouette-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.silhouette-card-top strong{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.25}
+.silhouette-card[aria-pressed=true] .silhouette-card-top strong{color:var(--wine);font-weight:700}
+.silhouette-card-top em{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--wine);font-weight:600;white-space:nowrap}
+.silhouette-card[aria-pressed=true] .silhouette-card-top em{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.silhouette-card-desc{font-size:11px;color:var(--muted);line-height:1.45}
+.silhouette-card[aria-pressed=true] .silhouette-card-desc{color:#4d2329}
+
+/* Ajustements globaux simplifiés */
+.global-adjust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.global-adjust-card{border:1px solid var(--line);background:var(--paper);padding:14px 16px;border-radius:2px;display:grid;gap:11px;align-content:start}
+.global-adjust-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.global-adjust-head strong{display:block;font-size:13px;color:var(--wine);font-weight:600}
+.global-adjust-head small{display:block;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+.global-adjust-readout{font-size:11px;color:var(--wine);background:#fff;border:1px solid var(--line);padding:3px 8px;border-radius:2px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.global-pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.global-pill{flex:1 1 0;min-width:74px;border:1px solid var(--border-control);background:#fff;color:var(--ink);padding:8px 7px;border-radius:2px;display:grid;gap:2px;justify-items:center;text-align:center;min-height:46px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.global-pill span{font-size:11.5px;font-weight:600;line-height:1.2}
+.global-pill small{font-size:10px;color:var(--muted);line-height:1.2}
+.global-pill:hover{border-color:var(--wine);background:var(--cream)}
+.global-pill[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper);box-shadow:0 4px 12px rgb(86 28 36 / 16%)}
+.global-pill[aria-pressed=true] small{color:#eadcd0}
+
+/* Bloc affinage précis en cm (fidèle à la page #mesures) */
+.cabine-guided-measures{padding-top:10px}
+
+/* Panneau latéral sticky des pages 1 et 2 */
+.cabine-sticky-aside{position:sticky;top:24px}
+.cabine-aside-garments{display:grid;gap:10px}
+.cabine-aside-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);padding:8px 12px 8px 8px;border-radius:2px}
+.cabine-aside-item img{width:54px;height:54px;object-fit:contain;background:#fff;flex-shrink:0}
+.cabine-aside-item.is-compact img{width:44px;height:44px}
+.cabine-aside-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cabine-aside-item strong{display:block;font-size:13px;color:var(--wine);font-weight:600;line-height:1.3}
+.cabine-aside-item span{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.cabine-aside-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:11px;border-radius:2px;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:10px}
+.cabine-aside-badge.is-preset{border-color:var(--wine);background:#561c2412;color:var(--wine);font-weight:600}
+.cabine-aside-badge.is-preset::before{content:'✓';font-weight:700}
+.cabine-metrics-dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.cabine-metrics-dl>div{background:#fff;border:1px solid var(--line);padding:7px 9px;border-radius:2px}
+.cabine-metrics-dl dt{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cabine-metrics-dl dd{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--wine);font-variant-numeric:tabular-nums}
+
+/* Cartes de choix des vêtements (Page 1 & panneau Studio) */
+.cabine-mode-bar.setup-modes{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .garment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .garment-card{border:1px solid var(--line);background:var(--paper);padding:10px;display:grid;gap:9px;text-align:left;border-radius:2px;position:relative;transition:border-color .15s,background .15s,transform .12s;align-content:start}
 .garment-card:hover{border-color:var(--wine);transform:translateY(-1px)}
@@ -511,25 +506,41 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .garment-card.compact .garment-thumb{aspect-ratio:1/1;padding:4px}
 .garment-card.compact strong{font-size:11px;color:var(--ink)}
 .garment-card.compact[aria-pressed=true]::after{width:17px;height:17px;top:5px;right:5px;font-size:9px}
+.cabine-launch-btn{padding:14px 26px;font-size:13px;font-weight:600}
 
-.cabine-launch-bar{border:1px solid var(--wine);background:var(--cream);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.cabine-launch-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;flex:1}
-.cabine-launch-summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.cabine-engine-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:290px}
-.cabine-engine-switch button{border:1px solid var(--line);background:#fff;padding:9px 12px;text-align:left;border-radius:2px;display:grid;gap:2px;transition:border-color .15s,background .15s}
-.cabine-engine-switch button strong{font-size:12px;color:var(--ink)}
-.cabine-engine-switch button small{font-size:10px;color:var(--muted)}
-.cabine-engine-switch button[aria-pressed=true]{border-color:var(--wine);outline:1.5px solid var(--wine);background:var(--paper)}
-.cabine-engine-switch button[aria-pressed=true] strong{color:var(--wine)}
+/* Page 3 : Studio Photo — Atelier numérique ADONYS */
+.cabine-hero{background:var(--wine);color:var(--paper);padding:22px 3.5vw}
+.cabine-hero-inner{max-width:1580px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cabine-hero .eyebrow{color:var(--sand)}
+.cabine-hero h1{color:var(--paper);font-family:var(--serif);font-size:clamp(28px,2.9vw,42px);margin-top:4px;line-height:1.08}
+.cabine-hero-sub{color:#e6d9cb;font-size:12px;max-width:460px;line-height:1.55}
 
-/* Barre de bascule Option B (Studio Photo) / Option A (3D 360°) à l'étape 2 */
-.cabine-compare-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:12px 18px;background:#fff;border:1px solid var(--line)}
-.cabine-engine-pills{display:inline-flex;border:1px solid var(--line);background:var(--paper);border-radius:2px;overflow:hidden}
-.cabine-engine-pills button{border:0;background:transparent;padding:9px 16px;font-size:12px;color:var(--ink);min-height:38px;transition:background .15s,color .15s}
-.cabine-engine-pills button+button{border-left:1px solid var(--line)}
-.cabine-engine-pills button[aria-pressed=true]{background:var(--wine);color:var(--paper);font-weight:600}
+.cabine-stage{max-width:1580px;width:100%;margin:0 auto;padding:22px 3.5vw 48px}
+.cabine-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
 
-/* Scène Studio Photo photoréaliste (Option B) + alerte « Image non à jour » & régénération */
+.cabine-viewport-card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;box-shadow:0 16px 44px #561c240a;min-width:0}
+.cabine-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+.cabine-back-links{display:flex;gap:8px;flex-wrap:wrap}
+.cabine-mode-bar{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:2px;overflow:hidden}
+.cabine-mode-bar.setup-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.cabine-mode-bar button{border:0;background:transparent;padding:9px 15px;font-size:11.5px;letter-spacing:.04em;color:var(--ink);transition:background .15s,color .15s;min-height:38px}
+.cabine-mode-bar button+button{border-left:1px solid var(--line)}
+.cabine-mode-bar button[aria-pressed=true]{background:var(--wine);color:var(--paper);font-weight:600}
+
+.cabine-toggles{display:flex;gap:8px;flex-wrap:wrap}
+.tool-toggle{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-size:11px;letter-spacing:.03em;border-radius:2px;min-height:38px;transition:background .15s,border-color .15s,color .15s}
+.tool-toggle:hover{border-color:var(--wine);color:var(--wine)}
+.tool-toggle[aria-pressed=true]{background:var(--cream);border-color:var(--wine);color:var(--wine);font-weight:600}
+
+.cabine-camera-bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
+.cabine-camera-bar button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;font-size:11px;border-radius:2px;min-height:34px;transition:background .15s,border-color .15s,color .15s}
+.cabine-camera-bar button:hover{border-color:var(--wine);background:var(--cream);color:var(--wine)}
+.cabine-camera-bar button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper);font-weight:600}
+
+.cabine-footnote{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:11px;color:var(--muted)}
+#cabine-metrics-summary{color:var(--wine);font-weight:600}
+
+/* Scène Studio Photo photoréaliste + alerte « Image non à jour » & régénération */
 .photo-stale-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 18px;background:#fdf4ea;border-bottom:1px solid #d9b48c;border-left:4px solid var(--wine);animation:appear .2s ease}
 .photo-stale-copy{display:grid;gap:2px;min-width:0;flex:1}
 .photo-stale-copy strong{font-size:12px;color:var(--wine);font-weight:600}
@@ -540,7 +551,6 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .photo-api-notice-copy{display:grid;gap:3px;min-width:0;flex:1}
 .photo-api-notice-copy strong{font-size:12px;color:var(--wine)}
 .photo-api-notice-copy span{font-size:11.5px;color:var(--ink);line-height:1.45}
-.photo-api-notice-copy code{font-family:Consolas,monospace;font-size:11px;background:#fff;border:1px solid var(--line);padding:0 4px;border-radius:2px;color:var(--wine)}
 .panel-regen-wrap{background:#fdf4ea;border:1px solid #d9b48c;border-left:3px solid var(--wine);padding:12px 14px;display:grid;gap:10px;animation:appear .2s ease}
 .panel-regen-wrap p{font-size:11.5px;color:var(--wine);line-height:1.45}
 .cabine-tabs button.has-stale-dot::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#c46a1c;margin-left:6px;vertical-align:middle}
@@ -561,9 +571,7 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .studio-photo-frame[data-zoom=top]{transform-origin:50% 27%;transform:scale(1.82)}
 .studio-photo-frame[data-zoom=bottom]{transform-origin:50% 72%;transform:scale(1.68)}
 .studio-photo-frame img{width:100%;height:100%;max-height:100%;object-fit:contain;display:block;transition:opacity .22s ease,filter .22s ease}
-.studio-photo-frame img.is-swapping{opacity:.55}
 .studio-photo-caption{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#ffffffdd;backdrop-filter:blur(6px);border:1px solid var(--line);padding:6px 14px;font-size:11.5px;color:var(--wine);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-.cabine-camera-bar button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper);font-weight:600}
 
 /* Repères de mensurations atelier sur la vue Studio Photo */
 .photo-guides-layer{position:absolute;inset:0;pointer-events:none}
@@ -578,45 +586,30 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .photo-ruler::before{top:0}
 .photo-ruler::after{bottom:0}
 .photo-ruler span{position:absolute;top:2%;left:8px;background:#fbf9f5eb;border:1px solid var(--line);padding:2px 6px;font-size:10px;color:var(--wine);font-weight:600;white-space:nowrap}
-.setup-mini-list{display:flex;gap:12px;flex-wrap:wrap}
-.setup-mini-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 12px 6px 6px}
-.setup-mini-item img{width:40px;height:40px;object-fit:contain;background:#fff}
-.setup-mini-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.setup-mini-item strong{font-size:12px;color:var(--wine)}
-.setup-metrics-pill{font-size:12px;color:var(--wine);font-weight:600}
-.cabine-launch-btn{padding:15px 28px;font-size:13px;font-weight:600}
 
-/* Onglet Modèle .glb (Option A) */
-.glb-status-card{padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--sand);display:grid;gap:4px}
-.glb-status-card.is-glb{border-left-color:#3a7d56;background:#f4faf6}
-.glb-status-card strong{font-size:12px;color:var(--wine)}
-.glb-status-card.is-glb strong{color:#225c3a}
-.glb-status-card p{font-size:11px}
-.glb-upload-btn{cursor:pointer}
-.cabine-panel code{font-family:Consolas,monospace;font-size:11px;background:var(--cream);padding:1px 5px;border-radius:2px;color:var(--wine)}
-
+/* Panneau latéral Studio Photo */
+.cabine-panel{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:calc(clamp(460px,64vh,690px) + 150px);min-width:0}
+.cabine-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:var(--paper)}
+.cabine-tabs button{border:0;background:transparent;padding:13px 8px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;min-height:46px}
+.cabine-tabs button[aria-selected=true]{color:var(--wine);border-bottom-color:var(--wine);background:#fff;font-weight:600}
 .cabine-panel-body{flex:1;overflow-y:auto;padding:18px;display:grid;gap:18px;align-content:start}
 .cabine-section{display:grid;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .cabine-section:last-child{border-bottom:0;padding-bottom:0}
-.cabine-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cabine-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cabine-group{display:grid;gap:7px}
 .cabine-label{font-size:11.5px;color:var(--muted)}
 .cabine-label strong{color:var(--ink);font-weight:600}
-.cabine-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cabine-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 .cabine-pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 11px;font-size:11.5px;border-radius:2px;min-height:34px;transition:background .15s,border-color .15s,color .15s}
 .pill-btn:hover{border-color:var(--wine)}
-.pill-btn[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
-
-.cabine-swatch-grid{display:flex;flex-wrap:wrap;gap:8px}
-.swatch-dot{width:28px;height:28px;border-radius:50%;border:1px solid #0003;background:var(--sw);padding:0;position:relative;transition:transform .12s}
-.swatch-dot:hover{transform:scale(1.08)}
-.swatch-dot[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:2px}
+.pill-btn[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper);font-weight:600}
 
 .cabine-presets{display:flex;flex-wrap:wrap;gap:6px}
-.preset-chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:11px;border-radius:2px;min-height:32px}
+.preset-chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:11px;border-radius:2px;min-height:32px;transition:background .15s,border-color .15s,color .15s}
 .preset-chip:hover{border-color:var(--wine);background:var(--cream);color:var(--wine)}
+.preset-chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper);font-weight:600}
 
 .cabine-slider-row{display:grid;gap:4px}
 .cabine-slider-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px}
@@ -630,26 +623,26 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .cabine-footer-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
 @media(max-width:1080px){
-  .cabine-setup-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .silhouette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .global-adjust-grid{grid-template-columns:1fr}
   .cabine-layout{grid-template-columns:minmax(0,1fr);gap:20px}
   .cabine-panel{max-height:none}
-  .cabine-canvas-wrap{height:clamp(420px,56vh,580px)}
 }
 @media(max-width:760px){
+  .steps.steps--cabine{padding:12px 14px 0;gap:10px;justify-content:space-between}
+  .steps.steps--cabine a{font-size:11px;gap:6px;padding:0 2px 10px}
+  .steps.steps--cabine a span{width:20px;height:20px;font-size:9.5px}
   .cabine-hero{padding:18px 16px}
-  .cabine-steps{padding:14px 16px 0}
-  .cabine-setup{padding:16px 14px 40px}
-  .cabine-setup-card{padding:18px 16px}
-  .cabine-num-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .cabine-num-wrap input{font-size:15px}
+  .cabine-step-card,.cabine-quick-card{padding:18px 16px}
+  .cabine-sticky-aside{position:static}
+  .silhouette-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .silhouette-card{padding:11px 12px;min-height:82px}
+  .silhouette-card[aria-pressed=true]{padding-right:28px}
+  .silhouette-card[aria-pressed=true]::after{width:19px;height:19px;top:7px;right:7px;font-size:10px}
+  .silhouette-card-desc{font-size:10.5px}
   .garment-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .garment-card{padding:7px}
   .garment-meta span{display:none}
-  .cabine-launch-bar{padding:16px;gap:14px}
-  .cabine-engine-switch{width:100%;min-width:0}
-  .cabine-compare-bar{padding:10px 12px;gap:10px}
-  .cabine-engine-pills{width:100%;display:grid;grid-template-columns:1fr 1fr}
-  .cabine-engine-pills button{padding:8px 6px;font-size:10.5px}
   .cabine-photo-stage{height:410px}
   .photo-ruler{display:none}
   .photo-guide-pin span{font-size:9px;padding:2px 5px}
@@ -657,11 +650,12 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
   .cabine-stage{padding:12px 12px 32px;max-width:100%;overflow-x:clip}
   .cabine-viewport-card,.cabine-panel{min-width:0;max-width:100%;overflow:hidden}
   .cabine-toolbar{padding:10px 10px;gap:8px;min-width:0}
+  .cabine-back-links{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .cabine-mode-bar{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .cabine-mode-bar button{padding:8px 4px;font-size:11px;min-width:0}
-  .cabine-toggles{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .cabine-toggles{width:100%}
+  .cabine-toggles .tool-toggle{width:100%}
   .tool-toggle{padding:8px 6px;font-size:10.5px;min-width:0}
-  .cabine-canvas-wrap{height:380px;width:100%;max-width:100%}
   .cabine-camera-bar{padding:8px 8px;gap:5px}
   .cabine-camera-bar button{padding:6px 8px;font-size:10.5px}
   .cabine-footnote{padding:10px 12px;font-size:10.5px}

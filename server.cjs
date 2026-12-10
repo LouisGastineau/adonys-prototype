@@ -8,7 +8,7 @@ const { getStudioProviderStatus, generateStudioImage } = require('./assistant/st
 
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
-const files = new Set(['/favicon.ico', '/assets/favicon-32.png', '/assets/favicon-192.png', '/assets/apple-touch-icon.png', '/assets/chemise-photo.jpg', '/assets/chino-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/cabine3d/studio.js', '/cabine3d/three.module.min.js', '/cabine3d/GLTFLoader.js', '/cabine3d/BufferGeometryUtils.js', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4', '/assets/assistant/conseiller.png', '/assets/assistant/conseillere.png']);
+const files = new Set(['/favicon.ico', '/assets/favicon-32.png', '/assets/favicon-192.png', '/assets/apple-touch-icon.png', '/assets/chemise-photo.jpg', '/assets/chino-photo.jpg', '/assets/chemise-essentielle.svg', '/index.html', '/app.js', '/styles.css', '/assets/logo-bordeaux.png', '/assets/logo-beige.png', '/assets/monogramme.png', '/assets/banque/LOGO ADONIS - bordeaux/Logo Adonis-24.png', '/assets/banque/LOGO ADONIS - crème/Logo Adonis-25.png', '/assets/banque/Video Project 1.mp4', '/assets/assistant/conseiller.png', '/assets/assistant/conseillere.png']);
 const MAX_BODY_BYTES = 24 * 1024;
 const MAX_STUDIO_BODY_BYTES = 1200 * 1024;
 const RATE_WINDOW_MS = 5 * 60 * 1000;
@@ -141,8 +141,6 @@ const types = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.glb': 'model/gltf-binary',
-  '.gltf': 'model/gltf+json',
   '.mp4': 'video/mp4',
   '.ttf': 'font/ttf',
   '.otf': 'font/otf'
@@ -252,8 +250,7 @@ http.createServer(async (req, res) => {
     return res.end();
   }
   if (url === '/') url = '/index.html';
-  const isGlbModel = /^\/cabine3d\/models\/[a-zA-Z0-9._-]+\.(glb|gltf)$/.test(url);
-  if (!files.has(url) && !isGlbModel) {
+  if (!files.has(url)) {
     res.writeHead(404);
     return res.end('Introuvable');
   }
