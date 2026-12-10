@@ -145,7 +145,7 @@ const PRODUCTS = {
     verifyCta: 'Vérifier ma chemise →',
     price: PRICE,
     image: 'assets/chemise-photo.jpg',
-    imageAlt: 'Photo de référence : chemise écrue sur cintre',
+    imageAlt: 'Chemise sur mesure L’Essentielle en popeline écrue',
     tagline: 'Une base intemporelle.<br>Une coupe à faire vôtre.',
     description: 'Une chemise à partir d’un modèle, façonnée selon vos proportions. Vous choisissez les détails ; votre silhouette donne la mesure.',
     tags: ['Adaptée à vos mesures', '8 couleurs indicatives', 'Accompagnement possible'],
@@ -177,7 +177,7 @@ const PRODUCTS = {
     verifyCta: 'Vérifier mon chino →',
     price: 129,
     image: 'assets/chino-photo.jpg',
-    imageAlt: 'Photo de référence : pantalon chino sable sur cintre',
+    imageAlt: 'Pantalon chino sur mesure Le Chino en gabardine sable',
     tagline: 'Un tombé juste.<br>Une allure libre au quotidien.',
     description: 'Un pantalon chino en gabardine façonné selon vos proportions. Coupe, hauteur de taille, pinces et bas de jambe s’adaptent à votre silhouette.',
     tags: ['Coupe & longueurs sur mesure', '8 couleurs indicatives', 'Confort assis & asymétries'],
@@ -379,7 +379,7 @@ function catalog() {
 function product(productId = 'chemise') {
   const prod = PRODUCTS[productId] || PRODUCTS.chemise;
   const other = prod.id === 'chemise' ? PRODUCTS.chino : PRODUCTS.chemise;
-  return `<div class="container">${crumb([prod.breadcrumb, prod.name])}<section class="product-detail"><div class="product-art">${shirt({ productId: prod.id })}<span class="image-label">Photo de référence · modèle à confirmer</span></div><div class="detail-copy"><span class="eyebrow">${esc(prod.eyebrow)}</span><h1>${esc(prod.name)}.</h1><div class="price">${eur(prod.price)} TTC <small>Prix indicatif de démonstration</small></div><p class="description">${esc(prod.description)}</p><div class="detail-tags">${prod.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${button(`${esc(prod.startCta)} <span class="arrow" aria-hidden="true">→</span>`, 'start', `data-product="${prod.id}"`)}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · découvrez aussi <a class="text-link" href="#${other.route}">${esc(other.name)}</a>.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>${esc(prod.customDetails)}</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines sont vérifiées avant fabrication. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Ce prototype illustre l’expérience envisagée par la maison Adonys. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`;
+  return `<div class="container">${crumb([prod.breadcrumb, prod.name])}<section class="product-detail"><div class="product-art">${shirt({ productId: prod.id })}</div><div class="detail-copy"><span class="eyebrow">${esc(prod.eyebrow)}</span><h1>${esc(prod.name)}.</h1><div class="price">${eur(prod.price)} TTC <small>Prix indicatif de démonstration</small></div><p class="description">${esc(prod.description)}</p><div class="detail-tags">${prod.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${button(`${esc(prod.startCta)} <span class="arrow" aria-hidden="true">→</span>`, 'start', `data-product="${prod.id}"`)}<a class="advisor-inline-link" href="#cabine">Essayer en Cabine 3D / Studio Photo à mes mesures →</a><a class="advisor-inline-link" href="#conseiller">Un doute sur la coupe, la matière ou une association ? Parler à ${esc(ASSISTANT.name.toLowerCase())} →</a><p class="subtle-note">Sans création de compte · découvrez aussi <a class="text-link" href="#${other.route}">${esc(other.name)}</a>.</p><details open><summary>Ce que vous pouvez personnaliser</summary><p>${esc(prod.customDetails)}</p></details><details><summary>Mesures, fabrication et livraison</summary><p>Les mesures incertaines sont vérifiées avant fabrication. La livraison de démonstration est de ${eur(SHIPPING)} par commande.</p></details><details><summary>À propos de cette version</summary><p>Ce prototype illustre l’expérience envisagée par la maison Adonys. Aucune commande réelle n’est enregistrée, aucun paiement n’est effectué.</p></details></div></section></div>`;
 }
 function needsPage() {
   const c = state.draft, prod = productOf(c);
