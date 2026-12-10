@@ -8,32 +8,38 @@ const DEFAULT_CF_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
 const GARMENT_TOPS = {
   'polo-noir': {
     file: 'haut-polo-noir.jpg',
-    label: 'deep charcoal-black fine-gauge merino knit long-sleeve polo sweater, soft folded knit collar, 3-button placket with dark horn buttons (top button subtly undone), ribbed cuffs and ribbed waist hem'
+    label: 'deep charcoal-black fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists'
   },
   'polo-bordeaux': {
     file: 'haut-polo-bordeaux.jpg',
-    label: 'rich deep burgundy oxblood-wine fine-gauge merino knit long-sleeve polo sweater, soft folded knit collar, 3-button placket with tonal burgundy buttons, ribbed cuffs and ribbed waist hem'
+    label: 'deep burgundy oxblood-wine fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists'
   },
   'polo-ecru': {
     file: 'haut-polo-ecru.jpg',
-    label: 'luminous warm ecru cream-ivory fine-gauge knit long-sleeve polo sweater, soft folded knit collar, tonal light buttons, ribbed cuffs and ribbed waist hem'
+    label: 'warm cream-ecru ivory fine-gauge merino knit long-sleeve polo sweater with folded knit collar, tonal buttons, and full-length sleeves to the wrists'
   }
 };
 
 const GARMENT_BOTTOMS = {
   'chino-noir': {
     file: 'bas-chino-noir.jpg',
-    label: 'matte charcoal-black cotton twill tailored chino trousers, clean flat front, slanted side pockets, tortoiseshell waist button, belt loops'
+    label: 'matte charcoal-black tailored cotton twill chino trousers worn smoothly down both legs'
   },
   'chino-ecru': {
     file: 'bas-chino-ecru.jpg',
-    label: 'warm cream-ecru light-sand cotton twill tailored chino trousers with subtle single front pleats, clean waistband with belt loops, slanted side pockets'
+    label: 'warm cream-ecru light-sand tailored cotton twill pleated chino trousers worn smoothly down both legs'
   },
   'chino-marine': {
     file: 'bas-chino-marine.jpg',
-    label: 'deep slate navy-blue matte cotton twill tailored chino trousers, clean flat front, slanted side pockets, belt loops'
+    label: 'deep slate navy-blue tailored cotton twill chino trousers worn smoothly down both legs'
   }
 };
+
+function studioBaseFilename(mode, topId, bottomId) {
+  if (mode === 'top') return `top-${topId}.jpg`;
+  if (mode === 'bottom') return `bottom-${bottomId}.jpg`;
+  return `combo-${topId}-${bottomId}.jpg`;
+}
 
 function clampNum(val, min, max, fallback) {
   const n = Number(val);
@@ -81,7 +87,7 @@ function sanitizeStudioRequest(raw) {
   if (Array.isArray(raw.referenceImages)) {
     for (const item of raw.referenceImages.slice(0, 2)) {
       if (!item || typeof item.data !== 'string') continue;
-      if (!['top', 'bottom'].includes(item.role)) continue;
+      if (!['base', 'top', 'bottom'].includes(item.role)) continue;
       const mimeType = item.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
       const cleaned = item.data.replace(/[^A-Za-z0-9+/=]/g, '');
       if (!cleaned || cleaned.length > 480000) continue;
@@ -97,167 +103,110 @@ function sanitizeStudioRequest(raw) {
   return { mode, topId, bottomId, params, clientRefs: refs };
 }
 
-function describeProportions(p) {
+function describeBodyTransformation(p) {
   const cues = [];
 
+  // 1. Stature & vertical proportion inside the fixed 3:4 studio frame
   if (p.stature >= 192) {
-    cues.push(`Very tall, elongated standing stature (${p.stature} cm): long torso, long slender limbs, elevated shoulder line occupying noticeably more vertical height inside the full-length frame.`);
+    cues.push(`Reshape the mannequin to a noticeably TALL, elongated ${p.stature} cm stature with a longer torso, noticeably longer legs (inseam ${p.inseam} cm), and longer arms, filling more vertical height in the frame.`);
   } else if (p.stature >= 184) {
-    cues.push(`Tall standing stature (${p.stature} cm): elongated proportions and longer limbs.`);
+    cues.push(`Reshape the mannequin to a tall ${p.stature} cm stature with elongated legs (inseam ${p.inseam} cm) and slightly longer torso.`);
   } else if (p.stature <= 168) {
-    cues.push(`Noticeably compact, shorter standing stature (${p.stature} cm): shorter torso and legs, lower center of gravity, visibly shorter total height inside the fixed studio frame with extra empty studio backdrop above the head.`);
+    cues.push(`Reshape the mannequin to a noticeably petite, compact ${p.stature} cm stature with a compact torso, lower overall height (inseam ${p.inseam} cm), and clearly more empty studio wall visible above the mannequin's head.`);
   } else if (p.stature <= 173) {
-    cues.push(`Slightly compact stature (${p.stature} cm): modestly shorter legs and torso.`);
+    cues.push(`Reshape the mannequin to a slightly compact ${p.stature} cm stature (inseam ${p.inseam} cm).`);
   } else {
-    cues.push(`Balanced medium stature (${p.stature} cm).`);
+    cues.push(`Keep a medium ${p.stature} cm standing height (inseam ${p.inseam} cm).`);
   }
 
+  // 2. Torso girth, shoulders, belly, hips & thighs
   const drop = p.chest - p.waist;
   const bellyProminence = p.abdomen - p.waist;
 
-  if (p.abdomen >= 102 || p.waist >= 96 || (p.abdomen >= 96 && bellyProminence >= 7)) {
-    const bellyDegree = p.abdomen >= 112 ? 'heavyset stocky build with a noticeably large, round protruding belly, wide thick waist, and broad heavy chest' : 'stocky fuller physique with a visible rounded belly and wider waist';
-    cues.push(`Plus-size / fuller ${bellyDegree} (chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, neck ${p.neck} cm): visibly wide thick torso, clear round abdominal fullness pushing softly against the polo hem, fuller wider hips and heavier thighs — strictly NOT a slim or athletic mannequin.`);
+  if (p.abdomen >= 100 || p.waist >= 95 || (p.abdomen >= 94 && bellyProminence >= 7)) {
+    const degree = p.abdomen >= 112
+      ? 'markedly heavyset, stocky plus-size build with a prominently wide, rounded belly, thick broad waist, fuller heavy chest, wider hips, and thicker heavier thighs'
+      : 'visibly fuller, heavier rounded midsection with a soft belly, wider waist, broader chest, and fuller thighs';
+    cues.push(`Transform the mannequin's body from slim to a ${degree} (chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thigh ${p.thigh} cm): the polo knit stretches smoothly and naturally over the fuller chest and rounded stomach, and the trousers are noticeably wider across the waist, seat, and thighs.`);
   } else if (p.shoulders >= 48 && drop >= 20) {
-    cues.push(`Dramatic broad-shouldered athletic V-taper physique (very wide muscular shoulders ${p.shoulders} cm, broad thick chest ${p.chest} cm tapering sharply into a tight slim ${p.waist} cm waist, hips ${p.hips} cm): visibly wide heroic shoulder span, defined chest volume, narrow trim waist, muscular upper arms.`);
+    cues.push(`Transform the mannequin's body into a distinctly BROAD-SHOULDERED, muscular athletic V-taper build (very wide shoulders ${p.shoulders} cm, broad expanded chest ${p.chest} cm tapering sharply into a narrow slim ${p.waist} cm waist, athletic muscular arms and thighs ${p.thigh} cm).`);
   } else if (p.chest >= 110 && p.shoulders >= 47) {
-    cues.push(`Broad sturdy solid build (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, hips ${p.hips} cm): wide square shoulders, deep thick chest, solid full torso.`);
+    cues.push(`Transform the mannequin's body into a broad, sturdy, thick-chested solid physique (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
   } else if (p.chest <= 93 && p.waist <= 80 && p.shoulders <= 43.5) {
-    cues.push(`Very slender, lean narrow frame (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, hips ${p.hips} cm): narrow trim shoulders, flat slim chest, very narrow waist and lean thin arms.`);
+    cues.push(`Transform the mannequin's body into a visibly SLENDER, lean, narrow-shouldered frame (narrow shoulders ${p.shoulders} cm, flat slim chest ${p.chest} cm, narrow waist ${p.waist} cm, slim lean thighs ${p.thigh} cm).`);
   } else {
-    cues.push(`Proportioned classic medium torso (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm).`);
+    cues.push(`Sculpt balanced proportions (shoulders ${p.shoulders} cm, chest ${p.chest} cm, waist ${p.waist} cm, abdomen ${p.abdomen} cm, hips ${p.hips} cm, thighs ${p.thigh} cm).`);
   }
 
   if (p.shoulders >= 50 && !(p.shoulders >= 48 && drop >= 20)) {
-    cues.push(`Very wide broad shoulder span (${p.shoulders} cm).`);
+    cues.push(`Make the shoulders visibly very wide and broad (${p.shoulders} cm).`);
   } else if (p.shoulders <= 41) {
-    cues.push(`Narrow delicate shoulder span (${p.shoulders} cm).`);
+    cues.push(`Make the shoulders visibly narrow and compact (${p.shoulders} cm).`);
   }
-
-  const legParts = [];
-  if (p.inseam >= 88) legParts.push(`noticeably long legs (inseam ${p.inseam} cm)`);
-  else if (p.inseam <= 75) legParts.push(`shorter compact legs (inseam ${p.inseam} cm)`);
-  else legParts.push(`inseam ${p.inseam} cm`);
-
-  if (p.thigh >= 63) legParts.push(`full muscular/thick thighs (${p.thigh} cm) and fuller calves (${p.calf} cm)`);
-  else if (p.thigh <= 52) legParts.push(`slim slender thighs (${p.thigh} cm) and narrow calves (${p.calf} cm)`);
-  else legParts.push(`medium thighs (${p.thigh} cm) and calves (${p.calf} cm)`);
-
-  cues.push(`Lower body proportions: ${legParts.join(', ')}.`);
 
   if (p.asymmetric && Math.abs(p.armLeft - p.armRight) >= 2) {
     const shorter = p.armLeft < p.armRight ? 'left arm (viewer right)' : 'right arm (viewer left)';
     const longer = p.armLeft < p.armRight ? 'right arm (viewer left)' : 'left arm (viewer right)';
-    cues.push(`Visible subtle left/right arm asymmetry: mannequin's ${shorter} is ${Math.min(p.armLeft, p.armRight)} cm while ${longer} is ${Math.max(p.armLeft, p.armRight)} cm, with each sleeve tailored cleanly to its exact wrist.`);
-  } else if (p.armLeft >= 68) {
-    cues.push(`Long arms (${p.armLeft} cm) with elongated sleeves.`);
-  } else if (p.armLeft <= 58) {
-    cues.push(`Shorter arms (${p.armLeft} cm) with proportionately shorter sleeves.`);
+    cues.push(`Show subtle realistic arm-length asymmetry: mannequin's ${shorter} is slightly shorter (${Math.min(p.armLeft, p.armRight)} cm) than the ${longer} (${Math.max(p.armLeft, p.armRight)} cm), with each knitted sleeve ending cleanly at its respective wrist.`);
   }
 
   return cues.join(' ');
 }
 
-function buildStudioPrompt(req, imageIndexMap) {
+function buildStudioPrompt(req) {
   const { mode, topId, bottomId, params: p } = req;
   const top = GARMENT_TOPS[topId];
   const bottom = GARMENT_BOTTOMS[bottomId];
 
   const topFitDesc = p.topFit === 'Près du corps'
-    ? 'close-fitting slim tailored cut following the chest, shoulders, and torso contours cleanly'
+    ? 'fitted slim cut hugging the chest, shoulders, and torso cleanly'
     : p.topFit === 'Ample'
-      ? 'relaxed generous loose drape with soft ease across chest, waist, and sleeves'
-      : 'clean classic straight tailored drape with balanced breathing room';
+      ? 'relaxed looser drape with comfortable extra fabric ease across chest, waist, and sleeves'
+      : 'clean classic straight tailored fit';
 
   const wearingDesc = mode === 'both'
     ? (p.wearing === 'Rentrée'
-      ? 'The knit polo hem is neatly tucked inside the waistband of the trousers, clearly showing the tailored trouser waistband and front closure.'
-      : 'The knit polo is worn untucked over the trousers with its ribbed hem sitting cleanly at mid-hip.')
-    : 'The knit polo is worn untucked with its ribbed hem resting naturally at hip level.';
+      ? 'The polo hem is neatly tucked inside the trouser waistband so the waistband and front pleats/closure are cleanly visible.'
+      : 'The polo is worn untucked with its ribbed bottom hem sitting smoothly over the top of the trouser waistband.')
+    : 'The polo is worn untucked with its ribbed bottom hem sitting smoothly at the hips.';
 
   const pantsFitDesc = p.pantsFit === 'Ajustée'
-    ? 'slim tapered tailored leg following the thigh and calf smoothly'
+    ? 'slim tapered leg closely following thigh and calf'
     : p.pantsFit === 'Ample'
-      ? 'relaxed wide straight leg with generous flowing cotton twill ease'
+      ? 'relaxed wider straight leg with generous drape'
       : 'classic straight tailored chino leg';
 
   const hemDesc = p.pantsHem === 'Court (cheville)'
-    ? 'cropped ankle-length hem ending cleanly just above the ankle bone with zero break'
+    ? 'ankle-grazing trouser hem ending cleanly just above the top of the loafers'
     : p.pantsHem === 'Classique (léger cassé)'
-      ? 'full-length hem with a subtle classic single break at the instep'
-      : 'clean no-break hem resting neatly at the ankle/instep';
+      ? 'classic full-length trouser hem with a subtle gentle break resting on the loafers'
+      : 'clean no-break trouser hem meeting the top of the loafers neatly';
 
-  const topRefNote = Number.isInteger(imageIndexMap.top)
-    ? ` (reproduce exact color, fine knit texture, collar, buttons, and cuffs from input image ${imageIndexMap.top})`
-    : '';
-  const botRefNote = Number.isInteger(imageIndexMap.bottom)
-    ? ` (reproduce exact color, cotton twill texture, pockets, pleats, and waistband from input image ${imageIndexMap.bottom})`
-    : '';
-
-  const outfitLines = [];
-  if (mode === 'both') {
-    outfitLines.push(
-      `TOP GARMENT${topRefNote}: ${top.label}. Fit: ${topFitDesc}. ${wearingDesc}`,
-      `BOTTOM GARMENT${botRefNote}: ${bottom.label}. Fit: ${pantsFitDesc}, ${hemDesc}.`
-    );
-  } else if (mode === 'top') {
-    outfitLines.push(
-      `TOP GARMENT ONLY${topRefNote}: ${top.label}. Fit: ${topFitDesc}. ${wearingDesc}`,
-      'LOWER BODY: No trousers — keep the mannequin lower body in minimal smooth matte warm-alabaster sculptural mannequin form (seamless neutral plaster-stone atelier briefs/legs) so the focus stays 100% on the polo sweater.'
-    );
-  } else {
-    outfitLines.push(
-      'UPPER BODY: Bare sculptural matte warm-alabaster faceless atelier mannequin torso and arms (no shirt, no top garment) so the focus stays 100% on the trousers.',
-      `BOTTOM GARMENT ONLY${botRefNote}: ${bottom.label}. Fit: ${pantsFitDesc}, ${hemDesc}.`
-    );
-  }
+  const outfitBlock = mode === 'both'
+    ? `GARMENTS WORN PROPERLY ON THE MANNEQUIN (exact same colors and fabrics as input image 0): Wearing the ${top.label} (${topFitDesc}; ${wearingDesc}) paired with the ${bottom.label} (${pantsFitDesc}; ${hemDesc}). Both knitted sleeves completely cover the full length of both arms continuously from shoulder to wrist, and the trousers cover both legs continuously from waist to loafers.`
+    : mode === 'top'
+      ? `GARMENT WORN PROPERLY ON THE MANNEQUIN (exact same color and fabric as input image 0): Wearing ONLY the ${top.label} (${topFitDesc}; ${wearingDesc}) on top with full uninterrupted knitted sleeves covering both arms from shoulder to wrist, keeping the neutral alabaster mannequin lower body from image 0.`
+      : `GARMENT WORN PROPERLY ON THE MANNEQUIN (exact same color and fabric as input image 0): Bare sculptural matte alabaster mannequin upper torso and arms as in image 0, wearing ONLY the ${bottom.label} (${pantsFitDesc}; ${hemDesc}) worn cleanly from the waist down both legs.`;
 
   return [
-    'High-fashion Parisian bespoke atelier lookbook studio photograph (3:4 vertical portrait).',
-    'SUBJECT: A single full-length standing luxury boutique display mannequin made of smooth matte warm-alabaster off-white plaster, WITH a complete sculpted smooth blank egg-shaped head (full abstract mannequin head present — NOT headless — completely smooth and featureless with zero eyes, zero nose, zero mouth, zero hair, zero human skin). Natural relaxed standing posture facing straight front toward the camera, arms resting cleanly along the sides, barefoot matte alabaster sculpted feet standing squarely on the studio floor.',
-    `EXACT MANNEQUIN BODY PROPORTIONS (sculpt this brand-new mannequin accurately to these exact anatomical measurements): ${describeProportions(p)}`,
-    ...outfitLines,
-    'STUDIO & LIGHTING: Seamless matte warm sandstone-beige cyclorama backdrop (#e3d7c7 tone) curving smoothly into a matching studio floor, soft diffused architectural side-front lighting, delicate natural contact shadow beneath the feet, crisp fabric knit and twill micro-texture, subtle authentic garment folds matching the mannequin body volume.',
-    'STRICT CONSTRAINTS: Full body visible from the top of the smooth blank mannequin head down to the feet with clean framing margins; NOT headless; no human face, no text, no watermark, no brand labels, no shoes, no props, photorealistic editorial photography.'
+    'Edit input image 0 to produce a standardized Parisian luxury fashion lookbook studio photograph (3:4 vertical portrait).',
+    'STRICT VISUAL STANDARDIZATION: Keep the EXACT same aesthetic as input image 0 — a single full-length standing faceless boutique mannequin in smooth matte warm-alabaster plaster with a complete featureless egg-shaped head, relaxed natural arms hanging cleanly at the sides, sculpted hands, brown suede loafers, same seamless warm beige-sandstone studio cyclorama backdrop, and same soft diffused editorial lighting.',
+    `BODY PROPORTION RESCULPTING (essential — visibly update the mannequin silhouette to these exact client measurements): ${describeBodyTransformation(p)}`,
+    outfitBlock,
+    'ABSOLUTE RULES: Every garment is worn naturally and continuously on the mannequin body with realistic fabric drape and creases; keep uninterrupted full-length knitted sleeves covering the forearms down to the wrists; keep the full mannequin head-to-shoe inside the frame; zero folded or extra floating garments, no human face, no text, no watermark.'
   ].join('\n\n');
 }
 
-function loadGarmentReferencesFromDisk(rootDir, req) {
-  const refs = [];
-  const indexMap = {};
-  const cabineDir = path.join(rootDir, 'assets', 'cabine');
-
-  if (req.mode !== 'bottom') {
-    const filePath = path.join(cabineDir, GARMENT_TOPS[req.topId].file);
-    if (fs.existsSync(filePath)) {
-      indexMap.top = refs.length;
-      refs.push({
-        role: 'top',
-        filename: GARMENT_TOPS[req.topId].file,
-        mimeType: 'image/jpeg',
-        buffer: fs.readFileSync(filePath)
-      });
-    }
-  }
-  if (req.mode !== 'top') {
-    const filePath = path.join(cabineDir, GARMENT_BOTTOMS[req.bottomId].file);
-    if (fs.existsSync(filePath)) {
-      indexMap.bottom = refs.length;
-      refs.push({
-        role: 'bottom',
-        filename: GARMENT_BOTTOMS[req.bottomId].file,
-        mimeType: 'image/jpeg',
-        buffer: fs.readFileSync(filePath)
-      });
-    }
-  }
-  return { refs, indexMap };
-}
-
-function buildRefsFromClient(clientRefs) {
-  const indexMap = {};
-  clientRefs.forEach((ref, idx) => { indexMap[ref.role] = idx; });
-  return { refs: clientRefs, indexMap };
+function loadStudioBaseFromDisk(rootDir, req) {
+  const filename = studioBaseFilename(req.mode, req.topId, req.bottomId);
+  const filePath = path.join(rootDir, 'assets', 'cabine', 'studio', filename);
+  if (!fs.existsSync(filePath)) return [];
+  return [{
+    role: 'base',
+    filename,
+    mimeType: 'image/jpeg',
+    buffer: fs.readFileSync(filePath)
+  }];
 }
 
 function redactSecrets(text, secrets = []) {
@@ -277,7 +226,7 @@ async function generateWithCloudflareRest({ accountId, apiToken, model, prompt, 
   if (activeModel.includes('flux-2-dev')) {
     form.append('steps', '20');
   }
-  refs.slice(0, 4).forEach((ref, idx) => {
+  refs.slice(0, 1).forEach((ref, idx) => {
     const blob = new Blob([ref.buffer], { type: ref.mimeType });
     form.append(`input_image_${idx}`, blob, ref.filename || `ref_${idx}.jpg`);
   });
@@ -354,11 +303,10 @@ async function generateStudioImage({ rootDir, payload, env = process.env }) {
   }
 
   const req = sanitizeStudioRequest(payload);
-  // Privilégier les images <=512px préparées par le navigateur (format optimal FLUX.2)
-  const { refs, indexMap } = req.clientRefs.length > 0
-    ? buildRefsFromClient(req.clientRefs)
-    : loadGarmentReferencesFromDisk(rootDir, req);
-  const prompt = buildStudioPrompt(req, indexMap);
+  // Toujours utiliser la référence studio déjà portée (<=512px) pour éviter tout artefact de vêtement plié
+  const baseClientRef = req.clientRefs.find(r => r.role === 'base');
+  const refs = baseClientRef ? [baseClientRef] : loadStudioBaseFromDisk(rootDir, req);
+  const prompt = buildStudioPrompt(req);
 
   const out = await generateWithCloudflareRest({
     accountId: env.CF_ACCOUNT_ID.trim(),

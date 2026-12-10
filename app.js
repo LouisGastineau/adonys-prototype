@@ -1194,18 +1194,10 @@ async function loadGarmentReferenceBase64(assetPath, maxEdge = 512) {
   return b64;
 }
 async function buildRemoteReferenceImages(mode, topId, bottomId) {
-  const list = [];
-  if (mode !== 'bottom') {
-    const top = STUDIO_TOPS.find(t => t.id === topId) || STUDIO_TOPS[0];
-    const data = await loadGarmentReferenceBase64(top.img, 512);
-    if (data) list.push({ role: 'top', mimeType: 'image/jpeg', data });
-  }
-  if (mode !== 'top') {
-    const bot = STUDIO_BOTTOMS.find(b => b.id === bottomId) || STUDIO_BOTTOMS[0];
-    const data = await loadGarmentReferenceBase64(bot.img, 512);
-    if (data) list.push({ role: 'bottom', mimeType: 'image/jpeg', data });
-  }
-  return list;
+  // Envoie l'image studio de référence déjà portée (3:4, <=512px) pour standardiser le mannequin et éviter tout vêtement plié.
+  const baseSrc = studioPhotoSrc(mode, topId, bottomId);
+  const data = await loadGarmentReferenceBase64(baseSrc, 512);
+  return data ? [{ role: 'base', mimeType: 'image/jpeg', data }] : [];
 }
 function cacheStudioPhoto(cacheKey, entry) {
   if (studioPhotoCache.size >= 12) {
