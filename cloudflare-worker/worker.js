@@ -27,9 +27,9 @@ const STUDIO_RATE_WINDOW_MS = 10 * 60 * 1000;
 const STUDIO_RATE_MAX_REQUESTS = 12;
 
 const GARMENT_TOPS = {
-  'polo-noir': 'deep charcoal-black fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists',
-  'polo-bordeaux': 'deep burgundy oxblood-wine fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists',
-  'polo-ecru': 'warm cream-ecru ivory fine-gauge merino knit long-sleeve polo sweater with folded knit collar, tonal buttons, and full-length sleeves to the wrists'
+  'polo-noir': 'deep charcoal-black textured cotton piqué long-sleeve polo shirt with structured folded polo collar, 2-button placket, subtle tonal black embroidered double-S monogram crest on the left chest, buttoned barrel cuffs, and clean straight-cut polo hem',
+  'polo-bordeaux': 'deep burgundy oxblood-wine (#561c24) textured cotton piqué long-sleeve polo shirt with structured folded polo collar, 2-button placket, subtle tonal burgundy embroidered double-S monogram crest on the left chest, buttoned barrel cuffs, and clean straight-cut polo hem',
+  'polo-ecru': 'warm cream-ivory textured cotton piqué long-sleeve polo shirt with structured folded polo collar, 2-button placket, subtle tonal cream embroidered double-S monogram crest on the left chest, buttoned barrel cuffs, and clean straight-cut polo hem'
 };
 const GARMENT_BOTTOMS = {
   'chino-noir': 'matte charcoal-black tailored cotton twill chino trousers worn smoothly down both legs',
@@ -439,27 +439,27 @@ function buildStudioPrompt(req) {
 
   const wearingDesc = mode === 'both'
     ? (p.wearing === 'Rentrée'
-      ? 'The polo hem is neatly tucked inside the trouser waistband so the waistband and front pleats/closure are cleanly visible.'
-      : 'The polo is worn untucked with its continuous, unbroken ribbed bottom hem sitting smoothly all the way across the top of the trouser waistband.')
-    : 'The polo is worn untucked with its continuous ribbed bottom hem sitting smoothly at the hips.';
+      ? 'The polo hem is neatly tucked inside the trouser waistband so the waistband and front closure are cleanly visible.'
+      : 'The polo is worn untucked with its clean straight-cut tailored bottom hem sitting smoothly across the top of the trouser waistband.')
+    : 'The polo is worn untucked with its clean straight-cut tailored bottom hem sitting smoothly at the hips.';
 
   const pantsFitDesc = p.pantsFit === 'Ajustée'
-    ? 'slim tapered leg closely following thigh and calf'
+    ? 'distinctly slim tapered narrow-leg chino trousers closely hugging the thighs, knees, and narrow tapered ankles'
     : p.pantsFit === 'Ample'
-      ? 'relaxed wider straight leg with generous drape'
-      : 'classic straight tailored chino leg';
+      ? 'distinctly wide relaxed loose-leg chino trousers with generous roomy extra fabric width through the hips, thighs, knees, and wide loose ankle openings'
+      : 'classic straight tailored regular-fit chino leg';
 
   const hemDesc = p.pantsHem === 'Court (cheville)'
-    ? 'ankle-grazing trouser hem ending cleanly just above the top of the loafers'
+    ? 'cropped ankle-grazing trouser hem ending cleanly above the loafers with a narrow strip of smooth matte ivory mannequin ankle visible'
     : p.pantsHem === 'Classique (léger cassé)'
-      ? 'classic full-length trouser hem with a subtle gentle break resting on the loafers'
+      ? 'classic full-length trouser hem with a visible soft fabric break resting gently over the top of the loafers'
       : 'clean no-break trouser hem meeting the top of the loafers neatly';
 
   const outfitBlock = mode === 'both'
-    ? `GARMENTS WORN PROPERLY ON THE STORE MANNEQUIN (exact same colors, knit weave, and cotton twill from input image 0): Wearing the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) paired with the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}). Keep the knitted polo bottom ribbed band completely smooth and unbroken across the waist, keep both knitted sleeves covering the full mannequin arms continuously to the ivory plastic wrists, and keep the trousers worn cleanly down both legs to the dark brown suede loafers.`
+    ? `GARMENTS WORN PROPERLY ON THE STORE MANNEQUIN (exact same colors, cotton piqué weave with subtle tonal chest monogram, buttoned cuffs, and cotton gabardine trousers from input image 0): Wearing the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) paired with the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}). Keep the polo bottom hem clean and straight across the waist, keep both long sleeves ending in crisp buttoned barrel cuffs at the ivory plastic wrists, and render the trouser leg width and hem break strictly matching the silhouette shown in input image 0 down to the dark brown suede loafers.`
     : mode === 'top'
-      ? `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and knit weave as input image 0): Wearing ONLY the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) on top with full uninterrupted knitted sleeves covering both mannequin arms to the ivory plastic wrists, keeping the smooth off-white matte alabaster mannequin lower form from input image 0.`
-      : `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and cotton twill as input image 0): Bare smooth matte off-white fiberglass mannequin upper torso and arms identical to input image 0, wearing ONLY the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}) worn cleanly from the waist down both mannequin legs.`;
+      ? `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color, cotton piqué weave with subtle tonal chest monogram, and buttoned cuffs as input image 0): Wearing ONLY the ${GARMENT_TOPS[topId]} (${topFitDesc}; ${wearingDesc}) on top with long sleeves ending in crisp buttoned barrel cuffs at the ivory plastic wrists, keeping the smooth off-white matte alabaster mannequin lower form from input image 0.`
+      : `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and cotton gabardine as input image 0): Bare smooth matte off-white fiberglass mannequin upper torso and arms identical to input image 0, wearing ONLY the ${GARMENT_BOTTOMS[bottomId]} (${pantsFitDesc}; ${hemDesc}) with leg width and hem break strictly matching the silhouette shown in input image 0.`;
 
   return [
     'Photorealistically re-render input image 0 as a studio product photograph of an inanimate matte off-white fiberglass retail store display mannequin matching the exact body silhouette, width, belly volume, shoulder breadth, leg thickness, and standing height shown in input image 0 (vertical 3:4 studio photograph).',

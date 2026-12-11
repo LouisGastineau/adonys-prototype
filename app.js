@@ -1737,10 +1737,11 @@ async function loadGarmentReferenceImage(assetPath) {
   studioRefDataCache.set(assetPath, img);
   return img;
 }
-function renderProportionConditioningGuide(img, params) {
+function renderProportionConditioningGuide(img, params, mode = studioState.mode) {
   // Pré-sculpte silencieusement le gabarit de guidage envoyé à FLUX.2 (jamais affiché brut) :
-  // tête ovale conservée intacte, volume buste/ventre/hanches/jambes et stature calibrés aux mesures saisies
-  // afin que FLUX.2 re-synthétise fidèlement un mannequin fin, athlétique, grand, compact ou fort.
+  // tête ovale et chaussures conservées intactes, morphologie (buste/ventre/hanches/jambes/stature)
+  // ET coupes (haut Ajustée/Droite/Ample, pantalon Ajustée/Droite/Ample et ourlet Court/Net/Classique)
+  // calibrés pour que FLUX.2 re-synthétise un tombé réellement distinct.
   const W = 384, H = 512;
   const srcC = document.createElement('canvas');
   srcC.width = W; srcC.height = H;
@@ -1753,6 +1754,10 @@ function renderProportionConditioningGuide(img, params) {
   const p = params || STUDIO_REFERENCE_PARAMS;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const gauss = (y, mu, sig) => Math.exp(-0.5 * ((y - mu) / sig) ** 2);
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
 
   const rSh = clamp((Number(p.shoulders) || 45) / 45, 0.78, 1.52);
   const rCh = clamp((Number(p.chest) || 98) / 98, 0.76, 1.72);
@@ -1762,24 +1767,32 @@ function renderProportionConditioningGuide(img, params) {
   const rCalf = clamp((Number(p.calf) || 37) / 37, 0.80, 1.44);
   const rHeight = clamp((Number(p.stature) || 178) / 178, 0.80, 1.045);
 
-  const isNearRef = Math.abs(rSh - 1) < 0.02 && Math.abs(rCh - 1) < 0.02 && Math.abs(rMid - 1) < 0.02
+  const topFit = p.topFit || 'Droite';
+  const pantsFit = p.pantsFit || 'Droite';
+  const pantsHem = p.pantsHem || 'Net sur chaussure';
+  const hasFitChange = (mode !== 'bottom' && topFit !== 'Droite')
+    || (mode !== 'top' && (pantsFit !== 'Droite' || pantsHem !== 'Net sur chaussure'));
+
+  const isNearRef = !hasFitChange
+    && Math.abs(rSh - 1) < 0.02 && Math.abs(rCh - 1) < 0.02 && Math.abs(rMid - 1) < 0.02
     && Math.abs(rHip - 1) < 0.02 && Math.abs(rThigh - 1) < 0.02 && Math.abs(rHeight - 1) < 0.015;
   if (isNearRef) {
     return srcC.toDataURL('image/jpeg', 0.88).split(',')[1] || '';
   }
 
   const boost = (r, gain) => 1 + (r - 1) * gain;
-  const dSh = boost(rSh, 1.22) - 1;
-  const dCh = boost(rCh, 1.32) - 1;
-  const dMid = boost(rMid, 1.44) - 1;
-  const dHip = boost(rHip, 1.28) - 1;
+  const topEase = mode === 'bottom' ? 0 : (topFit === 'Ample' ? 0.11 : topFit === 'Près du corps' ? -0.075 : 0);
+  const dSh = boost(rSh, 1.22) - 1 + topEase * 0.45;
+  const dCh = boost(rCh, 1.32) - 1 + topEase;
+  const dMid = boost(rMid, 1.44) - 1 + topEase * 0.9;
+  const dHip = boost(rHip, 1.28) - 1 + (mode !== 'top' && pantsFit === 'Ample' ? 0.09 : mode !== 'top' && pantsFit === 'Ajustée' ? -0.05 : 0);
   const dThigh = boost(rThigh, 1.22) - 1;
   const dCalf = boost(rCalf, 1.10) - 1;
 
   const scaleXAt = sy => {
     if (sy < 0.19) return 1.0;
-    const headFade = clamp((sy - 0.19) / 0.055, 0, 1);
-    const smoothFade = headFade * headFade * (3 - 2 * headFade);
+    const smoothFade = smoothstep(0.19, 0.245, sy);
+    const shoeFade = 1 - smoothstep(0.915, 0.955, sy);
     const wSh = gauss(sy, 0.25, 0.055);
     const wCh = gauss(sy, 0.34, 0.075);
     const wMid = gauss(sy, 0.46, 0.088);
@@ -1788,7 +1801,37 @@ function renderProportionConditioningGuide(img, params) {
     const wCa = gauss(sy, 0.84, 0.07);
     const wSum = wSh + wCh + wMid + wHip + wTh + wCa + 0.08;
     const delta = (wSh * dSh + wCh * dCh + wMid * dMid + wHip * dHip + wTh * dThigh + wCa * dCalf) / wSum;
-    return clamp(1 + smoothFade * delta, 0.72, 1.82);
+    return clamp(1 + smoothFade * shoeFade * delta, 0.72, 1.82);
+  };
+
+  // Profil de coupe par jambe (Ajustée / Droite / Ample) + bas de jambe (Court / Net / Classique)
+  const legCutScaleAt = sy => {
+    if (mode === 'top' || sy < 0.54 || sy > 0.95) return 1.0;
+    const entry = smoothstep(0.55, 0.64, sy);
+    const exit = 1 - smoothstep(0.915, 0.95, sy);
+    const env = entry * exit;
+    if (env <= 0) return 1.0;
+    const down = smoothstep(0.60, 0.89, sy); // 0 en haut de cuisse -> 1 au bas de jambe
+    let target = 1.0;
+    if (pantsFit === 'Ample') {
+      target = 1.24 + 0.24 * down; // 1.24 cuisse -> 1.48 genou/mollet/bas de jambe très ample
+    } else if (pantsFit === 'Ajustée') {
+      target = 0.87 - 0.16 * down; // 0.87 cuisse -> 0.71 fuseau/cheville très ajustée
+    }
+    if (pantsHem === 'Court (cheville)' && sy > 0.83) {
+      target *= 1 - 0.08 * smoothstep(0.83, 0.91, sy);
+    } else if (pantsHem === 'Classique (léger cassé)' && sy > 0.84) {
+      target *= 1 + 0.10 * smoothstep(0.84, 0.92, sy);
+    }
+    return 1 + env * (target - 1);
+  };
+
+  const hemShiftAt = sy => {
+    if (mode === 'top' || pantsHem === 'Net sur chaussure') return 0;
+    const w = gauss(sy, 0.885, 0.036) * (1 - smoothstep(0.925, 0.95, sy));
+    if (pantsHem === 'Court (cheville)') return 0.022 * w; // remonte légèrement l'ourlet au-dessus du mocassin
+    if (pantsHem === 'Classique (léger cassé)') return -0.018 * w; // descend légèrement l'ourlet sur la chaussure
+    return 0;
   };
 
   const dstC = document.createElement('canvas');
@@ -1798,18 +1841,25 @@ function renderProportionConditioningGuide(img, params) {
   const dst = dstImg.data;
   const footY = 0.955;
   const cx = W * 0.5;
+  const legOffset = W * 0.068;
 
   for (let y = 0; y < H; y++) {
     const ny = y / (H - 1);
     const syNormRaw = footY - (footY - ny) / rHeight;
-    // Clamp vers la ligne 0 / H-1 du fond studio pour étendre le mur sans aucune ligne de couture
-    const syNorm = clamp(syNormRaw, 0, 1);
+    const syBase = clamp(syNormRaw, 0, 1);
+    const syNorm = clamp(syBase + hemShiftAt(syBase), 0, 1);
     const sxScale = syNormRaw < 0 ? 1.0 : scaleXAt(syNorm);
+    const legScale = syNormRaw < 0 ? 1.0 : legCutScaleAt(syNorm);
     const sy = syNorm * (H - 1);
     const y0 = Math.floor(sy), y1 = Math.min(H - 1, y0 + 1), fy = sy - y0;
 
     for (let x = 0; x < W; x++) {
-      const sx = cx + (x - cx) / sxScale;
+      let sx = cx + (x - cx) / sxScale;
+      if (Math.abs(legScale - 1) > 0.004) {
+        // Centre de jambe lissé (C∞) : élargit ou affine chaque jambe autour de son axe propre
+        const legC = cx + Math.tanh((sx - cx) / (W * 0.02)) * legOffset;
+        sx = legC + (sx - legC) / legScale;
+      }
       const di = (y * W + x) * 4;
       const sxClamped = clamp(sx, 1, W - 2);
       const x0 = Math.floor(sxClamped), x1 = Math.min(W - 1, x0 + 1), fx = sxClamped - x0;
@@ -1827,10 +1877,10 @@ function renderProportionConditioningGuide(img, params) {
   return dstC.toDataURL('image/jpeg', 0.88).split(',')[1] || '';
 }
 async function buildRemoteReferenceImages(mode, topId, bottomId, params) {
-  // Envoie le gabarit de guidage proportionné aux mensurations (3:4) pour que FLUX.2 re-synthétise le bon volume corporel.
+  // Envoie le gabarit de guidage proportionné (mensurations + coupe haut/bas + ourlet) pour que FLUX.2 re-synthétise le bon volume et la bonne coupe.
   const baseSrc = studioPhotoSrc(mode, topId, bottomId);
   const img = await loadGarmentReferenceImage(baseSrc);
-  const data = renderProportionConditioningGuide(img, params);
+  const data = renderProportionConditioningGuide(img, params, mode);
   return data ? [{ role: 'base', mimeType: 'image/jpeg', data }] : [];
 }
 function cacheStudioPhoto(cacheKey, entry) {
