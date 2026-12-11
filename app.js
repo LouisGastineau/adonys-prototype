@@ -5,14 +5,14 @@ const MEASUREMENTS_KEY = 'adonys-measurements-v1';
 const ADVISOR_KEY = 'adonys-advisor-v1';
 const STUDIO_KEY = 'adonys-studio-v3';
 const STUDIO_TOPS = [
-  { id: 'polo-noir', name: 'Polo maille — Noir', short: 'Polo Noir', desc: 'Maille fine · col polo · 3 boutons · bords-côtes', img: 'assets/cabine/haut-polo-noir.jpg', color: '#1f2023' },
-  { id: 'polo-bordeaux', name: 'Polo maille — Bordeaux', short: 'Polo Bordeaux', desc: 'Teinte signature · maille fine · bords-côtes', img: 'assets/cabine/haut-polo-bordeaux.jpg', color: '#531d29' },
-  { id: 'polo-ecru', name: 'Polo maille — Écru', short: 'Polo Écru', desc: 'Maille ivoire · col tricoté · boutons clairs', img: 'assets/cabine/haut-polo-ecru.jpg', color: '#efe6d6' }
+  { id: 'polo-noir', name: 'Le Polo — Noir', short: 'Polo Noir', desc: 'Maille piquée · col polo · monogramme brodé', img: 'assets/banque/polo%20noir/polo%204.jpg', color: '#1f2023' },
+  { id: 'polo-bordeaux', name: 'Le Polo — Bordeaux', short: 'Polo Bordeaux', desc: 'Teinte signature · maille piquée · monogramme brodé', img: 'assets/banque/polo%20bordeau/polo%206.jpg', color: '#531d29' },
+  { id: 'polo-ecru', name: 'Le Polo — Crème', short: 'Polo Crème', desc: 'Maille crème · col polo · monogramme brodé', img: 'assets/banque/polo%20creme/polo%202.jpg', color: '#efe6d6' }
 ];
 const STUDIO_BOTTOMS = [
-  { id: 'chino-noir', name: 'Chino fuselé — Noir', short: 'Chino Noir', desc: 'Sergé coton mat · poches biais · bouton écaille', img: 'assets/cabine/bas-chino-noir.jpg', color: '#222428' },
-  { id: 'chino-ecru', name: 'Chino à pinces — Écru', short: 'Chino Écru', desc: 'Twill clair · pinces avant · tombé lumineux', img: 'assets/cabine/bas-chino-ecru.jpg', color: '#e8dfcd' },
-  { id: 'chino-marine', name: 'Chino droit — Marine', short: 'Chino Marine', desc: 'Sergé ardoise · coupe droite · polyvalent', img: 'assets/cabine/bas-chino-marine.jpg', color: '#2b3c4d' }
+  { id: 'chino-noir', name: 'Le Chino — Noir', short: 'Chino Noir', desc: 'Gabardine mate · poches biais · coupe sur mesure', img: 'assets/banque/chino%20noir/9.jpg', color: '#222428' },
+  { id: 'chino-ecru', name: 'Le Chino — Crème', short: 'Chino Crème', desc: 'Gabardine crème · tombé lumineux · poches biais', img: 'assets/banque/chino%20creme/4.jpg', color: '#e8dfcd' },
+  { id: 'chino-marine', name: 'Le Chino — Bleu marine', short: 'Chino Bleu marine', desc: 'Gabardine marine · coupe droite · polyvalent', img: 'assets/banque/chino%20bleu/3.jpg', color: '#2b3c4d' }
 ];
 const PANTS_FITS = ['Ajustée', 'Droite', 'Ample'];
 const PANTS_HEMS = ['Court (cheville)', 'Net sur chaussure', 'Classique (léger cassé)'];
@@ -1582,7 +1582,7 @@ async function checkStudioAiHealth() {
   }
   refreshCabineHud();
 }
-async function loadGarmentReferenceBase64(assetPath, maxEdge = 512) {
+async function loadGarmentReferenceImage(assetPath) {
   if (studioRefDataCache.has(assetPath)) return studioRefDataCache.get(assetPath);
   const img = await new Promise((resolve, reject) => {
     const el = new Image();
@@ -1590,25 +1590,103 @@ async function loadGarmentReferenceBase64(assetPath, maxEdge = 512) {
     el.onerror = () => reject(new Error('LOAD_REF_FAILED'));
     el.src = assetPath;
   });
-  const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-  const w = Math.max(1, Math.round((img.naturalWidth || 512) * scale));
-  const h = Math.max(1, Math.round((img.naturalHeight || 512) * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-  const b64 = dataUrl.split(',')[1] || '';
-  studioRefDataCache.set(assetPath, b64);
-  return b64;
+  studioRefDataCache.set(assetPath, img);
+  return img;
 }
-async function buildRemoteReferenceImages(mode, topId, bottomId) {
-  // Envoie l'image studio de référence déjà portée (3:4, <=512px) pour standardiser le mannequin et éviter tout vêtement plié.
+function renderProportionConditioningGuide(img, params) {
+  // Pré-sculpte silencieusement le gabarit de guidage envoyé à FLUX.2 (jamais affiché brut) :
+  // tête ovale conservée intacte, volume buste/ventre/hanches/jambes et stature calibrés aux mesures saisies
+  // afin que FLUX.2 re-synthétise fidèlement un mannequin fin, athlétique, grand, compact ou fort.
+  const W = 384, H = 512;
+  const srcC = document.createElement('canvas');
+  srcC.width = W; srcC.height = H;
+  const sctx = srcC.getContext('2d');
+  sctx.fillStyle = '#e5dacb';
+  sctx.fillRect(0, 0, W, H);
+  sctx.drawImage(img, 0, 0, W, H);
+  const src = sctx.getImageData(0, 0, W, H).data;
+
+  const p = params || STUDIO_REFERENCE_PARAMS;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const gauss = (y, mu, sig) => Math.exp(-0.5 * ((y - mu) / sig) ** 2);
+
+  const rSh = clamp((Number(p.shoulders) || 45) / 45, 0.78, 1.52);
+  const rCh = clamp((Number(p.chest) || 98) / 98, 0.76, 1.72);
+  const rMid = clamp(Math.max((Number(p.waist) || 84) / 84, (Number(p.abdomen) || 88) / 88), 0.74, 1.85);
+  const rHip = clamp((Number(p.hips) || 98) / 98, 0.76, 1.66);
+  const rThigh = clamp((Number(p.thigh) || 57) / 57, 0.76, 1.60);
+  const rCalf = clamp((Number(p.calf) || 37) / 37, 0.80, 1.44);
+  const rHeight = clamp((Number(p.stature) || 178) / 178, 0.80, 1.045);
+
+  const isNearRef = Math.abs(rSh - 1) < 0.02 && Math.abs(rCh - 1) < 0.02 && Math.abs(rMid - 1) < 0.02
+    && Math.abs(rHip - 1) < 0.02 && Math.abs(rThigh - 1) < 0.02 && Math.abs(rHeight - 1) < 0.015;
+  if (isNearRef) {
+    return srcC.toDataURL('image/jpeg', 0.88).split(',')[1] || '';
+  }
+
+  const boost = (r, gain) => 1 + (r - 1) * gain;
+  const dSh = boost(rSh, 1.22) - 1;
+  const dCh = boost(rCh, 1.32) - 1;
+  const dMid = boost(rMid, 1.44) - 1;
+  const dHip = boost(rHip, 1.28) - 1;
+  const dThigh = boost(rThigh, 1.22) - 1;
+  const dCalf = boost(rCalf, 1.10) - 1;
+
+  const scaleXAt = sy => {
+    if (sy < 0.19) return 1.0;
+    const headFade = clamp((sy - 0.19) / 0.055, 0, 1);
+    const smoothFade = headFade * headFade * (3 - 2 * headFade);
+    const wSh = gauss(sy, 0.25, 0.055);
+    const wCh = gauss(sy, 0.34, 0.075);
+    const wMid = gauss(sy, 0.46, 0.088);
+    const wHip = gauss(sy, 0.57, 0.075);
+    const wTh = gauss(sy, 0.69, 0.085);
+    const wCa = gauss(sy, 0.84, 0.07);
+    const wSum = wSh + wCh + wMid + wHip + wTh + wCa + 0.08;
+    const delta = (wSh * dSh + wCh * dCh + wMid * dMid + wHip * dHip + wTh * dThigh + wCa * dCalf) / wSum;
+    return clamp(1 + smoothFade * delta, 0.72, 1.82);
+  };
+
+  const dstC = document.createElement('canvas');
+  dstC.width = W; dstC.height = H;
+  const dctx = dstC.getContext('2d');
+  const dstImg = dctx.createImageData(W, H);
+  const dst = dstImg.data;
+  const footY = 0.955;
+  const cx = W * 0.5;
+
+  for (let y = 0; y < H; y++) {
+    const ny = y / (H - 1);
+    const syNormRaw = footY - (footY - ny) / rHeight;
+    // Clamp vers la ligne 0 / H-1 du fond studio pour étendre le mur sans aucune ligne de couture
+    const syNorm = clamp(syNormRaw, 0, 1);
+    const sxScale = syNormRaw < 0 ? 1.0 : scaleXAt(syNorm);
+    const sy = syNorm * (H - 1);
+    const y0 = Math.floor(sy), y1 = Math.min(H - 1, y0 + 1), fy = sy - y0;
+
+    for (let x = 0; x < W; x++) {
+      const sx = cx + (x - cx) / sxScale;
+      const di = (y * W + x) * 4;
+      const sxClamped = clamp(sx, 1, W - 2);
+      const x0 = Math.floor(sxClamped), x1 = Math.min(W - 1, x0 + 1), fx = sxClamped - x0;
+      const i00 = (y0 * W + x0) * 4, i10 = (y0 * W + x1) * 4;
+      const i01 = (y1 * W + x0) * 4, i11 = (y1 * W + x1) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const top = src[i00 + ch] * (1 - fx) + src[i10 + ch] * fx;
+        const bot = src[i01 + ch] * (1 - fx) + src[i11 + ch] * fx;
+        dst[di + ch] = Math.round(top * (1 - fy) + bot * fy);
+      }
+      dst[di + 3] = 255;
+    }
+  }
+  dctx.putImageData(dstImg, 0, 0);
+  return dstC.toDataURL('image/jpeg', 0.88).split(',')[1] || '';
+}
+async function buildRemoteReferenceImages(mode, topId, bottomId, params) {
+  // Envoie le gabarit de guidage proportionné aux mensurations (3:4) pour que FLUX.2 re-synthétise le bon volume corporel.
   const baseSrc = studioPhotoSrc(mode, topId, bottomId);
-  const data = await loadGarmentReferenceBase64(baseSrc, 512);
+  const img = await loadGarmentReferenceImage(baseSrc);
+  const data = renderProportionConditioningGuide(img, params);
   return data ? [{ role: 'base', mimeType: 'image/jpeg', data }] : [];
 }
 function cacheStudioPhoto(cacheKey, entry) {
@@ -1657,7 +1735,7 @@ async function generateStudioPhotoAi() {
 
   try {
     for (const ep of endpoints) {
-      if (!remoteRefs) remoteRefs = await buildRemoteReferenceImages(mode, topId, bottomId);
+      if (!remoteRefs) remoteRefs = await buildRemoteReferenceImages(mode, topId, bottomId, targetParams);
       const payload = { mode, topId, bottomId, params: targetParams, referenceImages: remoteRefs };
       let res;
       try {

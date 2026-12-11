@@ -475,7 +475,7 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .cabine-sticky-aside{position:sticky;top:24px}
 .cabine-aside-garments{display:grid;gap:10px}
 .cabine-aside-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);padding:8px 12px 8px 8px;border-radius:2px}
-.cabine-aside-item img{width:54px;height:54px;object-fit:contain;background:#fff;flex-shrink:0}
+.cabine-aside-item img{width:54px;height:54px;object-fit:cover;object-position:center;background:#ede7dd;flex-shrink:0;border-radius:2px}
 .cabine-aside-item.is-compact img{width:44px;height:44px}
 .cabine-aside-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .cabine-aside-item strong{display:block;font-size:13px;color:var(--wine);font-weight:600;line-height:1.3}
@@ -499,15 +499,15 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
 .garment-card:hover{border-color:var(--wine);transform:translateY(-1px)}
 .garment-card[aria-pressed=true]{border-color:var(--wine);outline:1.5px solid var(--wine);background:#fff}
 .garment-card[aria-pressed=true]::after{content:'✓';position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;background:var(--wine);color:#fff;font-size:11px;display:grid;place-items:center}
-.garment-thumb{aspect-ratio:4/5;background:#fff;border:1px solid #ece5db;display:grid;place-items:center;overflow:hidden;padding:6px}
-.garment-thumb img{width:100%;height:100%;object-fit:contain}
+.garment-thumb{aspect-ratio:4/5;background:#ede7dd;border:1px solid #ece5db;display:block;overflow:hidden;padding:0}
+.garment-thumb img{width:100%;height:100%;object-fit:cover;object-position:center}
 .garment-meta{display:grid;gap:3px}
 .garment-meta strong{font-size:12px;color:var(--wine);font-weight:600}
 .garment-meta span{font-size:10.5px;color:var(--muted);line-height:1.4}
 
 .garment-grid.compact{gap:8px}
 .garment-card.compact{padding:6px;gap:6px;text-align:center}
-.garment-card.compact .garment-thumb{aspect-ratio:1/1;padding:4px}
+.garment-card.compact .garment-thumb{aspect-ratio:1/1;padding:0}
 .garment-card.compact strong{font-size:11px;color:var(--ink)}
 .garment-card.compact[aria-pressed=true]::after{width:17px;height:17px;top:5px;right:5px;font-size:9px}
 .cabine-launch-btn{padding:14px 26px;font-size:13px;font-weight:600}

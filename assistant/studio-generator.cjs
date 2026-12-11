@@ -7,30 +7,30 @@ const DEFAULT_CF_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
 
 const GARMENT_TOPS = {
   'polo-noir': {
-    file: 'haut-polo-noir.jpg',
+    file: 'banque/polo noir/polo 4.jpg',
     label: 'deep charcoal-black fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists'
   },
   'polo-bordeaux': {
-    file: 'haut-polo-bordeaux.jpg',
+    file: 'banque/polo bordeau/polo 6.jpg',
     label: 'deep burgundy oxblood-wine fine-gauge merino knit long-sleeve polo sweater with folded knit collar, 3-button placket, and full-length sleeves to the wrists'
   },
   'polo-ecru': {
-    file: 'haut-polo-ecru.jpg',
+    file: 'banque/polo creme/polo 2.jpg',
     label: 'warm cream-ecru ivory fine-gauge merino knit long-sleeve polo sweater with folded knit collar, tonal buttons, and full-length sleeves to the wrists'
   }
 };
 
 const GARMENT_BOTTOMS = {
   'chino-noir': {
-    file: 'bas-chino-noir.jpg',
+    file: 'banque/chino noir/9.jpg',
     label: 'matte charcoal-black tailored cotton twill chino trousers worn smoothly down both legs'
   },
   'chino-ecru': {
-    file: 'bas-chino-ecru.jpg',
+    file: 'banque/chino creme/4.jpg',
     label: 'warm cream-ecru light-sand tailored cotton twill pleated chino trousers worn smoothly down both legs'
   },
   'chino-marine': {
-    file: 'bas-chino-marine.jpg',
+    file: 'banque/chino bleu/3.jpg',
     label: 'deep slate navy-blue tailored cotton twill chino trousers worn smoothly down both legs'
   }
 };
@@ -194,11 +194,11 @@ function buildStudioPrompt(req) {
       : `GARMENT WORN PROPERLY ON THE STORE MANNEQUIN (exact same color and cotton twill as input image 0): Bare smooth matte off-white fiberglass mannequin upper torso and arms identical to input image 0, wearing ONLY the ${bottom.label} (${pantsFitDesc}; ${hemDesc}) worn cleanly from the waist down both mannequin legs.`;
 
   return [
-    'Edit input image 0 while strictly preserving the exact inanimate matte off-white fiberglass retail store display mannequin from input image 0 (vertical 3:4 studio product photograph).',
-    'LOCKED INANIMATE MANNEQUIN IDENTITY (non-negotiable): Keep the EXACT same inanimate fiberglass boutique display dummy as in input image 0 — identical smooth completely blank featureless matte off-white oval egg-shaped fiberglass mannequin head (solid blank plaster-white surface from chin to crown), identical smooth matte ivory mannequin neck, identical rigid pale-ivory matte plastic mannequin hands hanging at the sides, identical dark brown suede loafers, identical seamless warm beige-sandstone studio cyclorama backdrop, and identical soft diffused side-front studio lighting.',
-    `MANNEQUIN SHELL PROPORTION RESCULPTING (visibly reshape only the inanimate dummy's torso, waist, belly, shoulder width, leg width, and height to these target measurements): ${describeBodyTransformation(p)}`,
+    'Photorealistically re-render input image 0 as a studio product photograph of an inanimate matte off-white fiberglass retail store display mannequin matching the exact body silhouette, width, belly volume, shoulder breadth, leg thickness, and standing height shown in input image 0 (vertical 3:4 studio photograph).',
+    'LOCKED INANIMATE MANNEQUIN IDENTITY (non-negotiable): Keep the inanimate fiberglass boutique display dummy style — smooth completely blank featureless matte off-white oval egg-shaped fiberglass mannequin head (solid blank plaster-white surface from chin to crown), smooth matte ivory mannequin neck, rigid pale-ivory matte plastic mannequin hands hanging naturally at the sides, dark brown suede loafers, seamless uniform warm beige-sandstone studio cyclorama backdrop, and soft diffused side-front studio lighting.',
+    `MANNEQUIN SHELL PROPORTIONS (strictly preserve the reshaped body volume and silhouette from input image 0 and render natural cloth tension, seams, and realistic fabric drapery over it): ${describeBodyTransformation(p)}`,
     outfitBlock,
-    'STRICT VISUAL CONSISTENCY: The subject MUST remain the exact same inanimate matte off-white blank-headed fiberglass retail store display mannequin from input image 0 (same solid blank ivory egg head, ivory fiberglass neck, and pale plastic mannequin hands); full dummy visible from top of blank oval head to loafers inside the frame; garments worn cleanly and continuously; zero floating items, zero text, zero watermarks.'
+    'STRICT VISUAL CONSISTENCY: The subject MUST remain an inanimate matte off-white blank-headed fiberglass retail store display mannequin (solid blank ivory egg head, ivory fiberglass neck, and pale plastic mannequin hands); full dummy visible from top of blank oval head to loafers inside the frame; garments worn cleanly and continuously with crisp natural folds; seamless uniform studio wall with zero horizontal bands, zero floating items, zero text, zero watermarks.'
   ].join('\n\n');
 }
 
