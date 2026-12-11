@@ -711,3 +711,50 @@ h1[tabindex="-1"]:focus-visible,section[tabindex="-1"]:focus-visible,#modal-titl
   .product-lightbox-close{top:12px;right:12px;width:38px;height:38px}
   .swatches--3{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Parcours Vêtement : alignement visuel avec la Cabine (cartes radio couleur, confort, repères) */
+.cabine-step-card .form-stack{gap:10px}
+.preview-panel .cabine-comfort-tags{margin-top:0}
+.measure-aside-sub{font:22px var(--serif);color:var(--wine);margin:0;line-height:1.15}
+.garment-card--radio{padding:0;border:0;background:transparent;cursor:pointer;display:block}
+.garment-card--radio:hover{border-color:transparent;transform:none}
+.garment-card--radio input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.garment-card-surface{position:relative;border:1px solid var(--border-control);background:var(--paper);padding:10px;display:grid;gap:9px;text-align:left;border-radius:2px;height:100%;align-content:start;transition:border-color .15s,background .15s,transform .12s}
+.garment-card--radio:hover .garment-card-surface{border-color:var(--wine);transform:translateY(-1px)}
+.garment-card--radio input:checked+.garment-card-surface{border-color:var(--wine);outline:1.5px solid var(--wine);background:#fff}
+.garment-card--radio input:checked+.garment-card-surface::after{content:'✓';content:'✓' / '';position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;background:var(--wine);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.garment-card--radio input:focus-visible+.garment-card-surface{outline:2px solid var(--wine);outline-offset:3px}
+.garment-meta--color strong{display:inline-flex;align-items:center;gap:7px;font-size:12.5px}
+.color-dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #0003;flex-shrink:0}
+@media(max-width:760px){
+  .garment-card--radio .garment-card-surface{padding:7px;gap:6px}
+  .garment-card--radio .garment-thumb{padding:4px}
+  .garment-card--radio input:checked+.garment-card-surface::after{width:18px;height:18px;top:5px;right:5px;font-size:10px}
+  .garment-meta--color strong{font-size:11px;gap:5px}
+  .color-dot{width:10px;height:10px}
+}
+@media(forced-colors:active){
+  .garment-card--radio input:checked+.garment-card-surface{outline:2px solid Highlight;outline-offset:-2px}
+  .garment-card--radio input:focus-visible+.garment-card-surface{outline:2px solid Highlight;outline-offset:3px}
+}
+
+/* Typographie lisible unifiée (Century Gothic) pour tous les titres et textes mis en avant */
+:root{--serif:var(--sans)}
+h1,h2,h3,
+.product-info h3,
+.editorial-card-top h3,
+.preview-panel h3,
+.preview-panel .preview-title,
+.measure-aside-sub,
+.cabine-step-card h2,
+.cabine-quick-card h2,
+.cabine-hero h1,
+.cabine-cta-banner .advisor-cta-inner h2,
+.advisor-bar-center strong,
+.advisor-side-name,
+.principle>span,
+.empty-symbol,
+.footer-name{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+h1,h2{line-height:1.14}
+.hero h1{letter-spacing:-.03em;line-height:1.08}
+.editorial-card-top h3,.preview-panel .preview-title,.measure-aside-sub{line-height:1.2}
